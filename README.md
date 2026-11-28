@@ -32,7 +32,7 @@ Put Alfie on a good song for a treat: in Settings, write a song rec in the envel
 - **Mastery means four in a row.** Questions move through a spaced-repetition schedule (8 hours, 1 day, 2 days, 4 days). A question only turns green after four correct answers in a row, and one miss sends it back to red.
 - **Misses come back in the same session,** a few questions later, then again on the schedule.
 - **You can't game the multiple choice.** I noticed the right answer was often just the longest option, so every option set was rewritten and checked by a script. Across the 574 multiple-choice questions with three or more options, the right answer is the longest one 16% of the time, no better than guessing.
-- **It only covers what's on the exam.** Anything that didn't fit a category on the course outline was removed.
+- **It only covers what's on the exam.** Anything that didn't fit a category on the course outline was removed. Once a final's coverage is posted, the gym follows it: MATH 115 drops the optional sections 1.8, 6.4 and 6.5, and MTE 100 drops AutoCAD, which isn't on Term Test 2. Courses with no final coverage posted keep everything.
 - **The real tutorial problems, while they're allowed.** Every MATH 115, MATH 116 and CHE 102 tutorial problem (and the MATH 116 practice sets) is mixed into the unit it practises, so it comes up alongside everything else on that topic. They turn off automatically after each final.
 - **Your next tutorial, highlighted.** On a course page, the topics the next tutorial covers get a yellow box, so you know what to warm up on. Units are labelled Unit 1, Unit 2 and so on in courses that use units.
 - **Past exams, one tap away.** Each course page lists the past and sample exams that course has posted on LEARN, with their solutions. The links open on LEARN after you sign in, so the exams themselves aren't copied into the gym.
@@ -47,6 +47,7 @@ Put Alfie on a good song for a treat: in Settings, write a song rec in the envel
   - proofs built from tiles, including some wrong tiles
   - tracing C++ output
   - code puzzles with decoy lines
+  - drawing questions for EGAD, like the drawing parts of the term test: draw the missing orthographic view on a snap grid (visible and hidden lines, marked against the view worked out from a 3D model of the part, wherever you draw it on the grid); label a screw thread, control frame, hole types, section view or line types; build a feature control frame from its symbol, Ø, tolerance, modifier and datums; and tap where something belongs on a drawing. A generator makes endless draw-the-view parts
 - **Write the code.** Full C++ programs marked against a 10-mark rubric:
   - Opened inside Claude, the page has Claude mark your program like a TA would: does it compile, what does it print on each test, where does it lose marks, and what to fix first. It never writes the code for you.
   - On GitHub Pages, you mark it yourself against the rubric, with the model solution beside it.
@@ -65,7 +66,7 @@ I used Claude (Anthropic) as a pair programmer and question writer. I decided wh
 
 AI-written answers can be wrong, so nothing ships unchecked:
 
-- **Every stored answer is regraded** by the app's own grader (1,196 questions).
+- **Every stored answer is regraded** by the app's own grader (1,627 questions), and every drawing question must mark its own answer right and a blank attempt as zero.
 - **Generated math is checked** against an independent solver (10,800 checks), and the generators are sampled 35,100 times for broken or ungradable output. The chemistry and design-course generators were also checked against separate Python recalculations.
 - **Every C++ question is compiled with g++ and run.** Code puzzles are compile-checked, VEX robot code is checked against a mock of the VEX API, and the write-the-code model solutions are run against their test files, including a missing file and an empty file.
 - **Browser tests** (Playwright) drive the real interface at desktop and phone sizes.

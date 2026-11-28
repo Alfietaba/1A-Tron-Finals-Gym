@@ -21,6 +21,8 @@ function multi(id, t, stem, parts, lp, x) { return ext({ id: id, t: t, type: 'mu
 function proof(id, t, q, steps, extra, why) { return { id: id, t: t, type: 'proof', q: q, steps: steps, extra: extra, why: why, lp: 'proof' }; }
 function order(id, t, q, steps, extra, why, x) { return ext({ id: id, t: t, type: 'order', q: q, steps: steps, extra: extra || [], why: why, lp: 'order' }, x); }
 function txt(id, t, q, ans, hint, why, x) { return ext({ id: id, t: t, type: 'txt', q: q, ans: ans, hint: hint, why: why, lp: 'txt' }, x); }
+/* interactive drawing questions (rendered and marked by build/draw.js): kind is 'grid', 'label', 'fcf' or 'spot' */
+function draw(id, t, kind, q, spec, why, x) { return ext(ext({ id: id, t: t, type: 'draw', kind: kind, q: q, why: why, lp: 'draw' }, spec), x); }
 
 /* small function plots for multiple-choice graph options */
 function plot(segs, o) {

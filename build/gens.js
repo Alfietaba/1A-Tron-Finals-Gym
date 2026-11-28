@@ -1148,6 +1148,20 @@ var CYCLE = ['Need', 'Synthesis', 'Ideation', 'Selection', 'Design', 'Analysis',
 var HIER = ['Public welfare', 'Employer', 'Client', 'Colleagues', 'Subordinates', 'Yourself'];
 var LW = [['Cutting plane line', 0.80], ['Object line', 0.60], ['Hidden line', 0.30], ['Centerline', 0.05], ['Dimension line', 0.05]];
 course('mte100').gens = [
+  { t: 'd5', make: function (R) {   /* a random stepped block, highest at the back left, so the pictorial shows every face and the view is unique */
+    var W = R.p([3, 3, 4]), D = R.p([2, 3]), hm = [], y, x, tries = 0;
+    do {
+      hm = [];
+      for (y = D - 1; y >= 0; y--) { hm[y] = []; for (x = 0; x < W; x++) { var cap = Math.min(x ? hm[y][x - 1] : 3, y < D - 1 ? hm[y + 1][x] : 3); hm[y][x] = R.i(1, cap); } }
+      var flat = [].concat.apply([], hm), kinds = {}; flat.forEach(function (v) { kinds[v] = 1; });
+    } while ((Object.keys(kinds).length < 2 || flat.filter(function (v) { return v === flat[0]; }).length > flat.length - 2) && ++tries < 40);
+    var Hh = Math.max.apply(null, flat), vox = [];
+    for (var z = 0; z < Hh; z++) { vox[z] = []; for (var r = 0; r < D; r++) { var row = ''; for (x = 0; x < W; x++) row += hm[D - 1 - r][x] > z ? '#' : '.'; vox[z].push(row); } }
+    var view = R.p(['front', 'top', 'right']), nm = { front: 'front', top: 'top', right: 'right side' }[view];
+    return draw(nid('ov'), 'd5', 'grid', 'Draw the <b>' + nm + ' view</b> of this stepped block' + (view === 'top' ? '' : ', with any hidden lines') + '. Each cube is one grid square.',
+      { vox: vox, view: view, show: ['iso'], hint: view === 'right' ? 'In a right side view the front of the part is on the left.' : view === 'top' ? 'In a top view the back of the part is at the top. Every step shows as a line.' : 'Taller blocks behind shorter ones show above them; edges behind a nearer block are hidden.' },
+      'Count each column\'s height in the pictorial and project it straight onto the ' + nm + ' plane: a line wherever the surface steps, dashed if something nearer is in front of it.');
+  } },
   { t: 'd9', make: function (R) {
     if (R.chance(0.5)) { var d = R.p([[3, 0.5], [4, 0.7], [5, 0.8], [6, 1], [8, 1.25], [10, 1.5], [12, 1.75], [16, 2]]), turns = R.i(4, 16), L = Number((turns * d[1]).toFixed(2));
       return num(nid('mt'), 'd9', 'How many full turns does an M' + d[0] + ' × ' + d[1] + ' screw need to advance ' + L + ' mm?', String(turns), 'Pitch is the advance per turn.', L + ' mm ÷ ' + d[1] + ' mm per turn = ' + turns + ' turns.'); }

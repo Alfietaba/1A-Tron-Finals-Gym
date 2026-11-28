@@ -1312,6 +1312,99 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .bird-dock.peek { pointer-events: none; animation: bd-peek 1.25s cubic-bezier(.3, 1.3, .5, 1) both; }
 @keyframes bd-peek { 0% { transform: translateY(115%); opacity: 0; } 16% { transform: translateY(0); opacity: 1; } 78% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(115%); opacity: 0; } }
 .bird-dock.peek .bird-bub { display: none; }
+
+/* ---------- interactive drawing questions (build/draw.js) ---------- */
+:root { --iso-t: #f3f6fb; --iso-f: #cfd8e6; --iso-r: #a9b6ca; --iso-seam: rgba(20, 33, 61, .28); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --iso-t: #4a505c; --iso-f: #343944; --iso-r: #262a32; --iso-seam: rgba(255, 255, 255, .2); } }
+:root[data-theme="dark"] { --iso-t: #4a505c; --iso-f: #343944; --iso-r: #262a32; --iso-seam: rgba(255, 255, 255, .2); }
+.dw-givens { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.8rem, 1fr)); gap: .5rem; margin: .4rem 0 .7rem; align-items: stretch; max-width: 34rem; }
+.dw-given { margin: 0; background: var(--surface-2); border-radius: .8rem; padding: .55rem .6rem .35rem; display: grid; justify-items: center; gap: .2rem; }
+.dw-given svg { width: 100%; max-height: 9rem; margin: auto 0; }
+.dw-given figcaption { font-size: .78rem; color: var(--muted); font-weight: 600; }
+.dw-iso polygon { stroke: var(--iso-seam); stroke-width: .7; stroke-linejoin: round; }
+.dw-iso .iso-t { fill: var(--iso-t); } .dw-iso .iso-f { fill: var(--iso-f); } .dw-iso .iso-r { fill: var(--iso-r); }
+.dw-view { display: block; width: auto; max-width: 100%; max-height: 9rem; }
+.dw-view line, .dw-canvas line, .dw-tools line { stroke: var(--ink); stroke-linecap: round; fill: none; }
+.dw-view .vs, .dw-tools .vs { stroke-width: 2.4; }
+.dw-view .hd, .dw-tools .hd { stroke-width: 1.6; stroke-dasharray: 5 4; stroke-linecap: butt; }
+.dw-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; margin: .2rem 0 .5rem; max-width: 30rem; }
+.dw-acts { display: inline-flex; gap: .9rem; margin-left: auto; }
+.dw-seg { display: inline-flex; flex-wrap: wrap; background: var(--surface-2); border-radius: .7rem; padding: .2rem; gap: .2rem; }
+.dw-seg button { display: inline-flex; align-items: center; gap: .35rem; border: 0; background: transparent; color: var(--ink); font: 600 .85rem/1.2 var(--font-ui); padding: .4rem .6rem; border-radius: .55rem; cursor: pointer; min-height: 2.2rem; }
+.dw-seg button svg { width: 1.5rem; height: .5rem; }
+.dw-seg button.on { background: var(--surface); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); color: var(--brand); }
+.dw-seg button.on line { stroke: var(--brand); }
+.dw-seg button:disabled { cursor: default; opacity: .6; }
+.dw-tools .link:disabled { opacity: .4; cursor: default; }
+.dw-canvas { background: var(--surface); border: 1.5px solid var(--rule); border-radius: .9rem; padding: .2rem; max-width: 30rem; margin: 0 auto; touch-action: none; }
+.dw-canvas svg { display: block; width: 100%; height: auto; cursor: crosshair; outline: none; border-radius: .7rem; }
+.dw-canvas svg:focus-visible { box-shadow: 0 0 0 3px var(--brand-soft); }
+.dw-canvas .dot { fill: var(--muted); opacity: .55; }
+.dw-canvas .vs { stroke-width: 3; }
+.dw-canvas .hd { stroke-width: 2.2; stroke-dasharray: 7 5; stroke-linecap: butt; }
+.dw-canvas .pv { stroke: var(--brand); stroke-width: 2.4; opacity: .55; }
+.dw-canvas .pv.hd { stroke-dasharray: 7 5; }
+.dw-canvas .st { fill: var(--brand); opacity: .9; }
+.dw-canvas .cur { fill: none; stroke: var(--brand); stroke-width: 2; }
+.dw-canvas .ok { stroke: var(--good); } .dw-canvas .no { stroke: var(--bad); }
+.dw-canvas .ms { stroke: var(--part); stroke-width: 2.6; opacity: .45; stroke-dasharray: 2 5; }
+.dw-canvas .ms.hd { stroke-dasharray: 2 5; }
+.dw-key { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: .8rem; color: var(--muted); margin: .15rem 0 .45rem; }
+.dw-key i { display: inline-block; width: 1.1rem; height: .22rem; border-radius: 2px; vertical-align: middle; margin-right: .3rem; }
+.dw-key .k-ok { background: var(--good); } .dw-key .k-no { background: var(--bad); } .dw-key .k-ms { background: repeating-linear-gradient(90deg, var(--part) 0 2px, transparent 2px 6px); opacity: .7; }
+.fb .dw-view { margin: .2rem 0 .1rem; background: var(--surface); border-radius: .5rem; padding: .2rem; }
+.dw-fig { position: relative; margin: .4rem auto .7rem; max-width: 30rem; background: var(--surface-2); border-radius: .9rem; padding: .4rem; }
+.dw-in { position: relative; }
+.dw-fig svg { display: block; width: 100%; height: auto; color: var(--ink); }
+.dw-fig.plain { padding: .5rem; }
+.dw-fig svg .thin { stroke-width: 1; } .dw-fig svg text { fill: currentColor; font-family: var(--font-ui); }
+.dw-pin, .dw-spot { position: absolute; transform: translate(-50%, -50%); }
+.dw-pin { width: 1.65rem; height: 1.65rem; border-radius: 50%; border: 2px solid var(--brand); background: var(--surface); color: var(--brand); font: 700 .82rem/1 var(--font-ui); display: grid; place-items: center; cursor: pointer; padding: 0; box-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
+.dw-pin.full { background: var(--brand); color: var(--brand-ink); }
+.dw-pin.arm { box-shadow: 0 0 0 4px var(--brand-soft); }
+.dw-pin.ok { background: var(--good); border-color: var(--good); color: #fff; } .dw-pin.no { background: var(--bad); border-color: var(--bad); color: #fff; }
+.dw-spot { transform: none; border: 2px dashed transparent; border-radius: .6rem; background: transparent; cursor: pointer; padding: 0; }
+.dw-spot:hover:not(:disabled), .dw-spot:focus-visible { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, transparent); }
+.dw-spot.sel { border: 2.5px solid var(--brand); background: color-mix(in srgb, var(--brand) 12%, transparent); }
+.dw-spot.right { border: 2.5px solid var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+.dw-spot.wrong { border: 2.5px solid var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }
+.dw-rows { display: grid; gap: .4rem; margin: .2rem 0 .3rem; }
+.dw-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .55rem; align-items: center; }
+.dw-row .dw-n { width: 1.55rem; height: 1.55rem; border-radius: 50%; background: var(--brand-soft); color: var(--brand); font: 700 .8rem/1 var(--font-ui); display: grid; place-items: center; }
+.dw-row .dw-desc { font-size: .92rem; grid-column: 1 / -1; }
+.dw-row:has(.dw-desc) { grid-template-columns: minmax(0, 1fr); }
+.dw-slot { text-align: left; min-height: 2.4rem; border: 2px dashed var(--rule); border-radius: .7rem; background: transparent; padding: .35rem .7rem; font: 600 .92rem/1.3 var(--font-ui); color: var(--ink); cursor: pointer; }
+.dw-slot .ph { color: var(--muted); font-weight: 500; font-size: .85rem; }
+.dw-slot.full { border-style: solid; border-color: var(--brand); background: var(--brand-soft); }
+.dw-slot.arm { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+.dw-slot.ok { border-color: var(--good); background: var(--good-soft); } .dw-slot.no { border-color: var(--bad); background: var(--bad-soft); }
+.dw-slot:disabled { cursor: default; color: var(--ink); }
+.dw-fix { grid-column: 2; font-size: .82rem; color: var(--good); font-weight: 600; }
+.dw-row:has(.dw-desc) .dw-fix { grid-column: 1; }
+.dw-fix::before { content: "→ "; }
+.dw-bank { display: flex; flex-wrap: wrap; gap: .4rem; margin: .3rem 0 .4rem; }
+.dw-chip { border: 2px solid var(--rule); background: var(--surface); border-radius: 999px; padding: .38rem .8rem; font: 600 .88rem/1.2 var(--font-ui); color: var(--ink); cursor: pointer; box-shadow: 0 2px 0 var(--rule); }
+.dw-chip:hover:not(:disabled) { border-color: var(--brand); }
+.dw-chip.arm { border-color: var(--brand); background: var(--brand); color: var(--brand-ink); box-shadow: 0 2px 0 var(--brand-deep); }
+.dw-fcfprev { margin: .3rem 0 .6rem; }
+.fcf { display: inline-flex; align-items: stretch; border: 2px solid var(--ink); border-radius: 2px; background: var(--surface); color: var(--ink); font: 600 1.05rem/1 var(--font-math); vertical-align: middle; }
+.fcf .c { display: inline-flex; align-items: center; justify-content: center; gap: .15rem; min-width: 2.2rem; min-height: 2.2rem; padding: 0 .45rem; }
+.fcf .c + .c { border-left: 2px solid var(--ink); }
+.fcf .q { color: var(--muted); font: 500 .75rem/1 var(--font-ui); }
+.fcf .gdt, .dw-sym .gdt { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.fcf.ok { border-color: var(--good); } .fcf.ok .c + .c { border-left-color: var(--good); }
+.fcf.no { border-color: var(--bad); } .fcf.no .c + .c { border-left-color: var(--bad); }
+.md { display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; border: 1.5px solid currentColor; border-radius: 50%; font: 700 .7em/1 var(--font-ui); margin-left: .12em; }
+.dw-fcf .pf-lab { margin-top: .6rem; margin-bottom: .25rem; }
+.dw-syms { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; max-width: 24rem; }
+.dw-sym { aspect-ratio: 1; border: 2px solid var(--rule); background: var(--surface); border-radius: .6rem; color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.dw-sym.on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+.dw-sym:disabled { cursor: default; }
+.dw-symname { font-size: .82rem; margin-top: .25rem; min-height: 1.1rem; }
+.dw-seg .md { width: 1.3em; height: 1.3em; font-size: .78em; }
+.dw-fr { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; align-items: flex-end; }
+.dw-tol { width: 6.5rem; }
+@media (prefers-reduced-motion: reduce) { .dw-pin, .dw-chip, .dw-slot { transition: none; } }
 </style>
 
 <div class="app" id="app"></div>
@@ -1343,6 +1436,8 @@ function multi(id, t, stem, parts, lp, x) { return ext({ id: id, t: t, type: 'mu
 function proof(id, t, q, steps, extra, why) { return { id: id, t: t, type: 'proof', q: q, steps: steps, extra: extra, why: why, lp: 'proof' }; }
 function order(id, t, q, steps, extra, why, x) { return ext({ id: id, t: t, type: 'order', q: q, steps: steps, extra: extra || [], why: why, lp: 'order' }, x); }
 function txt(id, t, q, ans, hint, why, x) { return ext({ id: id, t: t, type: 'txt', q: q, ans: ans, hint: hint, why: why, lp: 'txt' }, x); }
+/* interactive drawing questions (rendered and marked by build/draw.js): kind is 'grid', 'label', 'fcf' or 'spot' */
+function draw(id, t, kind, q, spec, why, x) { return ext(ext({ id: id, t: t, type: 'draw', kind: kind, q: q, why: why, lp: 'draw' }, spec), x); }
 
 /* small function plots for multiple-choice graph options */
 function plot(segs, o) {
@@ -7492,6 +7587,83 @@ var LAYOUT = '<svg class="dg" viewBox="0 0 240 170" role="img" aria-label="Layou
   '<rect class="dg-box" x="160" y="62" width="60" height="44"/><text class="dg-t" x="190" y="89" text-anchor="middle">C</text>' +
   '<rect class="dg-box" x="20" y="62" width="60" height="44"/><text class="dg-t" x="50" y="89" text-anchor="middle">D</text></svg>';
 
+/* ---------- drawings for the interactive EGAD questions (type 'draw', see build/draw.js) ---------- */
+function dwArrow(x1, y1, x2, y2) {   /* a thin dimension line with an arrowhead at each end */
+  var a = Math.atan2(y2 - y1, x2 - x1), L = 7, W = 2.6;
+  function head(x, y, ang) { var c = Math.cos(ang), s = Math.sin(ang); return '<polygon stroke="none" fill="currentColor" points="' + x + ',' + y + ' ' + (x - L * c + W * s).toFixed(1) + ',' + (y - L * s - W * c).toFixed(1) + ' ' + (x - L * c - W * s).toFixed(1) + ',' + (y - L * s + W * c).toFixed(1) + '"/>'; }
+  return '<line stroke-width="1" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>' + head(x2, y2, a) + head(x1, y1, a + Math.PI);
+}
+function dwThin(x1, y1, x2, y2, dash) { return '<line stroke-width="1"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + ' x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>'; }
+function dwText(x, y, t, size, anchor) { return '<text x="' + x + '" y="' + y + '" font-size="' + (size || 15) + '" text-anchor="' + (anchor || 'middle') + '" stroke="none">' + t + '</text>'; }
+function dwSVG(w, h, label, inner) { return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + label + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>'; }
+function dwHatch(id) { return '<defs><pattern id="' + id + '" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1"/></pattern></defs>'; }
+var DW_THREAD = (function () {
+  var top = [], bot = [];
+  for (var i = 0; i <= 20; i++) { var x = 80 + i * 10; top.push(x + ',' + (i % 2 ? 67.32 : 50)); bot.push(x + ',' + (i % 2 ? 152.68 : 170)); }
+  return dwSVG(380, 220, 'Side view of a threaded bolt with six numbered spots',
+    '<rect x="4" y="32" width="18" height="156"/>' +
+    '<polyline points="22,50 ' + top.join(' ') + ' 290,60 290,160 ' + bot.reverse().join(' ') + ' 22,170"/>' +
+    dwThin(80, 67.32, 280, 67.32, '6 4') + dwThin(80, 152.68, 280, 152.68, '6 4') +
+    dwThin(296, 50, 368, 50) + dwThin(296, 170, 368, 170) + dwArrow(360, 50, 360, 170) +
+    dwThin(296, 67.32, 324, 67.32) + dwThin(296, 152.68, 324, 152.68) + dwArrow(316, 67.32, 316, 152.68) +
+    dwThin(120, 46, 120, 16) + dwThin(140, 46, 140, 16) + dwArrow(120, 24, 140, 24) +
+    '<path stroke-width="1" d="M184.5 57.79 A11 11 0 0 1 195.5 57.79"/>' + dwThin(190, 55, 190, 30) +
+    dwThin(240, 47, 247, 30) + dwThin(230, 70, 230, 95));
+})();
+var DW_FCF = dwSVG(360, 150, 'A feature control frame with seven numbered parts',
+  '<rect x="20" y="55" width="280" height="40"/>' + dwThin(60, 55, 60, 95) + dwThin(180, 55, 180, 95) + dwThin(220, 55, 220, 95) + dwThin(260, 55, 260, 95) +
+  '<circle cx="40" cy="75" r="8"/>' + '<line x1="40" y1="63" x2="40" y2="87"/><line x1="28" y1="75" x2="52" y2="75"/>' +
+  dwText(82, 83, 'Ø', 22) + dwText(124, 83, '0.25', 22) + '<circle cx="162" cy="75" r="10" stroke-width="1.6"/>' + dwText(162, 80.5, 'M', 14) +
+  dwText(200, 83, 'A', 22) + dwText(240, 83, 'B', 22) + dwText(280, 83, 'C', 22) +
+  dwThin(40, 55, 40, 36) + dwThin(124, 55, 124, 36) + dwThin(200, 55, 200, 36) + dwThin(280, 55, 280, 36) +
+  dwThin(82, 95, 82, 114) + dwThin(162, 95, 162, 114) + dwThin(240, 95, 240, 114));
+var DW_HOLES = (function () {   /* 2 by 2: through hole, counterbore, countersink, spotface; each plate is cut through the hole's axis */
+  var out = dwHatch('dwh-holes'), cells = [[0, 0], [150, 0], [0, 125], [150, 125]];
+  var prof = [   /* left half of each hole, as offsets from the hole axis (x) and the plate top (y); the right half mirrors it */
+    [[-12, 0], [-12, 60]],
+    [[-26, 0], [-26, 22], [-12, 22], [-12, 60]],
+    [[-26, 0], [-12, 14], [-12, 60]],
+    [[-26, 0], [-26, 6], [-12, 6], [-12, 60]]];
+  cells.forEach(function (c, i) {
+    var ax = c[0] + 75, top = c[1] + 22, L = c[0] + 15, Rr = c[0] + 135;
+    var left = [[L, top]].concat(prof[i].map(function (p) { return [ax + p[0], top + p[1]]; })).concat([[L, top + 60]]);
+    var right = [[Rr, top]].concat(prof[i].map(function (p) { return [ax - p[0], top + p[1]]; })).concat([[Rr, top + 60]]);
+    [left, right].forEach(function (pl) { out += '<polygon fill="url(#dwh-holes)" points="' + pl.map(function (p) { return p.join(','); }).join(' ') + '"/>'; });
+    out += dwThin(ax, top - 10, ax, top + 70, '10 3 2 3');
+  });
+  return dwSVG(300, 250, 'Sections through four plates, each with a different hole', out);
+})();
+var DW_SECTION = dwSVG(400, 210, 'A front view with a cutting plane line and the section view beside it',
+  dwHatch('dwh-sec') + '<rect x="30" y="40" width="140" height="120"/><circle cx="100" cy="100" r="20"/>' +
+  '<line x1="100" y1="22" x2="100" y2="178" stroke-width="3" stroke-dasharray="16 4 4 4"/>' +
+  '<line x1="100" y1="22" x2="80" y2="22" stroke-width="3"/><polygon stroke="none" fill="currentColor" points="72,22 82,17 82,27"/>' +
+  '<line x1="100" y1="178" x2="80" y2="178" stroke-width="3"/><polygon stroke="none" fill="currentColor" points="72,178 82,173 82,183"/>' +
+  dwText(62, 27, 'A', 16) + dwText(62, 183, 'A', 16) +
+  '<rect x="240" y="40" width="60" height="40" fill="url(#dwh-sec)"/><rect x="240" y="120" width="60" height="40" fill="url(#dwh-sec)"/>' +
+  '<rect x="240" y="40" width="60" height="120"/>' + dwText(270, 192, 'SECTION A–A', 14) + dwThin(122, 140, 103, 140));
+var DW_ZONES = dwSVG(380, 195, 'Two blocks, each with a pair of dashed lines around its top surface; the right block has datum A on its bottom',
+  '<path d="M20 150 L20 80 Q45 70 70 80 T120 80 T170 78 L170 150 Z"/>' + dwThin(14, 72, 176, 62, '6 4') + dwThin(14, 90, 176, 80, '6 4') +
+  '<path d="M220 150 L220 80 Q245 70 270 80 T320 80 T370 78 L370 150 Z"/>' + dwThin(214, 66, 376, 66, '6 4') + dwThin(214, 89, 376, 89, '6 4') +
+  '<polygon fill="currentColor" stroke="none" points="287,150 303,150 295,159"/>' + dwThin(295, 159, 295, 168) + '<rect x="284" y="168" width="22" height="20" stroke-width="1.5"/>' + dwText(295, 183, 'A', 14) +
+  dwThin(100, 67, 100, 54) + dwThin(300, 66, 300, 54));
+var DW_LINES = dwSVG(360, 210, 'A drawing of a block with a hidden hole and a dimension, with five numbered lines',
+  '<rect x="60" y="40" width="240" height="100" stroke-width="2.6"/>' +
+  '<line x1="160" y1="40" x2="160" y2="140" stroke-width="1.6" stroke-dasharray="8 5"/><line x1="200" y1="40" x2="200" y2="140" stroke-width="1.6" stroke-dasharray="8 5"/>' +
+  dwThin(180, 26, 180, 154, '18 4 3 4') + dwThin(60, 146, 60, 186) + dwThin(300, 146, 300, 186) + dwArrow(60, 176, 300, 176) + dwText(180, 170, '120', 14) +
+  dwThin(100, 40, 100, 28) + dwThin(150, 72, 159, 72) + dwThin(182, 30, 194, 24) + dwThin(302, 160, 312, 160) + dwThin(240, 178, 240, 188));
+var DW_WHERE = dwSVG(400, 240, 'A plate with one hole, its Ø20 ±0.1 callout, datum features B and C, and basic dimensions 120 and 70',
+  '<rect x="50" y="50" width="210" height="140"/><circle cx="170" cy="120" r="22"/>' + dwThin(140, 120, 200, 120, '10 3 2 3') + dwThin(170, 90, 170, 150, '10 3 2 3') +
+  '<polygon fill="currentColor" stroke="none" points="50,112 50,128 41,120"/>' + dwThin(41, 120, 28, 120) + '<rect x="6" y="110" width="22" height="20" stroke-width="1.5"/>' + dwText(17, 125, 'B', 14) +
+  '<polygon fill="currentColor" stroke="none" points="102,190 118,190 110,199"/>' + dwThin(110, 199, 110, 206) + '<rect x="99" y="206" width="22" height="20" stroke-width="1.5"/>' + dwText(110, 221, 'C', 14) +
+  dwThin(50, 46, 50, 18) + dwThin(170, 46, 170, 18) + dwArrow(50, 28, 170, 28) + '<rect x="93" y="19" width="34" height="18" stroke-width="1.5" fill="var(--surface-2)"/>' + dwText(110, 33, '120', 13) +
+  dwThin(264, 190, 314, 190) + dwThin(204, 120, 314, 120) + dwArrow(306, 120, 306, 190) + '<rect x="292" y="146" width="28" height="18" stroke-width="1.5" fill="var(--surface-2)"/>' + dwText(306, 160, '70', 13) +
+  dwThin(185.6, 104.4, 276, 66) + dwThin(276, 66, 290, 66) + dwText(293, 71, 'Ø20 ±0.1', 15, 'start'));
+var DW_RIB = dwSVG(300, 200, 'A section through an L-shaped bracket with a triangular rib, everything hatched, and a hole through the base',
+  dwHatch('dwh-rib') +
+  '<polygon fill="url(#dwh-rib)" points="30,40 60,40 60,150 30,150"/><polygon fill="url(#dwh-rib)" points="30,150 200,150 200,180 30,180"/><polygon fill="url(#dwh-rib)" points="230,150 270,150 270,180 230,180"/>' +
+  '<polygon fill="url(#dwh-rib)" points="60,70 60,150 170,150"/>' +
+  '<path d="M30 40 H60 V70 L170 150 H200 V180 H30 Z M230 150 H270 V180 H230 Z"/>' + dwThin(60, 70, 60, 150) + dwThin(200, 150, 230, 150) + dwThin(200, 180, 230, 180) + dwThin(215, 140, 215, 190, '10 3 2 3'));
+
 var Q = [
 /* ---------- Mechatronics and the design cycle ---------- */
 order('d1-1', 'd1', 'Put the stages of the design cycle from lecture in order. Some tiles are decoys.',
@@ -8250,6 +8422,85 @@ mc('d19-10', 'd19', 'What is the main benefit of modular design?',
 mc('d19-11', 'd19', 'Which change most improves design for assembly (DFA)?',
   ['Combining parts and using snap fits instead of screws', 'Adding extra screws at every joint, so the product is stronger', 'Using a different screw size at each joint, to avoid mix-ups', 'Making parts that must be fitted from several directions'], 0,
   'Fewer parts, fewer fasteners, self-locating features and assembly from one direction (usually top-down) all cut assembly time and mistakes.'),
+
+/* ---------- interactive EGAD questions: draw the view, label the drawing, build the frame, tap the spot ---------- */
+draw('d5-g1', 'd5', 'grid', 'Draw the <b>front view</b> of this bracket. Each cube in the pictorial is one grid square.',
+  { vox: [['###', '###'], ['#..', '#..']], view: 'front', show: ['iso'], hint: 'Look straight at the front face. The tall part is on the left.' },
+  'From the front you see the full-width base and the raised part on the left, so the view is an L. No edges are behind anything, so there are no hidden lines.'),
+draw('d5-g2', 'd5', 'grid', 'This block has a square hole straight down through it. Draw the <b>front view</b>, using hidden lines for edges you cannot see.',
+  { vox: [['###', '#.#', '###'], ['###', '#.#', '###']], view: 'front', show: ['iso'], hint: 'The hole runs top to bottom, behind the front face. Its two side walls show as dashed lines.' },
+  'The front face is a plain rectangle. The hole\'s side walls are behind it and run the full height, so they show as two vertical hidden lines, one unit apart.'),
+draw('d5-g3', 'd5', 'grid', 'The pictorial and front view show a block with a tunnel through the bottom. Draw the <b>top view</b>, with hidden lines.',
+  { vox: [['#.#', '#.#'], ['###', '###']], view: 'top', show: ['iso', 'front'], hint: 'From above, the top is one flat rectangle. The tunnel is underneath it, front to back.' },
+  'From above you only see the flat top, so the outline is a rectangle. The tunnel\'s walls run front to back underneath, so they show as two hidden lines from the front edge to the back edge.'),
+draw('d5-g4', 'd5', 'grid', 'This block has a slot cut into its back face. Using the pictorial, front and top views, draw the <b>right side view</b> with hidden lines.',
+  { vox: [['#.#', '###', '###'], ['#.#', '###', '###']], view: 'right', show: ['iso', 'front', 'top'], hint: 'In the right side view the front of the part is on the left. The slot is at the back, behind the solid right-hand side.' },
+  'From the right you see a plain rectangle, three units deep and two high. The slot is at the back, behind the solid right side, so its front wall shows as one vertical hidden line one unit in from the back edge.'),
+draw('d5-g5', 'd5', 'grid', 'Draw the <b>right side view</b> of this stepped block, with any hidden lines.',
+  { vox: [['####', '####', '####'], ['####', '###.', '##..'], ['##..', '#...', '....']], view: 'right', show: ['iso'], hint: 'Front is on the left of a right side view. Count the height of each row of cubes from front to back.' },
+  'The profile steps up from the front (on the left) to the back. Every change of height you can see from the right is a visible line. Nothing is hidden here, because every step faces you.'),
+draw('d5-g6', 'd5', 'grid', 'This corner block has a back wall and a left wall standing on a base. Draw the <b>top view</b>.',
+  { vox: [['###', '###', '###'], ['###', '#..', '#..'], ['###', '#..', '#..']], view: 'top', show: ['iso'], hint: 'From above you see the tops of the two walls and the floor between them. Back is at the top of a top view.' },
+  'The outline is a 3 by 3 square. The back wall runs along the top edge and the left wall down the left side; the lines where the walls meet the lower floor are visible from above.'),
+
+draw('d9-l1', 'd9', 'label', 'Label the parts of this screw thread.',
+  { svg: DW_THREAD, box: [380, 220], targets: [[250, 18, 'Crest'], [230, 108, 'Root'], [130, 10, 'Pitch'], [190, 18, 'Thread angle'], [360, 92, 'Major diameter'], [316, 124, 'Minor diameter']], extra: ['Thread length', 'Chamfer'],
+    hint: 'The crest is the outermost tip of a thread and the root is the bottom of the groove. Diameters are measured across the part.' },
+  'The crest is the tip of each thread and the root the bottom of the groove. Pitch is the distance from one crest to the next, the thread angle is between the two flanks (60° for metric and unified threads), the major diameter is across the crests and the minor diameter across the roots.'),
+draw('d12-l1', 'd12', 'label', 'Label each part of this feature control frame.',
+  { svg: DW_FCF, box: [360, 150], targets: [[40, 22, 'Geometric characteristic symbol'], [82, 128, 'Tolerance zone shape (diameter)'], [124, 22, 'Tolerance value'], [162, 128, 'Material condition modifier'], [200, 22, 'Primary datum'], [240, 128, 'Secondary datum'], [280, 22, 'Tertiary datum']],
+    extra: ['Basic dimension', 'Datum feature symbol'], hint: 'A frame reads left to right: what is controlled, how much, then which datums, in order of importance.' },
+  'Left to right: the symbol (here position), then the tolerance compartment with the zone shape (Ø means a cylindrical zone), the tolerance value and the material condition modifier (M for MMC), then the datum references in order: primary, secondary, tertiary.'),
+draw('d9-l2', 'd9', 'label', 'Each plate is cut through the middle of its hole. Label the type of hole.',
+  { svg: DW_HOLES, box: [300, 250], targets: [[75, 108, 'Through hole'], [225, 108, 'Counterbore'], [75, 233, 'Countersink'], [225, 233, 'Spotface']], extra: ['Blind hole', 'Tapped hole'],
+    hint: 'A counterbore is a deep flat-bottomed step, a countersink is a cone, and a spotface is a very shallow counterbore that just cleans up the surface.' },
+  'A plain hole straight through is a through hole. A deep, flat-bottomed step for a bolt head is a counterbore; a cone for a flat-head screw is a countersink; a very shallow flat recess that just gives a seat for a washer or nut is a spotface.'),
+draw('d8-l1', 'd8', 'label', 'Label the section view conventions in this drawing.',
+  { svg: DW_SECTION, box: [400, 210], targets: [[118, 140, 'Cutting plane line'], [88, 8, 'Viewing direction arrow'], [270, 60, 'Section lining'], [200, 188, 'Section label']], extra: ['Hidden line', 'Centre line'],
+    hint: 'The thick chain line shows where the part is cut, and its arrows show which way you look.' },
+  'The thick long-short-short chain is the cutting plane line, and the arrows at its ends show the viewing direction. Cut material in the section view gets section lining (hatching), and the view is named with the cutting plane\'s letters, here SECTION A–A.'),
+draw('d12-l2', 'd12', 'label', 'Each pair of dashed lines is a tolerance zone that the top surface must stay inside. Label each zone.',
+  { svg: DW_ZONES, box: [380, 195], targets: [[100, 46, 'Flatness tolerance zone'], [300, 46, 'Parallelism tolerance zone']], extra: ['Perpendicularity tolerance zone', 'Circularity tolerance zone'],
+    hint: 'One zone can tilt freely. The other has to stay parallel to a datum.' },
+  'Flatness needs no datum: its two parallel planes can sit at any angle, as long as the whole surface fits between them. Parallelism uses the same kind of zone, but it must be parallel to datum A, so it also controls the surface\'s orientation.'),
+draw('d6-l1', 'd6', 'label', 'Label the five line types in this drawing.',
+  { svg: DW_LINES, box: [360, 210], targets: [[100, 18, 'Visible (object) line'], [138, 72, 'Hidden line'], [205, 20, 'Centre line'], [324, 160, 'Extension line'], [240, 199, 'Dimension line']], extra: ['Phantom line', 'Cutting plane line'],
+    hint: 'Thick and continuous: edges you see. Dashed: edges you cannot. Long-short dashes: axes of holes.' },
+  'The thick outline is a visible line and the dashes are hidden edges of the hole. The long-short line through the hole is its centre line. Extension lines run out from the part, and the dimension line with arrows sits between them.'),
+draw('d18-l1', 'd18', 'label', 'Match each SolidWorks mate to what it does.',
+  { targets: [['Makes two faces, edges or points touch.', 'Coincident'], ['Lines up the axes of two cylindrical faces.', 'Concentric'], ['Keeps two faces facing the same way, at any distance apart.', 'Parallel'],
+    ['Centres a part between two faces.', 'Width'], ['Turning one part turns another at a set ratio.', 'Gear'], ['Sliding one part in a straight line turns another.', 'Rack and pinion']], extra: ['Lock', 'Tangent'],
+    hint: 'Width and symmetric both centre things; width centres a part between two faces.' },
+  'Coincident makes geometry touch, concentric shares an axis and parallel keeps faces aligned without fixing the gap. Width centres a part between two faces. Gear links two rotations at a ratio, and rack and pinion turns a straight-line motion into rotation.'),
+
+draw('d12-f1', 'd12', 'fcf', 'The four mounting holes must sit within a <b>cylindrical zone of 0.15</b> at <b>maximum material condition</b>, located from datums <b>A</b>, then <b>B</b>, then <b>C</b>. Build the feature control frame.',
+  { ans: { sym: 'pos', dia: true, tol: '0.15', mod: 'M', dat: ['A', 'B', 'C'] }, hint: 'Locating holes is position. A cylindrical zone gets Ø.' },
+  'Locating a hole is position. The zone is cylindrical, so Ø goes before 0.15, and M after it gives bonus tolerance as the hole gets bigger than its smallest size. The datums go in the order given.'),
+draw('d12-f2', 'd12', 'fcf', 'The top face must be <b>flat within 0.05 mm</b>. Build the feature control frame.',
+  { ans: { sym: 'flat', dia: false, tol: '0.05', mod: '', dat: [] }, hint: 'Flatness is a form control: it compares a surface only with itself.' },
+  'Flatness is a form control, so it never takes a datum. The zone is the gap between two parallel planes, so there is no Ø, and a plain surface has no size, so no material condition modifier.'),
+draw('d12-f3', 'd12', 'fcf', 'The side face must be <b>perpendicular to datum A within 0.1 mm</b>. Build the feature control frame.',
+  { ans: { sym: 'perp', dia: false, tol: '0.1', mod: '', dat: ['A'] }, hint: 'Orientation controls always need a datum to be perpendicular to.' },
+  'Perpendicularity is an orientation control, so it needs a datum: A. The zone for a face is two parallel planes 0.1 apart, perpendicular to A, so there is no Ø.'),
+draw('d12-f4', 'd12', 'fcf', 'The shaft\'s axis must be <b>straight</b> within a <b>cylindrical zone of 0.02</b> at <b>maximum material condition</b>. Build the frame.',
+  { ans: { sym: 'straight', dia: true, tol: '0.02', mod: 'M', dat: [] }, hint: 'An axis is controlled with a cylindrical zone, so Ø. Straightness is a form control.' },
+  'Straightness of an axis uses a cylindrical zone, so Ø0.02. The shaft is a feature of size, so MMC is allowed. Straightness is a form control, so there are no datums.'),
+draw('d12-f5', 'd12', 'fcf', 'The top surface must be <b>parallel to datum A within 0.08 mm</b>. Build the feature control frame.',
+  { ans: { sym: 'par', dia: false, tol: '0.08', mod: '', dat: ['A'] }, hint: 'Parallel to a datum is an orientation control.' },
+  'Parallelism is an orientation control referenced to datum A. The zone is two planes 0.08 apart, parallel to A, so there is no Ø and no modifier.'),
+draw('d12-f6', 'd12', 'fcf', 'Locate the pin hole within a <b>cylindrical zone of 0.3</b> at <b>least material condition</b>, from datum <b>A</b> and then datum <b>B</b>. Build the frame.',
+  { ans: { sym: 'pos', dia: true, tol: '0.3', mod: 'L', dat: ['A', 'B'] }, hint: 'LMC is the circled L. Only two datums this time.' },
+  'Position with a Ø0.3 cylindrical zone, modified at LMC (the circled L), then the two datums in order: A primary, B secondary, and no tertiary.'),
+
+draw('d12-s1', 'd12', 'spot', 'You need to add a position tolerance of Ø0.2 to this hole. Tap where its feature control frame belongs.',
+  { svg: DW_WHERE, box: [400, 240], spots: [[286, 76, 96, 30, 'under the Ø20 ±0.1 callout'], [144, 94, 52, 52, 'on the hole\'s centre mark'], [132, 14, 64, 28, 'next to the 120 basic dimension'], [126, 196, 92, 34, 'under the bottom edge, next to datum C']], a: 0,
+    hint: 'A position tolerance controls a feature of size, and goes with that feature\'s size dimension.' },
+  'Position controls the hole\'s axis, and the hole is a feature of size, so the frame goes with its size: right under the Ø20 ±0.1 callout. The boxed 120 and 70 are basic dimensions that locate the true position; they never carry a frame, and neither does a centre mark or a datum edge.'),
+draw('d8-s1', 'd8', 'spot', 'This section cuts lengthwise through the bracket\'s rib, but everything was hatched. Tap the part that should <b>not</b> be hatched.',
+  { svg: DW_RIB, box: [300, 200], spots: [[34, 152, 160, 26, 'the base'], [32, 42, 26, 104, 'the wall'], [64, 96, 66, 50, 'the rib'], [200, 151, 30, 28, 'the hole']], a: 2,
+    hint: 'Thin features cut along their length are treated specially, so the view does not look like a solid block.' },
+  'When the cutting plane runs along a thin feature such as a rib, web or spoke, that feature is outlined but not hatched, so the view does not suggest a solid block. The base and wall are hatched as usual, and the hole is empty space.')
+
 ];
 
 COURSES.push({
@@ -11130,6 +11381,20 @@ var CYCLE = ['Need', 'Synthesis', 'Ideation', 'Selection', 'Design', 'Analysis',
 var HIER = ['Public welfare', 'Employer', 'Client', 'Colleagues', 'Subordinates', 'Yourself'];
 var LW = [['Cutting plane line', 0.80], ['Object line', 0.60], ['Hidden line', 0.30], ['Centerline', 0.05], ['Dimension line', 0.05]];
 course('mte100').gens = [
+  { t: 'd5', make: function (R) {   /* a random stepped block, highest at the back left, so the pictorial shows every face and the view is unique */
+    var W = R.p([3, 3, 4]), D = R.p([2, 3]), hm = [], y, x, tries = 0;
+    do {
+      hm = [];
+      for (y = D - 1; y >= 0; y--) { hm[y] = []; for (x = 0; x < W; x++) { var cap = Math.min(x ? hm[y][x - 1] : 3, y < D - 1 ? hm[y + 1][x] : 3); hm[y][x] = R.i(1, cap); } }
+      var flat = [].concat.apply([], hm), kinds = {}; flat.forEach(function (v) { kinds[v] = 1; });
+    } while ((Object.keys(kinds).length < 2 || flat.filter(function (v) { return v === flat[0]; }).length > flat.length - 2) && ++tries < 40);
+    var Hh = Math.max.apply(null, flat), vox = [];
+    for (var z = 0; z < Hh; z++) { vox[z] = []; for (var r = 0; r < D; r++) { var row = ''; for (x = 0; x < W; x++) row += hm[D - 1 - r][x] > z ? '#' : '.'; vox[z].push(row); } }
+    var view = R.p(['front', 'top', 'right']), nm = { front: 'front', top: 'top', right: 'right side' }[view];
+    return draw(nid('ov'), 'd5', 'grid', 'Draw the <b>' + nm + ' view</b> of this stepped block' + (view === 'top' ? '' : ', with any hidden lines') + '. Each cube is one grid square.',
+      { vox: vox, view: view, show: ['iso'], hint: view === 'right' ? 'In a right side view the front of the part is on the left.' : view === 'top' ? 'In a top view the back of the part is at the top. Every step shows as a line.' : 'Taller blocks behind shorter ones show above them; edges behind a nearer block are hidden.' },
+      'Count each column\'s height in the pictorial and project it straight onto the ' + nm + ' plane: a line wherever the surface steps, dashed if something nearer is in front of it.');
+  } },
   { t: 'd9', make: function (R) {
     if (R.chance(0.5)) { var d = R.p([[3, 0.5], [4, 0.7], [5, 0.8], [6, 1], [8, 1.25], [10, 1.5], [12, 1.75], [16, 2]]), turns = R.i(4, 16), L = Number((turns * d[1]).toFixed(2));
       return num(nid('mt'), 'd9', 'How many full turns does an M' + d[0] + ' × ' + d[1] + ' screw need to advance ' + L + ' mm?', String(turns), 'Pitch is the advance per turn.', L + ' mm ÷ ' + d[1] + ' mm per turn = ' + turns + ' turns.'); }
@@ -12188,6 +12453,433 @@ function showCalendar() {
   if (sc && nb) sc.scrollLeft = Math.max(0, nb.offsetLeft - sc.clientWidth + 6 * nb.offsetWidth);
 }
 
+/* ================= INTERACTIVE DRAWING QUESTIONS (type 'draw') =================
+   kind 'grid'  : draw an orthographic view on a snap grid with visible and hidden lines. The
+                  answer is computed from a voxel model of the part, so it is always consistent
+                  with the pictorial and any given views.
+   kind 'label' : tap a label, then the numbered spot it belongs to (with no drawing, it matches
+                  terms to descriptions)
+   kind 'fcf'   : build a feature control frame: symbol, Ø, tolerance, modifier and datums
+   kind 'spot'  : tap the right place on a drawing
+   Every response is plain JSON, so reviews and mock exams can replay it. */
+
+/* ---------- voxel parts: vox[z] is a list of rows from the back row to the front row, '#' = solid ---------- */
+var VOXC = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+function voxModel(q) {
+  var hit = VOXC && VOXC.get(q); if (hit) return hit;
+  var L = q.vox, H = L.length, D = L[0].length, W = L[0][0].length;
+  var m = { W: W, D: D, H: H, f: function (x, y, z) { return x >= 0 && y >= 0 && z >= 0 && x < W && y < D && z < H && L[z][D - 1 - y].charAt(x) === '#'; } };
+  if (VOXC) VOXC.set(q, m);
+  return m;
+}
+var VIEW_NAME = { front: 'front', top: 'top', right: 'right side' };
+/* Third-angle views as unit segments in (u, v) with v pointing up.
+   front: u = x, v = z, looking toward the back. top: u = x, v = y (back at the top), looking down.
+   right: u = y (front on the left), v = z, looking toward the left.
+   A projected unit segment is a line if some 3D edge lies behind it; it is visible if the first
+   such edge is in front of any solid that the sight line passes through, hidden otherwise. */
+function viewSegs(m, view) {
+  var U, V, N, occ;
+  if (view === 'front') { U = m.W; V = m.H; N = m.D; occ = function (u, v, d) { return m.f(u, d, v); }; }
+  else if (view === 'top') { U = m.W; V = m.D; N = m.H; occ = function (u, v, d) { return m.f(u, v, m.H - 1 - d); }; }
+  else { U = m.D; V = m.H; N = m.W; occ = function (u, v, d) { return m.f(m.W - 1 - d, u, v); }; }
+  var vis = [], hid = [];
+  function crease(a, b, c, e) { var n = a + b + c + e; return n === 1 || n === 3 || (n === 2 && ((a && e) || (b && c))); }
+  function kind(cell) {
+    var fb = N, d, seen = 0;
+    for (d = 0; d < N; d++) if (cell(d, 0) && cell(d, 1)) { fb = d; break; }
+    for (d = 0; d <= N; d++) if (crease(+cell(d - 1, 0), +cell(d - 1, 1), +cell(d, 0), +cell(d, 1))) { if (d <= fb) return 2; seen = 1; }
+    return seen;
+  }
+  var u, v, k;
+  for (v = 0; v <= V; v++) for (u = 0; u < U; u++) {
+    k = kind(function (d, s) { return occ(u, v - 1 + s, d); });
+    if (k) (k === 2 ? vis : hid).push(u + ',' + v + ',' + (u + 1) + ',' + v);
+  }
+  for (u = 0; u <= U; u++) for (v = 0; v < V; v++) {
+    k = kind(function (d, s) { return occ(u - 1 + s, v, d); });
+    if (k) (k === 2 ? vis : hid).push(u + ',' + v + ',' + u + ',' + (v + 1));
+  }
+  return { vis: vis, hid: hid, U: U, V: V };
+}
+/* join unit segments that line up into longer lines (so dashes run on evenly) */
+function mergeUnits(keys) {
+  var hz = {}, vt = {}, out = [];
+  keys.forEach(function (k) { var a = k.split(',').map(Number); if (a[1] === a[3]) (hz[a[1]] = hz[a[1]] || []).push(Math.min(a[0], a[2])); else if (a[0] === a[2]) (vt[a[0]] = vt[a[0]] || []).push(Math.min(a[1], a[3])); else out.push(a); });
+  Object.keys(hz).forEach(function (y) { var xs = hz[y].sort(function (a, b) { return a - b; }), s = xs[0], e = s + 1; for (var i = 1; i <= xs.length; i++) { if (i < xs.length && xs[i] === e) { e++; continue; } out.push([s, +y, e, +y]); if (i < xs.length) { s = xs[i]; e = s + 1; } } });
+  Object.keys(vt).forEach(function (x) { var ys = vt[x].sort(function (a, b) { return a - b; }), s = ys[0], e = s + 1; for (var i = 1; i <= ys.length; i++) { if (i < ys.length && ys[i] === e) { e++; continue; } out.push([+x, s, +x, e]); if (i < ys.length) { s = ys[i]; e = s + 1; } } });
+  return out;
+}
+/* a finished view, as a small drawing */
+function viewSVG(vs, title) {
+  var S = 22, P = 10, W = vs.U * S + 2 * P, Hh = vs.V * S + 2 * P;
+  var L = function (a, cls) { return '<line class="' + cls + '" x1="' + (P + a[0] * S) + '" y1="' + (P + (vs.V - a[1]) * S) + '" x2="' + (P + a[2] * S) + '" y2="' + (P + (vs.V - a[3]) * S) + '"/>'; };
+  return '<svg class="dw-view" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="' + esc(title) + '">' +
+    mergeUnits(vs.hid).map(function (a) { return L(a, 'hd'); }).join('') + mergeUnits(vs.vis).map(function (a) { return L(a, 'vs'); }).join('') + '</svg>';
+}
+/* the part as a shaded isometric pictorial (seen from the front, right and above); faint seams show the unit cubes */
+function isoSVG(m) {
+  var s = 22, c = Math.cos(Math.PI / 6) * s, hh = 0.5 * s, pts = [], polys = [];
+  var P = function (x, y, z) { var r = [(x + y) * c, (x - y) * hh - z * s]; pts.push(r); return r; };
+  var cubes = [];
+  for (var z = 0; z < m.H; z++) for (var y = 0; y < m.D; y++) for (var x = 0; x < m.W; x++) if (m.f(x, y, z)) cubes.push([x, y, z]);
+  cubes.sort(function (a, b) { return (a[0] - a[1] + a[2]) - (b[0] - b[1] + b[2]); });
+  var face = function (q4, cls) { polys.push([cls, q4.map(function (p) { return P(p[0], p[1], p[2]); })]); };
+  cubes.forEach(function (b) {
+    var x = b[0], y = b[1], z = b[2];
+    if (!m.f(x, y - 1, z)) face([[x, y, z], [x + 1, y, z], [x + 1, y, z + 1], [x, y, z + 1]], 'iso-f');
+    if (!m.f(x + 1, y, z)) face([[x + 1, y, z], [x + 1, y + 1, z], [x + 1, y + 1, z + 1], [x + 1, y, z + 1]], 'iso-r');
+    if (!m.f(x, y, z + 1)) face([[x, y, z + 1], [x + 1, y, z + 1], [x + 1, y + 1, z + 1], [x, y + 1, z + 1]], 'iso-t');
+  });
+  var mx = Math.min.apply(null, pts.map(function (p) { return p[0]; })) - 4, my = Math.min.apply(null, pts.map(function (p) { return p[1]; })) - 4;
+  var Mx = Math.max.apply(null, pts.map(function (p) { return p[0]; })) + 4, My = Math.max.apply(null, pts.map(function (p) { return p[1]; })) + 4;
+  return '<svg class="dw-iso" viewBox="' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + (Mx - mx).toFixed(1) + ' ' + (My - my).toFixed(1) + '" role="img" aria-label="Pictorial of the part, seen from the front, right and above">' +
+    polys.map(function (p) { return '<polygon class="' + p[0] + '" points="' + p[1].map(function (r) { return r[0].toFixed(1) + ',' + r[1].toFixed(1); }).join(' ') + '"/>'; }).join('') + '</svg>';
+}
+function gridAnswer(q) { return viewSegs(voxModel(q), q.view); }
+function gridSize(A) { return { GU: Math.max(6, A.U + 3), GV: Math.max(5, A.V + 3) }; }
+/* the user's drawing as unit segments in (u, v), v up; anything not on a grid line or 45° stays whole and never matches */
+function userUnits(resp, GV) {
+  var vis = {}, hid = {};
+  ((resp && resp.segs) || []).forEach(function (s) {
+    var x1 = s[0], y1 = GV - s[1], x2 = s[2], y2 = GV - s[3], dx = x2 - x1, dy = y2 - y1, n = Math.max(Math.abs(dx), Math.abs(dy));
+    var to = s[4] ? hid : vis;
+    if (dx && dy && Math.abs(dx) !== Math.abs(dy)) { to[[x1, y1, x2, y2].join(',') + ',odd'] = 1; return; }
+    var sx = Math.sign(dx), sy = Math.sign(dy);
+    for (var i = 0; i < n; i++) { var a = [x1 + i * sx, y1 + i * sy], b = [x1 + (i + 1) * sx, y1 + (i + 1) * sy]; if (a[0] > b[0] || (a[0] === b[0] && a[1] > b[1])) { var t = a; a = b; b = t; } to[a.concat(b).join(',')] = 1; }
+  });
+  Object.keys(vis).forEach(function (k) { delete hid[k]; });
+  return { vis: Object.keys(vis), hid: Object.keys(hid) };
+}
+function shiftKey(k, du, dv) { var a = k.split(','); if (a[4]) return k; return [+a[0] + du, +a[1] + dv, +a[2] + du, +a[3] + dv].join(','); }
+/* mark a drawing: it may sit anywhere on the grid, so try every shift and keep the best */
+function gradeGrid(q, resp) {
+  var A = gridAnswer(q), G = gridSize(A), Uu = userUnits(resp, G.GV);
+  var av = {}, ah = {}; A.vis.forEach(function (k) { av[k] = 1; }); A.hid.forEach(function (k) { ah[k] = 1; });
+  var total = A.vis.length + A.hid.length, drawn = Uu.vis.length + Uu.hid.length, best = { frac: 0, du: 0, dv: 0, good: 0 };
+  if (!drawn) return { ok: false, frac: 0, grid: best };
+  for (var du = -G.GU; du <= G.GU; du++) for (var dv = -G.GV; dv <= G.GV; dv++) {
+    var good = 0;
+    Uu.vis.forEach(function (k) { if (av[shiftKey(k, du, dv)]) good++; });
+    Uu.hid.forEach(function (k) { if (ah[shiftKey(k, du, dv)]) good++; });
+    var f = good / (total + drawn - good);
+    if (f > best.frac) best = { frac: f, du: du, dv: dv, good: good };
+  }
+  var ok = best.good === total && drawn === total;
+  return { ok: ok, frac: ok ? 1 : Math.round(best.frac * 0.9 * 100) / 100, grid: best };
+}
+
+/* ---------- GD&T ---------- */
+var GDT = [['straight', 'Straightness'], ['flat', 'Flatness'], ['circ', 'Circularity'], ['cyl', 'Cylindricity'], ['profl', 'Profile of a line'], ['profs', 'Profile of a surface'], ['angle', 'Angularity'],
+  ['perp', 'Perpendicularity'], ['par', 'Parallelism'], ['pos', 'Position'], ['conc', 'Concentricity'], ['sym', 'Symmetry'], ['runout', 'Circular runout'], ['trunout', 'Total runout']];
+var GDT_D = { straight: 'M3 12h18', flat: 'M7.5 17l3-10h10l-3 10z', circ: 'M12 5a7 7 0 1 0 0.01 0z', cyl: 'M12 6.5a5.5 5.5 0 1 0 0.01 0z M3.5 20L9 4 M15 20L20.5 4', profl: 'M3 17a9 9 0 0 1 18 0',
+  profs: 'M3 17a9 9 0 0 1 18 0z', angle: 'M3 19h18 M3 19L17 6', perp: 'M3 20h18 M12 20V4', par: 'M6 20L12 4 M12 20L18 4', pos: 'M12 7a5 5 0 1 0 0.01 0z M12 3v18 M3 12h18',
+  conc: 'M12 4a8 8 0 1 0 0.01 0z M12 8a4 4 0 1 0 0.01 0z', sym: 'M3 12h18 M6.5 7h11 M6.5 17h11', runout: 'M5 19L17 7 M11 7h6v6', trunout: 'M3 20h18 M5 17L13 9 M8.5 9H13v4.5 M11 17L19 9 M14.5 9H19v4.5' };
+function gdtName(k) { for (var i = 0; i < GDT.length; i++) if (GDT[i][0] === k) return GDT[i][1]; return ''; }
+function gdtIcon(k) { return '<svg class="gdt" viewBox="0 0 24 24" aria-hidden="true"><path d="' + (GDT_D[k] || '') + '"/></svg>'; }
+function fcfHTML(f, cls) {
+  var dat = (f.dat || []).filter(Boolean);
+  return '<span class="fcf' + (cls ? ' ' + cls : '') + '" role="img" aria-label="' + esc(fcfSay(f)) + '"><span class="c sy">' + (f.sym ? gdtIcon(f.sym) : '<span class="q">?</span>') + '</span>' +
+    '<span class="c tl">' + (f.dia ? 'Ø' : '') + (String(f.tol || '').trim() ? esc(String(f.tol).trim()) : '<span class="q">tol</span>') + (f.mod ? '<span class="md">' + f.mod + '</span>' : '') + '</span>' +
+    dat.map(function (d) { return '<span class="c dt">' + d + '</span>'; }).join('') + '</span>';
+}
+function fcfSay(f) {
+  var dat = (f.dat || []).filter(Boolean);
+  return (f.sym ? gdtName(f.sym) : 'No symbol') + ', ' + (f.dia ? 'diameter ' : '') + (String(f.tol || '').trim() || 'no tolerance') + (f.mod === 'M' ? ' at MMC' : f.mod === 'L' ? ' at LMC' : '') + (dat.length ? ', datums ' + dat.join(', ') : ', no datums');
+}
+function fcfFields(q, r) {
+  r = r || {};
+  var a = q.ans, rd = (r.dat || []).filter(Boolean).join(''), ad = (a.dat || []).join('');
+  var tn = parseFloat(String(r.tol || '').replace(',', '.'));
+  return [r.sym === a.sym, !!r.dia === !!a.dia, !isNaN(tn) && Math.abs(tn - parseFloat(a.tol)) < 1e-9, (r.mod || '') === (a.mod || ''), rd === ad];
+}
+
+/* ---------- marking, answers, blanks ---------- */
+function drawPool(q) { return q.targets.map(function (t) { return t[t.length - 1]; }).concat(q.extra || []); }
+function gradeDraw(q, resp) {
+  if (q.kind === 'grid') return gradeGrid(q, resp);
+  if (q.kind === 'label') {
+    var pool = drawPool(q), map = (resp && resp.map) || [], hits = q.targets.map(function (t, i) { return map[i] != null && pool[map[i]] === t[t.length - 1]; });
+    var n = hits.filter(Boolean).length;
+    return { ok: n === q.targets.length, frac: n / q.targets.length, hits: hits };
+  }
+  if (q.kind === 'fcf') {
+    var F = fcfFields(q, resp), m = F.filter(Boolean).length;
+    if (!resp || (!resp.sym && !String(resp.tol || '').trim())) return { ok: false, frac: 0, fields: F.map(function () { return false; }) };   /* an untouched frame earns nothing */
+    return { ok: m === F.length, frac: m / F.length, fields: F };
+  }
+  if (q.kind === 'spot') { var ok = !!resp && resp.pick === q.a; return { ok: ok, frac: ok ? 1 : 0 }; }
+  return { ok: false, frac: 0 };
+}
+function drawEmpty(q) {
+  if (q.kind === 'grid') return { segs: [] };
+  if (q.kind === 'label') return { map: q.targets.map(function () { return null; }) };
+  if (q.kind === 'fcf') return { sym: null, dia: false, tol: '', mod: '', dat: ['', '', ''] };
+  return { pick: null };
+}
+function drawAnswer(q) {
+  if (q.kind === 'grid') {
+    var A = gridAnswer(q), G = gridSize(A), segs = [];
+    A.vis.concat(A.hid).forEach(function (k, i) { var a = k.split(',').map(Number); segs.push([a[0] + 1, G.GV - (a[1] + 1), a[2] + 1, G.GV - (a[3] + 1), i >= A.vis.length ? 1 : 0]); });
+    return { segs: segs };
+  }
+  if (q.kind === 'label') return { map: q.targets.map(function (_, i) { return i; }) };
+  if (q.kind === 'fcf') { var d = (q.ans.dat || []).slice(); while (d.length < 3) d.push(''); return { sym: q.ans.sym, dia: !!q.ans.dia, tol: String(q.ans.tol), mod: q.ans.mod || '', dat: d }; }
+  return { pick: q.a };
+}
+function drawAnswered(q, r) {
+  if (!r) return false;
+  if (q.kind === 'grid') return !!(r.segs && r.segs.length);
+  if (q.kind === 'label') return !!(r.map && r.map.some(function (v) { return v != null; }));
+  if (q.kind === 'fcf') return !!(r.sym || String(r.tol || '').trim());
+  return r.pick != null;
+}
+function drawXP(q) { return q.kind === 'grid' ? 30 : q.kind === 'label' ? 10 + 5 * q.targets.length : 20; }
+
+/* ---------- the card ---------- */
+function drawCard(q, o, body, api, st, mode) {
+  body.appendChild(h('div', 'qtext', fmt(q.q)));
+  if (!st.resp) st.resp = drawEmpty(q);
+  var R = st.resp, fire = function () { if (api.onChange) api.onChange(); };
+  var hintSlot = function () {
+    if (mode === 'practice' && q.hint) {
+      var hb = h('button', 'link hint-btn', 'Need a hint?'); hb.type = 'button';
+      hb.addEventListener('click', function () { api.hinted = true; hb.replaceWith(h('div', 'hint-box', fmt(q.hint))); });
+      body.appendChild(hb);
+    }
+  };
+  var feedback = function (res, giveUp, extra) {
+    var head = res.ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : giveUp ? 'Here is the answer.' : res.frac > 0 ? 'Partly right.' : 'Not quite.';
+    body.appendChild(fbBox(res.ok ? 1 : res.frac > 0 && !giveUp ? 0.5 : 0, head, (extra || '') + (q.why ? '<div style="margin-top:.45rem">' + fmt(q.why) + '</div>' : '')));
+  };
+
+  if (q.kind === 'grid') {
+    var m = voxModel(q), A = gridAnswer(q), G = gridSize(A), CS = 34, PAD = 14;
+    var giv = h('div', 'dw-givens');
+    (q.show || ['iso']).forEach(function (k) {
+      var fig = h('figure', 'dw-given');
+      fig.innerHTML = (k === 'iso' ? isoSVG(m) : viewSVG(viewSegs(m, k), VIEW_NAME[k] + ' view')) + '<figcaption>' + (k === 'iso' ? 'Pictorial' : cap(VIEW_NAME[k]) + ' view') + '</figcaption>';
+      giv.appendChild(fig);
+    });
+    body.appendChild(giv);
+    var tool = st.tool || 'v', start = null, cur = [1, 1], hover = null, mark = null;
+    var tools = h('div', 'dw-tools', '<div class="dw-seg" role="radiogroup" aria-label="Pen">' +
+      '<button type="button" data-tool="v" role="radio"><svg viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" class="vs"/></svg>Visible</button>' +
+      '<button type="button" data-tool="h" role="radio"><svg viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" class="hd"/></svg>Hidden</button>' +
+      '<button type="button" data-tool="e" role="radio">Erase</button></div>' +
+      '<span class="dw-acts"><button type="button" class="link" data-act="undo">Undo</button><button type="button" class="link" data-act="clear">Clear</button></span>');
+    body.appendChild(tools);
+    var W = (G.GU) * CS + 2 * PAD, Hh = (G.GV) * CS + 2 * PAD;
+    var cv = h('div', 'dw-canvas');
+    cv.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" tabindex="0" role="application" aria-label="Drawing grid, ' + (G.GU + 1) + ' by ' + (G.GV + 1) + ' dots. Arrow keys move, Enter places a point, Escape ends the line, Backspace undoes."></svg>';
+    body.appendChild(cv);
+    var svg = cv.firstChild;
+    body.appendChild(h('div', 'fmt-hint', 'Tap a dot, then the next corner: each tap carries the line on. Tap the last dot again to stop. One square is one unit; draw it anywhere on the grid.'));
+    var X = function (gx) { return PAD + gx * CS; }, Y = function (gy) { return PAD + gy * CS; };
+    var paint = function () {
+      var s = '';
+      for (var gy = 0; gy <= G.GV; gy++) for (var gx = 0; gx <= G.GU; gx++) s += '<circle class="dot" cx="' + X(gx) + '" cy="' + Y(gy) + '" r="2.3"/>';
+      if (mark) {   /* after marking: the right view in faint, then the drawing coloured by unit */
+        var off = mark.off, toG = function (k) { var a = k.split(',').map(Number); return [a[0] - off[0], G.GV - (a[1] - off[1]), a[2] - off[0], G.GV - (a[3] - off[1])]; };
+        mark.miss.forEach(function (it) { var a = toG(it[0]); s += '<line class="ms' + (it[1] ? ' hd' : '') + '" x1="' + X(a[0]) + '" y1="' + Y(a[1]) + '" x2="' + X(a[2]) + '" y2="' + Y(a[3]) + '"/>'; });
+        mark.units.forEach(function (it) { var a = it[0].split(',').map(Number); if (a[4] === undefined && it[0].indexOf('odd') < 0) s += '<line class="' + (it[1] ? 'hd ' : 'vs ') + (it[2] ? 'ok' : 'no') + '" x1="' + X(a[0]) + '" y1="' + Y(G.GV - a[1]) + '" x2="' + X(a[2]) + '" y2="' + Y(G.GV - a[3]) + '"/>'; });
+        R.segs.forEach(function (sg) { var dx = sg[2] - sg[0], dy = sg[3] - sg[1]; if (dx && dy && Math.abs(dx) !== Math.abs(dy)) s += '<line class="vs no' + (sg[4] ? ' hd' : '') + '" x1="' + X(sg[0]) + '" y1="' + Y(sg[1]) + '" x2="' + X(sg[2]) + '" y2="' + Y(sg[3]) + '"/>'; });
+      } else R.segs.forEach(function (sg) { s += '<line class="' + (sg[4] ? 'hd' : 'vs') + '" x1="' + X(sg[0]) + '" y1="' + Y(sg[1]) + '" x2="' + X(sg[2]) + '" y2="' + Y(sg[3]) + '"/>'; });
+      if (!api.locked) {
+        if (start && hover && (hover[0] !== start[0] || hover[1] !== start[1]) && tool !== 'e') s += '<line class="pv' + (tool === 'h' ? ' hd' : '') + '" x1="' + X(start[0]) + '" y1="' + Y(start[1]) + '" x2="' + X(hover[0]) + '" y2="' + Y(hover[1]) + '"/>';
+        if (start) s += '<circle class="st" cx="' + X(start[0]) + '" cy="' + Y(start[1]) + '" r="7"/>';
+        if (svg === document.activeElement) s += '<circle class="cur" cx="' + X(cur[0]) + '" cy="' + Y(cur[1]) + '" r="10"/>';
+      }
+      svg.innerHTML = s;
+      tools.querySelectorAll('[data-tool]').forEach(function (b) { var on = b.getAttribute('data-tool') === tool; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.disabled = api.locked; });
+      tools.querySelectorAll('[data-act]').forEach(function (b) { b.disabled = api.locked || !R.segs.length; });
+    };
+    var snap = function (ev) {
+      var r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * W, sy = (ev.clientY - r.top) / r.height * Hh;
+      return { g: [Math.max(0, Math.min(G.GU, Math.round((sx - PAD) / CS))), Math.max(0, Math.min(G.GV, Math.round((sy - PAD) / CS)))], sx: sx, sy: sy };
+    };
+    var nearSeg = function (sx, sy) {
+      var best = -1, bd = CS * 0.42;
+      R.segs.forEach(function (sg, i) {
+        var ax = X(sg[0]), ay = Y(sg[1]), bx = X(sg[2]), by = Y(sg[3]), dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy, t = L2 ? Math.max(0, Math.min(1, ((sx - ax) * dx + (sy - ay) * dy) / L2)) : 0;
+        var d = Math.hypot(sx - (ax + t * dx), sy - (ay + t * dy)); if (d < bd) { bd = d; best = i; }
+      });
+      return best;
+    };
+    var place = function (g) {
+      if (tool === 'e') return;
+      if (!start) { start = g; Snd.tap(); }
+      else if (g[0] === start[0] && g[1] === start[1]) start = null;
+      else { R.segs.push([start[0], start[1], g[0], g[1], tool === 'h' ? 1 : 0]); start = g; Snd.tap(); fire(); }
+      paint();
+    };
+    svg.addEventListener('pointerdown', function (ev) {
+      if (api.locked) return;
+      ev.preventDefault(); svg.focus({ preventScroll: true });
+      var p = snap(ev); cur = p.g;
+      if (tool === 'e') { var i = nearSeg(p.sx, p.sy); if (i >= 0) { R.segs.splice(i, 1); Snd.tap(); fire(); } paint(); return; }
+      place(p.g);
+    });
+    svg.addEventListener('pointermove', function (ev) { if (api.locked || !start || ev.pointerType === 'touch') return; var g = snap(ev).g; if (!hover || g[0] !== hover[0] || g[1] !== hover[1]) { hover = g; paint(); } });
+    svg.addEventListener('pointerleave', function () { if (hover) { hover = null; paint(); } });
+    svg.addEventListener('focus', paint); svg.addEventListener('blur', paint);
+    svg.addEventListener('keydown', function (ev) {
+      if (api.locked) return;
+      var k = ev.key, mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
+      if (mv) { cur = [Math.max(0, Math.min(G.GU, cur[0] + mv[0])), Math.max(0, Math.min(G.GV, cur[1] + mv[1]))]; hover = cur; paint(); ev.preventDefault(); return; }
+      if (k === 'Enter' || k === ' ') { ev.preventDefault(); if (tool === 'e') { var i = nearSeg(X(cur[0]), Y(cur[1])); if (i >= 0) { R.segs.splice(i, 1); fire(); } paint(); } else place(cur); return; }
+      if (k === 'Escape') { start = null; paint(); return; }
+      if (k === 'Backspace') { ev.preventDefault(); R.segs.pop(); start = null; fire(); paint(); return; }
+      if (k === 'h' || k === 'v' || k === 'e') { tool = st.tool = k; start = null; paint(); }
+    });
+    tools.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b || api.locked) return;
+      if (b.hasAttribute('data-tool')) { tool = st.tool = b.getAttribute('data-tool'); start = null; Snd.tap(); }
+      else if (b.getAttribute('data-act') === 'undo') { R.segs.pop(); start = null; fire(); }
+      else if (b.getAttribute('data-act') === 'clear') { R.segs.length = 0; start = null; fire(); }
+      paint();
+    });
+    paint();
+    hintSlot();
+    api.canSubmit = function () { return R.segs.length > 0; };
+    api.reveal = function (res, giveUp) {
+      api.locked = true; start = null;
+      if (giveUp) { R.segs = []; st.resp = R; }
+      var gr = res.grid || gradeGrid(q, R).grid, off = [gr.du, gr.dv], Uu = userUnits(R, G.GV);
+      var av = {}, ah = {}; A.vis.forEach(function (k) { av[k] = 1; }); A.hid.forEach(function (k) { ah[k] = 1; });
+      var units = [], got = {};
+      Uu.vis.forEach(function (k) { var s2 = shiftKey(k, off[0], off[1]), ok = !!av[s2]; if (ok) got[s2] = 1; units.push([k, 0, ok]); });
+      Uu.hid.forEach(function (k) { var s2 = shiftKey(k, off[0], off[1]), ok = !!ah[s2]; if (ok) got[s2] = 1; units.push([k, 1, ok]); });
+      var miss = A.vis.filter(function (k) { return !got[k]; }).map(function (k) { return [k, 0]; }).concat(A.hid.filter(function (k) { return !got[k]; }).map(function (k) { return [k, 1]; }));
+      if (!R.segs.length) {   /* nothing drawn: centre the answer on the grid */
+        off = [-Math.floor((G.GU - A.U) / 2), -Math.floor((G.GV - A.V) / 2)];
+      }
+      mark = { off: off, units: units, miss: miss };
+      paint();
+      var have = units.filter(function (u) { return u[2]; }).length, total = A.vis.length + A.hid.length;
+      feedback(res, giveUp, '<span class="ans-lab">The ' + VIEW_NAME[q.view] + ' view</span><div class="dw-key"><span><i class="k-ok"></i>right</span><span><i class="k-no"></i>wrong or extra</span><span><i class="k-ms"></i>missing</span></div>' +
+        viewSVG(A, 'The correct ' + VIEW_NAME[q.view] + ' view') + (giveUp || res.ok ? '' : '<div class="muted" style="font-size:.88rem;margin-top:.3rem">' + have + ' of ' + total + ' unit lengths right' + (R.segs.length && units.length > have ? ', ' + (units.length - have) + ' extra or the wrong line type' : '') + '.</div>'));
+    };
+    return;
+  }
+
+  if (q.kind === 'label') {
+    var pool = drawPool(q);
+    if (!st.order || st.order.length !== pool.length) st.order = shuffle(pool.map(function (_, i) { return i; }));
+    var armChip = null, armSlot = null, marks = null, hasFig = !!q.svg;
+    var fig = null;
+    if (hasFig) {
+      fig = h('div', 'dw-in'); fig.innerHTML = q.svg;
+      var figW = h('div', 'dw-fig'); figW.appendChild(fig);
+      q.targets.forEach(function (t, i) {
+        var b = h('button', 'dw-pin', String(i + 1)); b.type = 'button'; b.setAttribute('data-pin', i);
+        b.style.left = (t[0] / q.box[0] * 100) + '%'; b.style.top = (t[1] / q.box[1] * 100) + '%';
+        fig.appendChild(b);
+      });
+      body.appendChild(figW);
+    }
+    var rows = h('div', 'dw-rows'), bank = h('div', 'dw-bank');
+    body.appendChild(rows); body.appendChild(h('div', 'pf-lab', 'Labels')); body.appendChild(bank);
+    var paintL = function () {
+      rows.innerHTML = q.targets.map(function (t, i) {
+        var v = R.map[i], cls = 'dw-slot' + (v != null ? ' full' : '') + (armSlot === i ? ' arm' : '') + (marks ? (marks[i] ? ' ok' : ' no') : '');
+        return '<div class="dw-row">' + (hasFig ? '<span class="dw-n">' + (i + 1) + '</span>' : '<span class="dw-desc">' + fmt(t[0]) + '</span>') +
+          '<button type="button" class="' + cls + '" data-slot="' + i + '"' + (api.locked ? ' disabled' : '') + ' aria-label="' + (hasFig ? 'Spot ' + (i + 1) : 'Match') + ': ' + (v != null ? esc(pool[v]) : 'empty') + '">' + (v != null ? fmt(pool[v]) : '<span class="ph">' + (armChip != null ? 'Tap to place' : 'Tap a label, then here') + '</span>') + '</button>' +
+          (marks && !marks[i] ? '<span class="dw-fix">' + fmt(t[t.length - 1]) + '</span>' : '') + '</div>';
+      }).join('');
+      bank.innerHTML = st.order.filter(function (pi) { return R.map.indexOf(pi) < 0; }).map(function (pi) { return '<button type="button" class="dw-chip' + (armChip === pi ? ' arm' : '') + '" data-chip="' + pi + '"' + (api.locked ? ' disabled' : '') + '>' + fmt(pool[pi]) + '</button>'; }).join('') || '<span class="muted" style="font-size:.85rem">All placed.</span>';
+      if (fig) fig.querySelectorAll('[data-pin]').forEach(function (b) { var i = +b.getAttribute('data-pin'); b.classList.toggle('full', R.map[i] != null); b.classList.toggle('arm', armSlot === i); b.classList.toggle('ok', !!marks && marks[i]); b.classList.toggle('no', !!marks && !marks[i]); b.disabled = api.locked; });
+    };
+    var putIn = function (slot, chip) { R.map[slot] = chip; armChip = null; armSlot = null; Snd.tap(); fire(); };
+    var onSlot = function (i) {
+      if (api.locked) return;
+      if (armChip != null) { putIn(i, armChip); }
+      else if (R.map[i] != null) { R.map[i] = null; armSlot = i; Snd.tap(); fire(); }
+      else armSlot = armSlot === i ? null : i;
+      paintL();
+    };
+    body.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-slot],[data-chip],[data-pin]'); if (!b || api.locked) return;
+      if (b.hasAttribute('data-chip')) { var c2 = +b.getAttribute('data-chip'); if (armSlot != null) putIn(armSlot, c2); else armChip = armChip === c2 ? null : c2; paintL(); }
+      else onSlot(+b.getAttribute(b.hasAttribute('data-slot') ? 'data-slot' : 'data-pin'));
+    });
+    paintL();
+    hintSlot();
+    api.canSubmit = function () { return R.map.some(function (v) { return v != null; }); };
+    api.reveal = function (res, giveUp) {
+      api.locked = true; armChip = armSlot = null;
+      marks = res.hits || gradeDraw(q, R).hits;
+      paintL();
+      feedback(res, giveUp, res.ok ? '' : '<div class="muted" style="font-size:.88rem">' + (giveUp ? 'The right label is under each spot.' : marks.filter(Boolean).length + ' of ' + q.targets.length + ' right. The right label is under each red one.') + '</div>');
+    };
+    return;
+  }
+
+  if (q.kind === 'fcf') {
+    if (q.svg) { var f0 = h('div', 'dw-fig plain'); f0.innerHTML = q.svg; body.appendChild(f0); }
+    var letters = q.datums || ['A', 'B', 'C', 'D'], marksF = null;
+    var prev = h('div', 'dw-fcfprev'), ctl = h('div', 'dw-fcf');
+    body.appendChild(prev); body.appendChild(ctl);
+    ctl.innerHTML = '<div class="pf-lab">Geometric characteristic</div><div class="dw-syms" role="radiogroup" aria-label="Geometric characteristic">' +
+      GDT.map(function (g) { return '<button type="button" class="dw-sym" role="radio" data-sym="' + g[0] + '" title="' + g[1] + '" aria-label="' + g[1] + '">' + gdtIcon(g[0]) + '</button>'; }).join('') + '</div><div class="dw-symname muted"></div>' +
+      '<div class="dw-fr"><div><div class="pf-lab">Tolerance zone</div><div class="dw-seg"><button type="button" data-dia="0">Width</button><button type="button" data-dia="1">Ø diameter</button></div></div>' +
+      '<div><div class="pf-lab">Tolerance</div><input class="cell dw-tol" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="Tolerance value"></div></div>' +
+      '<div class="pf-lab">Material condition</div><div class="dw-seg"><button type="button" data-mod="">None (RFS)</button><button type="button" data-mod="M"><span class="md">M</span> MMC</button><button type="button" data-mod="L"><span class="md">L</span> LMC</button></div>' +
+      ['Primary', 'Secondary', 'Tertiary'].map(function (nm, di) { return '<div class="pf-lab">' + nm + ' datum</div><div class="dw-seg dat" data-di="' + di + '"><button type="button" data-dat="">None</button>' + letters.map(function (L2) { return '<button type="button" data-dat="' + L2 + '">' + L2 + '</button>'; }).join('') + '</div>'; }).join('');
+    var tolI = ctl.querySelector('.dw-tol'); tolI.value = R.tol || '';
+    var paintF = function () {
+      prev.innerHTML = '<div class="pf-lab">Your frame</div>' + fcfHTML(R, marksF ? (marksF.every(Boolean) ? 'ok' : 'no') : '');
+      ctl.querySelectorAll('[data-sym]').forEach(function (b) { var on = R.sym === b.getAttribute('data-sym'); b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.disabled = api.locked; });
+      ctl.querySelector('.dw-symname').textContent = R.sym ? gdtName(R.sym) : 'Pick a symbol';
+      ctl.querySelectorAll('[data-dia]').forEach(function (b) { b.classList.toggle('on', (b.getAttribute('data-dia') === '1') === !!R.dia); b.disabled = api.locked; });
+      ctl.querySelectorAll('[data-mod]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mod') === (R.mod || '')); b.disabled = api.locked; });
+      ctl.querySelectorAll('.dw-seg.dat').forEach(function (sg) { var di = +sg.getAttribute('data-di'); sg.querySelectorAll('[data-dat]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-dat') === (R.dat[di] || '')); b.disabled = api.locked; }); });
+      tolI.disabled = api.locked;
+    };
+    ctl.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b || api.locked) return;
+      if (b.hasAttribute('data-sym')) R.sym = b.getAttribute('data-sym');
+      else if (b.hasAttribute('data-dia')) R.dia = b.getAttribute('data-dia') === '1';
+      else if (b.hasAttribute('data-mod')) R.mod = b.getAttribute('data-mod');
+      else if (b.hasAttribute('data-dat')) { var di = +b.parentNode.getAttribute('data-di'); R.dat[di] = b.getAttribute('data-dat'); }
+      else return;
+      Snd.tap(); paintF(); fire();
+    });
+    tolI.addEventListener('input', function () { R.tol = tolI.value; paintF(); fire(); });
+    tolI.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && api.onEnter) api.onEnter(); });
+    paintF();
+    hintSlot();
+    api.canSubmit = function () { return !!R.sym || !!String(R.tol || '').trim(); };
+    api.reveal = function (res, giveUp) {
+      api.locked = true;
+      marksF = giveUp ? null : (res.fields || fcfFields(q, R));
+      paintF();
+      var names = ['symbol', 'zone shape', 'tolerance', 'material condition', 'datums'];
+      var wrong = marksF ? names.filter(function (_, i) { return !marksF[i]; }) : [];
+      feedback(res, giveUp, '<span class="ans-lab">The frame</span>' + fcfHTML(q.ans, 'ok') + '<div class="muted" style="font-size:.88rem;margin-top:.35rem">' + esc(fcfSay(q.ans)) + '.' + (wrong.length && !giveUp ? ' Check the ' + wrong.join(', ') + '.' : '') + '</div>');
+    };
+    return;
+  }
+
+  /* spot */
+  var figS = h('div', 'dw-in'), figSW = h('div', 'dw-fig'); figS.innerHTML = q.svg; figSW.appendChild(figS);
+  var spots = q.spots.map(function (sp, i) {
+    var b = h('button', 'dw-spot'); b.type = 'button'; b.setAttribute('aria-label', sp[4]);
+    b.style.left = (sp[0] / q.box[0] * 100) + '%'; b.style.top = (sp[1] / q.box[1] * 100) + '%';
+    b.style.width = (sp[2] / q.box[0] * 100) + '%'; b.style.height = (sp[3] / q.box[1] * 100) + '%';
+    b.addEventListener('click', function () { if (api.locked) return; R.pick = i; Snd.tap(); paintS(); if (mode === 'practice') { if (o.onAuto) o.onAuto(); } else fire(); });
+    figS.appendChild(b); return b;
+  });
+  body.appendChild(figSW);
+  var paintS = function (shown) { spots.forEach(function (b, i) { b.classList.toggle('sel', R.pick === i && !shown); b.setAttribute('aria-pressed', R.pick === i); if (shown) { b.classList.toggle('right', i === q.a); b.classList.toggle('wrong', R.pick === i && i !== q.a); b.disabled = true; } }); };
+  paintS();
+  body.appendChild(h('div', 'fmt-hint', 'Tap the place on the drawing.'));
+  hintSlot();
+  api.canSubmit = function () { return R.pick != null; };
+  api.reveal = function (res, giveUp) { api.locked = true; paintS(true); feedback(res, giveUp, '<div class="muted" style="font-size:.88rem">The right place: ' + esc(q.spots[q.a][4]) + '.</div>'); };
+}
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
 /* ============================================================
    APP
    ============================================================ */
@@ -12328,6 +13020,7 @@ function ansHTML(p) {
 }
 function orders(q) { var base = q.steps.map(function (_, i) { return i; }); return [base].concat(q.alt || []); }
 function gradeQ(q, resp) {
+  if (q.type === 'draw') return gradeDraw(q, resp);
   if (q.type === 'mc') { var ok = resp === q.a; return { ok: ok, frac: ok ? 1 : 0 }; }
   if (q.type === 'txt') {
     var acc = [].concat(q.ans), r = normOut(resp), hit = r !== '' && acc.some(function (x) { return normOut(x) === r; });
@@ -12356,6 +13049,7 @@ function xpBase(q) {
   if (q.type === 'mc') return 10;
   if (q.type === 'num' || q.type === 'txt') return 15;
   if (q.type === 'proof' || q.type === 'order') return 25;
+  if (q.type === 'draw') return drawXP(q);
   return 10 * q.parts.length;
 }
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -12583,7 +13277,9 @@ function qCard(q, o) {
   var body = h('div', 'qbody'); root.appendChild(body);
   var api = { el: root, locked: false, onChange: null, onEnter: null, hinted: false };
 
-  if (q.type === 'mc') {
+  if (q.type === 'draw') {
+    drawCard(q, o, body, api, st, mode);
+  } else if (q.type === 'mc') {
     body.appendChild(h('div', 'qtext', fmt(q.q)));
     var graphic = q.opts.every(function (t) { return /^<svg/.test(t); });
     var list = h('div', 'opts' + (graphic ? ' g2' : '')); body.appendChild(list);
@@ -13793,6 +14489,7 @@ function runNext() {
     var res;
     if (giveUp && q.type !== 'mc') {
       if (q.type === 'proof' || q.type === 'order') { st.resp = { built: [] }; res = { ok: false, frac: 0 }; }
+      else if (q.type === 'draw') { res = { ok: false, frac: 0 }; }
       else if (q.type === 'txt') { st.resp = ''; res = { ok: false, frac: 0 }; }
       else { st.resp = partsOf(q).map(function () { return []; }); res = { ok: false, frac: 0, parts: partsOf(q).map(function () { return 0; }) }; }
     } else res = gradeQ(q, st.resp);
@@ -14058,6 +14755,7 @@ function infNext() {
     var res;
     if (giveUp && q.type !== 'mc') {
       if (q.type === 'proof' || q.type === 'order') { st.resp = { built: [] }; res = { ok: false, frac: 0 }; }
+      else if (q.type === 'draw') { res = { ok: false, frac: 0 }; }
       else if (q.type === 'txt') { st.resp = ''; res = { ok: false, frac: 0 }; }
       else { st.resp = partsOf(q).map(function () { return []; }); res = { ok: false, frac: 0, parts: partsOf(q).map(function () { return 0; }) }; }
     } else res = gradeQ(q, st.resp);
@@ -14209,6 +14907,7 @@ function answeredMock(i) {
   var q = CUR.QBY[exam.ids[i]], st = exam.st[i];
   if (q.type === 'mc') return st.resp != null;
   if (q.type === 'proof' || q.type === 'order') return !!(st.resp && st.resp.built.length > 0);
+  if (q.type === 'draw') return drawAnswered(q, st.resp);
   if (q.type === 'txt') return !!(st.resp && String(st.resp).trim());
   return !!(st.resp && st.resp.some(function (a) { return a && a.some(function (v) { return String(v).trim() !== ''; }); }));
 }

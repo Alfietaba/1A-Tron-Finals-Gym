@@ -89,6 +89,83 @@ var LAYOUT = '<svg class="dg" viewBox="0 0 240 170" role="img" aria-label="Layou
   '<rect class="dg-box" x="160" y="62" width="60" height="44"/><text class="dg-t" x="190" y="89" text-anchor="middle">C</text>' +
   '<rect class="dg-box" x="20" y="62" width="60" height="44"/><text class="dg-t" x="50" y="89" text-anchor="middle">D</text></svg>';
 
+/* ---------- drawings for the interactive EGAD questions (type 'draw', see build/draw.js) ---------- */
+function dwArrow(x1, y1, x2, y2) {   /* a thin dimension line with an arrowhead at each end */
+  var a = Math.atan2(y2 - y1, x2 - x1), L = 7, W = 2.6;
+  function head(x, y, ang) { var c = Math.cos(ang), s = Math.sin(ang); return '<polygon stroke="none" fill="currentColor" points="' + x + ',' + y + ' ' + (x - L * c + W * s).toFixed(1) + ',' + (y - L * s - W * c).toFixed(1) + ' ' + (x - L * c - W * s).toFixed(1) + ',' + (y - L * s + W * c).toFixed(1) + '"/>'; }
+  return '<line stroke-width="1" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>' + head(x2, y2, a) + head(x1, y1, a + Math.PI);
+}
+function dwThin(x1, y1, x2, y2, dash) { return '<line stroke-width="1"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + ' x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>'; }
+function dwText(x, y, t, size, anchor) { return '<text x="' + x + '" y="' + y + '" font-size="' + (size || 15) + '" text-anchor="' + (anchor || 'middle') + '" stroke="none">' + t + '</text>'; }
+function dwSVG(w, h, label, inner) { return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + label + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>'; }
+function dwHatch(id) { return '<defs><pattern id="' + id + '" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1"/></pattern></defs>'; }
+var DW_THREAD = (function () {
+  var top = [], bot = [];
+  for (var i = 0; i <= 20; i++) { var x = 80 + i * 10; top.push(x + ',' + (i % 2 ? 67.32 : 50)); bot.push(x + ',' + (i % 2 ? 152.68 : 170)); }
+  return dwSVG(380, 220, 'Side view of a threaded bolt with six numbered spots',
+    '<rect x="4" y="32" width="18" height="156"/>' +
+    '<polyline points="22,50 ' + top.join(' ') + ' 290,60 290,160 ' + bot.reverse().join(' ') + ' 22,170"/>' +
+    dwThin(80, 67.32, 280, 67.32, '6 4') + dwThin(80, 152.68, 280, 152.68, '6 4') +
+    dwThin(296, 50, 368, 50) + dwThin(296, 170, 368, 170) + dwArrow(360, 50, 360, 170) +
+    dwThin(296, 67.32, 324, 67.32) + dwThin(296, 152.68, 324, 152.68) + dwArrow(316, 67.32, 316, 152.68) +
+    dwThin(120, 46, 120, 16) + dwThin(140, 46, 140, 16) + dwArrow(120, 24, 140, 24) +
+    '<path stroke-width="1" d="M184.5 57.79 A11 11 0 0 1 195.5 57.79"/>' + dwThin(190, 55, 190, 30) +
+    dwThin(240, 47, 247, 30) + dwThin(230, 70, 230, 95));
+})();
+var DW_FCF = dwSVG(360, 150, 'A feature control frame with seven numbered parts',
+  '<rect x="20" y="55" width="280" height="40"/>' + dwThin(60, 55, 60, 95) + dwThin(180, 55, 180, 95) + dwThin(220, 55, 220, 95) + dwThin(260, 55, 260, 95) +
+  '<circle cx="40" cy="75" r="8"/>' + '<line x1="40" y1="63" x2="40" y2="87"/><line x1="28" y1="75" x2="52" y2="75"/>' +
+  dwText(82, 83, 'Ø', 22) + dwText(124, 83, '0.25', 22) + '<circle cx="162" cy="75" r="10" stroke-width="1.6"/>' + dwText(162, 80.5, 'M', 14) +
+  dwText(200, 83, 'A', 22) + dwText(240, 83, 'B', 22) + dwText(280, 83, 'C', 22) +
+  dwThin(40, 55, 40, 36) + dwThin(124, 55, 124, 36) + dwThin(200, 55, 200, 36) + dwThin(280, 55, 280, 36) +
+  dwThin(82, 95, 82, 114) + dwThin(162, 95, 162, 114) + dwThin(240, 95, 240, 114));
+var DW_HOLES = (function () {   /* 2 by 2: through hole, counterbore, countersink, spotface; each plate is cut through the hole's axis */
+  var out = dwHatch('dwh-holes'), cells = [[0, 0], [150, 0], [0, 125], [150, 125]];
+  var prof = [   /* left half of each hole, as offsets from the hole axis (x) and the plate top (y); the right half mirrors it */
+    [[-12, 0], [-12, 60]],
+    [[-26, 0], [-26, 22], [-12, 22], [-12, 60]],
+    [[-26, 0], [-12, 14], [-12, 60]],
+    [[-26, 0], [-26, 6], [-12, 6], [-12, 60]]];
+  cells.forEach(function (c, i) {
+    var ax = c[0] + 75, top = c[1] + 22, L = c[0] + 15, Rr = c[0] + 135;
+    var left = [[L, top]].concat(prof[i].map(function (p) { return [ax + p[0], top + p[1]]; })).concat([[L, top + 60]]);
+    var right = [[Rr, top]].concat(prof[i].map(function (p) { return [ax - p[0], top + p[1]]; })).concat([[Rr, top + 60]]);
+    [left, right].forEach(function (pl) { out += '<polygon fill="url(#dwh-holes)" points="' + pl.map(function (p) { return p.join(','); }).join(' ') + '"/>'; });
+    out += dwThin(ax, top - 10, ax, top + 70, '10 3 2 3');
+  });
+  return dwSVG(300, 250, 'Sections through four plates, each with a different hole', out);
+})();
+var DW_SECTION = dwSVG(400, 210, 'A front view with a cutting plane line and the section view beside it',
+  dwHatch('dwh-sec') + '<rect x="30" y="40" width="140" height="120"/><circle cx="100" cy="100" r="20"/>' +
+  '<line x1="100" y1="22" x2="100" y2="178" stroke-width="3" stroke-dasharray="16 4 4 4"/>' +
+  '<line x1="100" y1="22" x2="80" y2="22" stroke-width="3"/><polygon stroke="none" fill="currentColor" points="72,22 82,17 82,27"/>' +
+  '<line x1="100" y1="178" x2="80" y2="178" stroke-width="3"/><polygon stroke="none" fill="currentColor" points="72,178 82,173 82,183"/>' +
+  dwText(62, 27, 'A', 16) + dwText(62, 183, 'A', 16) +
+  '<rect x="240" y="40" width="60" height="40" fill="url(#dwh-sec)"/><rect x="240" y="120" width="60" height="40" fill="url(#dwh-sec)"/>' +
+  '<rect x="240" y="40" width="60" height="120"/>' + dwText(270, 192, 'SECTION A–A', 14) + dwThin(122, 140, 103, 140));
+var DW_ZONES = dwSVG(380, 195, 'Two blocks, each with a pair of dashed lines around its top surface; the right block has datum A on its bottom',
+  '<path d="M20 150 L20 80 Q45 70 70 80 T120 80 T170 78 L170 150 Z"/>' + dwThin(14, 72, 176, 62, '6 4') + dwThin(14, 90, 176, 80, '6 4') +
+  '<path d="M220 150 L220 80 Q245 70 270 80 T320 80 T370 78 L370 150 Z"/>' + dwThin(214, 66, 376, 66, '6 4') + dwThin(214, 89, 376, 89, '6 4') +
+  '<polygon fill="currentColor" stroke="none" points="287,150 303,150 295,159"/>' + dwThin(295, 159, 295, 168) + '<rect x="284" y="168" width="22" height="20" stroke-width="1.5"/>' + dwText(295, 183, 'A', 14) +
+  dwThin(100, 67, 100, 54) + dwThin(300, 66, 300, 54));
+var DW_LINES = dwSVG(360, 210, 'A drawing of a block with a hidden hole and a dimension, with five numbered lines',
+  '<rect x="60" y="40" width="240" height="100" stroke-width="2.6"/>' +
+  '<line x1="160" y1="40" x2="160" y2="140" stroke-width="1.6" stroke-dasharray="8 5"/><line x1="200" y1="40" x2="200" y2="140" stroke-width="1.6" stroke-dasharray="8 5"/>' +
+  dwThin(180, 26, 180, 154, '18 4 3 4') + dwThin(60, 146, 60, 186) + dwThin(300, 146, 300, 186) + dwArrow(60, 176, 300, 176) + dwText(180, 170, '120', 14) +
+  dwThin(100, 40, 100, 28) + dwThin(150, 72, 159, 72) + dwThin(182, 30, 194, 24) + dwThin(302, 160, 312, 160) + dwThin(240, 178, 240, 188));
+var DW_WHERE = dwSVG(400, 240, 'A plate with one hole, its Ø20 ±0.1 callout, datum features B and C, and basic dimensions 120 and 70',
+  '<rect x="50" y="50" width="210" height="140"/><circle cx="170" cy="120" r="22"/>' + dwThin(140, 120, 200, 120, '10 3 2 3') + dwThin(170, 90, 170, 150, '10 3 2 3') +
+  '<polygon fill="currentColor" stroke="none" points="50,112 50,128 41,120"/>' + dwThin(41, 120, 28, 120) + '<rect x="6" y="110" width="22" height="20" stroke-width="1.5"/>' + dwText(17, 125, 'B', 14) +
+  '<polygon fill="currentColor" stroke="none" points="102,190 118,190 110,199"/>' + dwThin(110, 199, 110, 206) + '<rect x="99" y="206" width="22" height="20" stroke-width="1.5"/>' + dwText(110, 221, 'C', 14) +
+  dwThin(50, 46, 50, 18) + dwThin(170, 46, 170, 18) + dwArrow(50, 28, 170, 28) + '<rect x="93" y="19" width="34" height="18" stroke-width="1.5" fill="var(--surface-2)"/>' + dwText(110, 33, '120', 13) +
+  dwThin(264, 190, 314, 190) + dwThin(204, 120, 314, 120) + dwArrow(306, 120, 306, 190) + '<rect x="292" y="146" width="28" height="18" stroke-width="1.5" fill="var(--surface-2)"/>' + dwText(306, 160, '70', 13) +
+  dwThin(185.6, 104.4, 276, 66) + dwThin(276, 66, 290, 66) + dwText(293, 71, 'Ø20 ±0.1', 15, 'start'));
+var DW_RIB = dwSVG(300, 200, 'A section through an L-shaped bracket with a triangular rib, everything hatched, and a hole through the base',
+  dwHatch('dwh-rib') +
+  '<polygon fill="url(#dwh-rib)" points="30,40 60,40 60,150 30,150"/><polygon fill="url(#dwh-rib)" points="30,150 200,150 200,180 30,180"/><polygon fill="url(#dwh-rib)" points="230,150 270,150 270,180 230,180"/>' +
+  '<polygon fill="url(#dwh-rib)" points="60,70 60,150 170,150"/>' +
+  '<path d="M30 40 H60 V70 L170 150 H200 V180 H30 Z M230 150 H270 V180 H230 Z"/>' + dwThin(60, 70, 60, 150) + dwThin(200, 150, 230, 150) + dwThin(200, 180, 230, 180) + dwThin(215, 140, 215, 190, '10 3 2 3'));
+
 var Q = [
 /* ---------- Mechatronics and the design cycle ---------- */
 order('d1-1', 'd1', 'Put the stages of the design cycle from lecture in order. Some tiles are decoys.',
@@ -847,6 +924,85 @@ mc('d19-10', 'd19', 'What is the main benefit of modular design?',
 mc('d19-11', 'd19', 'Which change most improves design for assembly (DFA)?',
   ['Combining parts and using snap fits instead of screws', 'Adding extra screws at every joint, so the product is stronger', 'Using a different screw size at each joint, to avoid mix-ups', 'Making parts that must be fitted from several directions'], 0,
   'Fewer parts, fewer fasteners, self-locating features and assembly from one direction (usually top-down) all cut assembly time and mistakes.'),
+
+/* ---------- interactive EGAD questions: draw the view, label the drawing, build the frame, tap the spot ---------- */
+draw('d5-g1', 'd5', 'grid', 'Draw the <b>front view</b> of this bracket. Each cube in the pictorial is one grid square.',
+  { vox: [['###', '###'], ['#..', '#..']], view: 'front', show: ['iso'], hint: 'Look straight at the front face. The tall part is on the left.' },
+  'From the front you see the full-width base and the raised part on the left, so the view is an L. No edges are behind anything, so there are no hidden lines.'),
+draw('d5-g2', 'd5', 'grid', 'This block has a square hole straight down through it. Draw the <b>front view</b>, using hidden lines for edges you cannot see.',
+  { vox: [['###', '#.#', '###'], ['###', '#.#', '###']], view: 'front', show: ['iso'], hint: 'The hole runs top to bottom, behind the front face. Its two side walls show as dashed lines.' },
+  'The front face is a plain rectangle. The hole\'s side walls are behind it and run the full height, so they show as two vertical hidden lines, one unit apart.'),
+draw('d5-g3', 'd5', 'grid', 'The pictorial and front view show a block with a tunnel through the bottom. Draw the <b>top view</b>, with hidden lines.',
+  { vox: [['#.#', '#.#'], ['###', '###']], view: 'top', show: ['iso', 'front'], hint: 'From above, the top is one flat rectangle. The tunnel is underneath it, front to back.' },
+  'From above you only see the flat top, so the outline is a rectangle. The tunnel\'s walls run front to back underneath, so they show as two hidden lines from the front edge to the back edge.'),
+draw('d5-g4', 'd5', 'grid', 'This block has a slot cut into its back face. Using the pictorial, front and top views, draw the <b>right side view</b> with hidden lines.',
+  { vox: [['#.#', '###', '###'], ['#.#', '###', '###']], view: 'right', show: ['iso', 'front', 'top'], hint: 'In the right side view the front of the part is on the left. The slot is at the back, behind the solid right-hand side.' },
+  'From the right you see a plain rectangle, three units deep and two high. The slot is at the back, behind the solid right side, so its front wall shows as one vertical hidden line one unit in from the back edge.'),
+draw('d5-g5', 'd5', 'grid', 'Draw the <b>right side view</b> of this stepped block, with any hidden lines.',
+  { vox: [['####', '####', '####'], ['####', '###.', '##..'], ['##..', '#...', '....']], view: 'right', show: ['iso'], hint: 'Front is on the left of a right side view. Count the height of each row of cubes from front to back.' },
+  'The profile steps up from the front (on the left) to the back. Every change of height you can see from the right is a visible line. Nothing is hidden here, because every step faces you.'),
+draw('d5-g6', 'd5', 'grid', 'This corner block has a back wall and a left wall standing on a base. Draw the <b>top view</b>.',
+  { vox: [['###', '###', '###'], ['###', '#..', '#..'], ['###', '#..', '#..']], view: 'top', show: ['iso'], hint: 'From above you see the tops of the two walls and the floor between them. Back is at the top of a top view.' },
+  'The outline is a 3 by 3 square. The back wall runs along the top edge and the left wall down the left side; the lines where the walls meet the lower floor are visible from above.'),
+
+draw('d9-l1', 'd9', 'label', 'Label the parts of this screw thread.',
+  { svg: DW_THREAD, box: [380, 220], targets: [[250, 18, 'Crest'], [230, 108, 'Root'], [130, 10, 'Pitch'], [190, 18, 'Thread angle'], [360, 92, 'Major diameter'], [316, 124, 'Minor diameter']], extra: ['Thread length', 'Chamfer'],
+    hint: 'The crest is the outermost tip of a thread and the root is the bottom of the groove. Diameters are measured across the part.' },
+  'The crest is the tip of each thread and the root the bottom of the groove. Pitch is the distance from one crest to the next, the thread angle is between the two flanks (60° for metric and unified threads), the major diameter is across the crests and the minor diameter across the roots.'),
+draw('d12-l1', 'd12', 'label', 'Label each part of this feature control frame.',
+  { svg: DW_FCF, box: [360, 150], targets: [[40, 22, 'Geometric characteristic symbol'], [82, 128, 'Tolerance zone shape (diameter)'], [124, 22, 'Tolerance value'], [162, 128, 'Material condition modifier'], [200, 22, 'Primary datum'], [240, 128, 'Secondary datum'], [280, 22, 'Tertiary datum']],
+    extra: ['Basic dimension', 'Datum feature symbol'], hint: 'A frame reads left to right: what is controlled, how much, then which datums, in order of importance.' },
+  'Left to right: the symbol (here position), then the tolerance compartment with the zone shape (Ø means a cylindrical zone), the tolerance value and the material condition modifier (M for MMC), then the datum references in order: primary, secondary, tertiary.'),
+draw('d9-l2', 'd9', 'label', 'Each plate is cut through the middle of its hole. Label the type of hole.',
+  { svg: DW_HOLES, box: [300, 250], targets: [[75, 108, 'Through hole'], [225, 108, 'Counterbore'], [75, 233, 'Countersink'], [225, 233, 'Spotface']], extra: ['Blind hole', 'Tapped hole'],
+    hint: 'A counterbore is a deep flat-bottomed step, a countersink is a cone, and a spotface is a very shallow counterbore that just cleans up the surface.' },
+  'A plain hole straight through is a through hole. A deep, flat-bottomed step for a bolt head is a counterbore; a cone for a flat-head screw is a countersink; a very shallow flat recess that just gives a seat for a washer or nut is a spotface.'),
+draw('d8-l1', 'd8', 'label', 'Label the section view conventions in this drawing.',
+  { svg: DW_SECTION, box: [400, 210], targets: [[118, 140, 'Cutting plane line'], [88, 8, 'Viewing direction arrow'], [270, 60, 'Section lining'], [200, 188, 'Section label']], extra: ['Hidden line', 'Centre line'],
+    hint: 'The thick chain line shows where the part is cut, and its arrows show which way you look.' },
+  'The thick long-short-short chain is the cutting plane line, and the arrows at its ends show the viewing direction. Cut material in the section view gets section lining (hatching), and the view is named with the cutting plane\'s letters, here SECTION A–A.'),
+draw('d12-l2', 'd12', 'label', 'Each pair of dashed lines is a tolerance zone that the top surface must stay inside. Label each zone.',
+  { svg: DW_ZONES, box: [380, 195], targets: [[100, 46, 'Flatness tolerance zone'], [300, 46, 'Parallelism tolerance zone']], extra: ['Perpendicularity tolerance zone', 'Circularity tolerance zone'],
+    hint: 'One zone can tilt freely. The other has to stay parallel to a datum.' },
+  'Flatness needs no datum: its two parallel planes can sit at any angle, as long as the whole surface fits between them. Parallelism uses the same kind of zone, but it must be parallel to datum A, so it also controls the surface\'s orientation.'),
+draw('d6-l1', 'd6', 'label', 'Label the five line types in this drawing.',
+  { svg: DW_LINES, box: [360, 210], targets: [[100, 18, 'Visible (object) line'], [138, 72, 'Hidden line'], [205, 20, 'Centre line'], [324, 160, 'Extension line'], [240, 199, 'Dimension line']], extra: ['Phantom line', 'Cutting plane line'],
+    hint: 'Thick and continuous: edges you see. Dashed: edges you cannot. Long-short dashes: axes of holes.' },
+  'The thick outline is a visible line and the dashes are hidden edges of the hole. The long-short line through the hole is its centre line. Extension lines run out from the part, and the dimension line with arrows sits between them.'),
+draw('d18-l1', 'd18', 'label', 'Match each SolidWorks mate to what it does.',
+  { targets: [['Makes two faces, edges or points touch.', 'Coincident'], ['Lines up the axes of two cylindrical faces.', 'Concentric'], ['Keeps two faces facing the same way, at any distance apart.', 'Parallel'],
+    ['Centres a part between two faces.', 'Width'], ['Turning one part turns another at a set ratio.', 'Gear'], ['Sliding one part in a straight line turns another.', 'Rack and pinion']], extra: ['Lock', 'Tangent'],
+    hint: 'Width and symmetric both centre things; width centres a part between two faces.' },
+  'Coincident makes geometry touch, concentric shares an axis and parallel keeps faces aligned without fixing the gap. Width centres a part between two faces. Gear links two rotations at a ratio, and rack and pinion turns a straight-line motion into rotation.'),
+
+draw('d12-f1', 'd12', 'fcf', 'The four mounting holes must sit within a <b>cylindrical zone of 0.15</b> at <b>maximum material condition</b>, located from datums <b>A</b>, then <b>B</b>, then <b>C</b>. Build the feature control frame.',
+  { ans: { sym: 'pos', dia: true, tol: '0.15', mod: 'M', dat: ['A', 'B', 'C'] }, hint: 'Locating holes is position. A cylindrical zone gets Ø.' },
+  'Locating a hole is position. The zone is cylindrical, so Ø goes before 0.15, and M after it gives bonus tolerance as the hole gets bigger than its smallest size. The datums go in the order given.'),
+draw('d12-f2', 'd12', 'fcf', 'The top face must be <b>flat within 0.05 mm</b>. Build the feature control frame.',
+  { ans: { sym: 'flat', dia: false, tol: '0.05', mod: '', dat: [] }, hint: 'Flatness is a form control: it compares a surface only with itself.' },
+  'Flatness is a form control, so it never takes a datum. The zone is the gap between two parallel planes, so there is no Ø, and a plain surface has no size, so no material condition modifier.'),
+draw('d12-f3', 'd12', 'fcf', 'The side face must be <b>perpendicular to datum A within 0.1 mm</b>. Build the feature control frame.',
+  { ans: { sym: 'perp', dia: false, tol: '0.1', mod: '', dat: ['A'] }, hint: 'Orientation controls always need a datum to be perpendicular to.' },
+  'Perpendicularity is an orientation control, so it needs a datum: A. The zone for a face is two parallel planes 0.1 apart, perpendicular to A, so there is no Ø.'),
+draw('d12-f4', 'd12', 'fcf', 'The shaft\'s axis must be <b>straight</b> within a <b>cylindrical zone of 0.02</b> at <b>maximum material condition</b>. Build the frame.',
+  { ans: { sym: 'straight', dia: true, tol: '0.02', mod: 'M', dat: [] }, hint: 'An axis is controlled with a cylindrical zone, so Ø. Straightness is a form control.' },
+  'Straightness of an axis uses a cylindrical zone, so Ø0.02. The shaft is a feature of size, so MMC is allowed. Straightness is a form control, so there are no datums.'),
+draw('d12-f5', 'd12', 'fcf', 'The top surface must be <b>parallel to datum A within 0.08 mm</b>. Build the feature control frame.',
+  { ans: { sym: 'par', dia: false, tol: '0.08', mod: '', dat: ['A'] }, hint: 'Parallel to a datum is an orientation control.' },
+  'Parallelism is an orientation control referenced to datum A. The zone is two planes 0.08 apart, parallel to A, so there is no Ø and no modifier.'),
+draw('d12-f6', 'd12', 'fcf', 'Locate the pin hole within a <b>cylindrical zone of 0.3</b> at <b>least material condition</b>, from datum <b>A</b> and then datum <b>B</b>. Build the frame.',
+  { ans: { sym: 'pos', dia: true, tol: '0.3', mod: 'L', dat: ['A', 'B'] }, hint: 'LMC is the circled L. Only two datums this time.' },
+  'Position with a Ø0.3 cylindrical zone, modified at LMC (the circled L), then the two datums in order: A primary, B secondary, and no tertiary.'),
+
+draw('d12-s1', 'd12', 'spot', 'You need to add a position tolerance of Ø0.2 to this hole. Tap where its feature control frame belongs.',
+  { svg: DW_WHERE, box: [400, 240], spots: [[286, 76, 96, 30, 'under the Ø20 ±0.1 callout'], [144, 94, 52, 52, 'on the hole\'s centre mark'], [132, 14, 64, 28, 'next to the 120 basic dimension'], [126, 196, 92, 34, 'under the bottom edge, next to datum C']], a: 0,
+    hint: 'A position tolerance controls a feature of size, and goes with that feature\'s size dimension.' },
+  'Position controls the hole\'s axis, and the hole is a feature of size, so the frame goes with its size: right under the Ø20 ±0.1 callout. The boxed 120 and 70 are basic dimensions that locate the true position; they never carry a frame, and neither does a centre mark or a datum edge.'),
+draw('d8-s1', 'd8', 'spot', 'This section cuts lengthwise through the bracket\'s rib, but everything was hatched. Tap the part that should <b>not</b> be hatched.',
+  { svg: DW_RIB, box: [300, 200], spots: [[34, 152, 160, 26, 'the base'], [32, 42, 26, 104, 'the wall'], [64, 96, 66, 50, 'the rib'], [200, 151, 30, 28, 'the hole']], a: 2,
+    hint: 'Thin features cut along their length are treated specially, so the view does not look like a solid block.' },
+  'When the cutting plane runs along a thin feature such as a rib, web or spoke, that feature is outlined but not hatched, so the view does not suggest a solid block. The base and wall are hatched as usual, and the hole is empty space.')
+
 ];
 
 COURSES.push({

@@ -23,6 +23,7 @@ COURSES.forEach(c => {
           if (new Set(q.opts).size !== q.opts.length) throw 'dup options';
           q.opts.forEach(fmt); fmt(q.why);
         } else if (q.type === 'txt') { if (!gradeQ(q, [].concat(q.ans)[0]).ok) throw 'txt'; }
+        else if (q.type === 'draw') { fmt(q.why); if (!gradeQ(q, drawAnswer(q)).ok) throw 'draw self-grade'; if (gradeQ(q, drawEmpty(q)).frac !== 0) throw 'draw blank'; }
         else {
           const parts = partsOf(q);
           const resp = parts.map(p => (p.kind === 'expr' || normLim(p.ans) in LIMV) ? [p.ans] : [].concat.apply([], structOf(p.ans).rows));

@@ -138,6 +138,7 @@ function ansHTML(p) {
 }
 function orders(q) { var base = q.steps.map(function (_, i) { return i; }); return [base].concat(q.alt || []); }
 function gradeQ(q, resp) {
+  if (q.type === 'draw') return gradeDraw(q, resp);
   if (q.type === 'mc') { var ok = resp === q.a; return { ok: ok, frac: ok ? 1 : 0 }; }
   if (q.type === 'txt') {
     var acc = [].concat(q.ans), r = normOut(resp), hit = r !== '' && acc.some(function (x) { return normOut(x) === r; });
@@ -166,6 +167,7 @@ function xpBase(q) {
   if (q.type === 'mc') return 10;
   if (q.type === 'num' || q.type === 'txt') return 15;
   if (q.type === 'proof' || q.type === 'order') return 25;
+  if (q.type === 'draw') return drawXP(q);
   return 10 * q.parts.length;
 }
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -393,7 +395,9 @@ function qCard(q, o) {
   var body = h('div', 'qbody'); root.appendChild(body);
   var api = { el: root, locked: false, onChange: null, onEnter: null, hinted: false };
 
-  if (q.type === 'mc') {
+  if (q.type === 'draw') {
+    drawCard(q, o, body, api, st, mode);
+  } else if (q.type === 'mc') {
     body.appendChild(h('div', 'qtext', fmt(q.q)));
     var graphic = q.opts.every(function (t) { return /^<svg/.test(t); });
     var list = h('div', 'opts' + (graphic ? ' g2' : '')); body.appendChild(list);
@@ -1603,6 +1607,7 @@ function runNext() {
     var res;
     if (giveUp && q.type !== 'mc') {
       if (q.type === 'proof' || q.type === 'order') { st.resp = { built: [] }; res = { ok: false, frac: 0 }; }
+      else if (q.type === 'draw') { res = { ok: false, frac: 0 }; }
       else if (q.type === 'txt') { st.resp = ''; res = { ok: false, frac: 0 }; }
       else { st.resp = partsOf(q).map(function () { return []; }); res = { ok: false, frac: 0, parts: partsOf(q).map(function () { return 0; }) }; }
     } else res = gradeQ(q, st.resp);
@@ -1868,6 +1873,7 @@ function infNext() {
     var res;
     if (giveUp && q.type !== 'mc') {
       if (q.type === 'proof' || q.type === 'order') { st.resp = { built: [] }; res = { ok: false, frac: 0 }; }
+      else if (q.type === 'draw') { res = { ok: false, frac: 0 }; }
       else if (q.type === 'txt') { st.resp = ''; res = { ok: false, frac: 0 }; }
       else { st.resp = partsOf(q).map(function () { return []; }); res = { ok: false, frac: 0, parts: partsOf(q).map(function () { return 0; }) }; }
     } else res = gradeQ(q, st.resp);
@@ -2019,6 +2025,7 @@ function answeredMock(i) {
   var q = CUR.QBY[exam.ids[i]], st = exam.st[i];
   if (q.type === 'mc') return st.resp != null;
   if (q.type === 'proof' || q.type === 'order') return !!(st.resp && st.resp.built.length > 0);
+  if (q.type === 'draw') return drawAnswered(q, st.resp);
   if (q.type === 'txt') return !!(st.resp && String(st.resp).trim());
   return !!(st.resp && st.resp.some(function (a) { return a && a.some(function (v) { return String(v).trim() !== ''; }); }));
 }

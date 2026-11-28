@@ -21,6 +21,16 @@ COURSES.forEach(c => {
     try {
       if (q.type === 'mc') { if (!(q.a >= 0 && q.a < q.opts.length)) throw 'answer index'; fmt(q.q); q.opts.forEach(fmt); fmt(q.why); }
       else if (q.type === 'txt') { const r = gradeQ(q, [].concat(q.ans)[0]); if (!r.ok) throw 'txt self-grade'; }
+      else if (q.type === 'draw') {   // interactive drawing questions: the key must mark itself right, a blank must score 0, and the pieces must be sound
+        fmt(q.q); fmt(q.why);
+        if (!['grid', 'label', 'fcf', 'spot'].includes(q.kind)) throw 'draw kind';
+        if (!gradeQ(q, drawAnswer(q)).ok) throw 'draw self-grade';
+        if (gradeQ(q, drawEmpty(q)).frac !== 0) throw 'draw blank scores';
+        if (q.kind === 'grid') { const A = viewSegs(voxModel(q), q.view); if (!['front', 'top', 'right'].includes(q.view) || !A.vis.length) throw 'grid view'; const L = q.vox; if (!L.every(z => z.length === L[0].length && z.every(r => r.length === L[0][0].length && /^[#.]+$/.test(r)))) throw 'grid vox shape'; }
+        if (q.kind === 'label') { const pool = drawPool(q); if (new Set(pool).size !== pool.length) throw 'label duplicate labels'; if (q.svg && !(q.box && q.targets.every(t => t.length === 3 && t[0] >= 0 && t[0] <= q.box[0] && t[1] >= 0 && t[1] <= q.box[1]))) throw 'label pins'; if (!q.svg && !q.targets.every(t => t.length === 2)) throw 'label matching'; }
+        if (q.kind === 'fcf') { if (!GDT.some(g => g[0] === q.ans.sym) || isNaN(parseFloat(q.ans.tol)) || !['', 'M', 'L'].includes(q.ans.mod || '')) throw 'fcf answer'; }
+        if (q.kind === 'spot') { if (!(q.a >= 0 && q.a < q.spots.length) || !q.spots.every(sp => sp.length === 5)) throw 'spot'; }
+      }
       else if (q.type === 'proof' || q.type === 'order') { const r = gradeQ(q, { built: q.steps.map((_, i) => i) }); if (!r.ok) throw 'order self-grade'; (q.alt||[]).forEach(a => { if (!gradeQ(q, {built:a}).ok) throw 'alt'; if (a.length !== q.steps.length) throw 'alt len'; }); }
       else {
         const parts = partsOf(q);
