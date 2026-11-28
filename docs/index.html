@@ -826,8 +826,6 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .tgl.sw[aria-pressed="true"] i { background: #fff; transform: translateX(1.2rem); }
 :root[data-theme="dark"] .tgl.sw:not([aria-pressed="true"]) { background: #39393d; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tgl.sw:not([aria-pressed="true"]) { background: #39393d; } }
-.bk-txt { width: 100%; min-height: 8rem; margin-top: .6rem; font: .8rem/1.4 var(--font-mono); border: 1px solid var(--rule); border-radius: .7rem; padding: .6rem; background: var(--surface-2); color: var(--ink); }
-.bk-msg { min-height: 1.2rem; font-size: .85rem; color: var(--bad); margin: .4rem 0 0; }
 .toast { position: fixed; z-index: 80; left: 50%; top: calc(env(safe-area-inset-top, 0px) + .8rem); transform: translateX(-50%); display: flex; align-items: center; gap: .7rem; background: rgba(28, 28, 30, .94); color: #fff; padding: .65rem 1rem .65rem .75rem; border-radius: 1.1rem; box-shadow: 0 10px 30px rgba(0,0,0,.3); animation: tin .35s cubic-bezier(.2, .8, .2, 1); max-width: calc(100% - 2rem); }
 .toast b { display: block; font-size: .95rem; } .toast small { display: block; color: #c7c7cc; font-size: .8rem; }
 .toast-ring { width: 1.9rem; height: 1.9rem; border-radius: 50%; flex: none; background: conic-gradient(var(--a), var(--b), var(--a)); -webkit-mask: radial-gradient(circle, transparent 52%, #000 54%); mask: radial-gradient(circle, transparent 52%, #000 54%); }
@@ -11499,7 +11497,7 @@ course('mte100').gens = [
 /* ============================================================
    THE BIRD: an original duckling that sits in the corner. Click it and it flutters and quacks.
    Colours, hats and extras unlock as your total XP (all courses) grows. Nothing is spent.
-   Settings live in G.bird, so they travel with Export and Import.
+   Settings live in G.bird, with the rest of the saved progress.
    ============================================================ */
 var BIRD_COLS = [
   { id: 'sun', name: 'Sunny', xp: 0, body: '#ffc93c', dark: '#f2a516', belly: '#ffe8a3' },
@@ -13089,7 +13087,7 @@ if (!G) {
   G = { streak: old.streak || 0, last: old.last || '', today: old.today || { d: '', n: 0, hit: false }, snd: old.snd !== false, hap: old.hap !== false };
   store(GKEY, G);
 }
-/* fill anything a partial save or an old backup left out */
+/* fill anything a partial or older save left out */
 if (!G.today || typeof G.today !== 'object') G.today = { d: '', n: 0, hit: false };
 if (typeof G.streak !== 'number') G.streak = 0;
 if (typeof G.last !== 'string') G.last = '';
@@ -13843,45 +13841,6 @@ function weekHTML() {
   }
   return out;
 }
-function backupKeys() { return [GKEY].concat(COURSES.map(function (c) { return c.key; })); }
-function exportProgress(btn) {
-  save();
-  var o = { app: 'midterm-gym', v: 1, at: new Date().toISOString(), keys: {} };
-  backupKeys().forEach(function (k) { var v = load(k); if (v) o.keys[k] = v; });
-  var json = JSON.stringify(o), name = 'finals-gym-progress-' + dayKey() + '.json', blob = new Blob([json], { type: 'application/json' });
-  var label = btn.textContent, say = function (t) { btn.textContent = t; setTimeout(function () { if (btn.isConnected) btn.textContent = label; }, 2400); };
-  var plain = function () {
-    try { var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); say('Saved'); }
-    catch (e) { showBackupText(json); }
-  };
-  aidDownloads().then(function (dl) {
-    if (!dl) return plain();
-    return dl.save({ filename: name, data: blob }).then(function () { say('Saved'); }, function (e) { if (!(e && e.code === 'declined')) showBackupText(json); });
-  });
-}
-function showBackupText(json) {
-  var m = overlay('<h3>Your progress backup</h3><p class="muted">This browser blocked the download. Copy all of this text, keep it somewhere safe, and paste it into Import on your other device.</p><textarea class="bk-txt" readonly>' + esc(json) + '</textarea><div class="aid-acts"><button class="btn" type="button" id="bk-ok">Done</button></div>', 'wide');
-  var ta = m.m.querySelector('.bk-txt'); ta.focus(); ta.select();
-  m.m.querySelector('#bk-ok').addEventListener('click', m.close);
-}
-function importProgress() {
-  var m = overlay('<h3>Import progress</h3><p class="muted">Choose a backup file from Export, or paste its text. This replaces the progress in this browser.</p>' +
-    '<input type="file" id="bk-file" accept="application/json,.json"><textarea class="bk-txt" id="bk-paste" placeholder="…or paste the backup text here"></textarea>' +
-    '<p class="bk-msg" id="bk-msg" role="status"></p><div class="aid-acts"><button class="btn" type="button" id="bk-go">Import</button><button class="btn ghost" type="button" id="bk-x">Cancel</button></div>', 'wide');
-  var msg = m.m.querySelector('#bk-msg'), file = m.m.querySelector('#bk-file'), paste = m.m.querySelector('#bk-paste');
-  file.addEventListener('change', function () { var f = file.files && file.files[0]; if (!f) return; f.text().then(function (t) { paste.value = t; msg.textContent = 'Loaded ' + f.name + '.'; }); });
-  m.m.querySelector('#bk-x').addEventListener('click', m.close);
-  m.m.querySelector('#bk-go').addEventListener('click', function () {
-    var o; try { o = JSON.parse(paste.value); } catch (e) { msg.textContent = 'That is not a Finals Gym backup.'; return; }
-    if (!o || (o.app !== 'midterm-gym' && o.app !== 'finals-gym') || !o.keys || typeof o.keys !== 'object') { msg.textContent = 'That is not a Finals Gym backup.'; return; }
-    var ok = backupKeys(), n = 0;
-    Object.keys(o.keys).forEach(function (k) { if (ok.indexOf(k) >= 0) { store(k, o.keys[k]); n++; } });
-    if (!n) { msg.textContent = 'The backup had no progress in it.'; return; }
-    G = load(GKEY) || G; applyLook();
-    COURSES.forEach(function (c) { var s = load(c.key) || {}; c.S = { xp: s.xp || 0, q: s.q || {}, code: s.code || {} }; });
-    m.close(); showGym();
-  });
-}
 function showGym() {
   dropBars(); leaveQuestions(); clearTimer(); run = null; exam = null; CUR = null;
   touchDay();
@@ -13928,14 +13887,12 @@ function showGym() {
       '<div class="hl-li"><span>Haptics</span><button class="tgl sw" type="button" data-tgl="hap" aria-pressed="' + G.hap + '" aria-label="Haptics"><i></i></button></div>' +
       '<div class="hl-li"><span>Appearance<small>Auto follows your device.</small></span><span class="thm" role="group" aria-label="Appearance">' + ['auto', 'light', 'dark'].map(function (t) { return '<button type="button" data-thm="' + t + '" aria-pressed="' + ((G.theme || 'auto') === t) + '">' + t.charAt(0).toUpperCase() + t.slice(1) + '</button>'; }).join('') + '</span></div>' +
       '<div class="hl-li"><span>Extra colour<small>Fills each course card with its class colour.</small></span><button class="tgl sw" type="button" data-tgl="xcol" aria-pressed="' + !!G.xcol + '" aria-label="Extra colour"><i></i></button></div>' +
-      '<div class="hl-li"><span>Let Infinite mode create new questions<small>When off, generated questions only appear in topics where you have mastered every question.</small></span><button class="tgl sw" type="button" data-tgl="infGen" aria-pressed="' + !!G.infGen + '" aria-label="Let Infinite mode create new questions"><i></i></button></div>' +
-      '<div class="hl-li"><span>Back up progress<small>Saves a file you can import on another device.</small></span><button class="hl-link" type="button" id="bk-out">Export</button></div>' +
-      '<div class="hl-li"><span>Restore progress<small>From an export, on this device.</small></span><button class="hl-link" type="button" id="bk-in">Import</button></div>' +
+      '<div class="hl-li"><span>Let Infinite mode create new questions<small>When off, generated questions only come once everything you picked is mastered.</small></span><button class="tgl sw" type="button" data-tgl="infGen" aria-pressed="' + !!G.infGen + '" aria-label="Let Infinite mode create new questions"><i></i></button></div>' +
       '<div class="hl-li"><span>Study with me on Latent<small>An invite to my study group on the Latent app.</small></span><button class="hl-link" type="button" id="lt-open">Invite</button></div>' +
       songRowHTML() +
     '</div>' +
-    '<details class="how"><summary>How this works</summary><ul><li>You answer before you see anything. Pulling the answer out of your head is what builds memory.</li><li>Missed questions come back in the same run, then again after 8 hours, 1 day, 2 days and 4 days.</li><li>Each ring is one course. It fills with the XP you earn in that course today, and closes at your daily XP goal (change it in Settings). A ring streak counts the days in a row you closed it.</li><li>Smart runs mix topics, like the exam does. Tap a topic on a course page to drill just that topic.</li><li>Infinite mode never runs out. Once you have mastered every question in a topic, generators write new versions of its calculation questions with fresh numbers. Turn on Let Infinite mode create new questions in Settings to mix them in from the start.</li><li>The formula sheet button sits at the top of every question for courses that have one.</li><li>On a keyboard: 1 to 5 picks an option, Enter checks or moves on, H opens a hint, F opens the formula sheet.</li></ul></details>' +
-    '<div class="foot"><span>1A-Tron Finals Gym · Updated as new course material is posted. Progress saves in this browser; use Export in Settings to move it to another device. <button class="lt-foot" type="button" id="lt-foot">Study with me on Latent</button></span></div>';
+    '<details class="how"><summary>How this works</summary><ul><li>You answer before you see anything. Pulling the answer out of your head is what builds memory.</li><li>Missed questions come back in the same run, then again after 8 hours, 1 day, 2 days and 4 days.</li><li>Each ring is one course. It fills with the XP you earn in that course today, and closes at your daily XP goal (change it in Settings). A ring streak counts the days in a row you closed it.</li><li>Smart runs mix topics, like the exam does. Tap a topic on a course page to drill just that topic.</li><li>Infinite mode never runs out. It asks questions you haven\'t done first, then ones you missed, then the ones you know least, and mastered questions last. Once everything is mastered, generators write new versions of the calculation questions with fresh numbers. Turn on Let Infinite mode create new questions in Settings to mix them in from the start.</li><li>The formula sheet button sits at the top of every question for courses that have one.</li><li>On a keyboard: 1 to 5 picks an option, Enter checks or moves on, H opens a hint, F opens the formula sheet.</li></ul></details>' +
+    '<div class="foot"><span>1A-Tron Finals Gym · Updated as new course material is posted. Progress saves in this browser. <button class="lt-foot" type="button" id="lt-foot">Study with me on Latent</button></span></div>';
   animateRings(app);
   bindToggles();
   app.querySelectorAll('[data-thm]').forEach(function (b) {
@@ -13951,8 +13908,6 @@ function showGym() {
   var setGoal = function (v) { G.xpGoal = Math.max(25, Math.min(500, v)); var dd = G.xd && G.xd[dayKey()]; if (dd) dd._g = G.xpGoal; save(); var y = window.scrollY; showGym(); window.scrollTo(0, y); };
   document.getElementById('xg-m').addEventListener('click', function () { Snd.tap(); setGoal(goal - 25); });
   document.getElementById('xg-p').addEventListener('click', function () { Snd.tap(); setGoal(goal + 25); });
-  document.getElementById('bk-out').addEventListener('click', function (e) { Snd.tap(); exportProgress(e.currentTarget); });
-  document.getElementById('bk-in').addEventListener('click', function () { Snd.tap(); importProgress(); });
   ['lt-open', 'lt-foot'].forEach(function (id) { document.getElementById(id).addEventListener('click', function () { Snd.tap(); showLatent(); }); });
   songBind();
   var sto = document.getElementById('st-open'); if (sto) sto.addEventListener('click', function () { Snd.tap(); showCalendar(); });
@@ -14644,13 +14599,13 @@ function showInfIntro(mix) {
   app.innerHTML =
     '<button class="back" type="button" id="back0"><span aria-hidden="true">←</span> ' + (mix ? 'All courses' : CUR.code) + '</button>' +
     '<p class="eyebrow">' + (mix ? 'All courses' : CUR.code) + ' · Infinite mode</p><h1>' + (mix ? 'Infinite mix' : 'Infinite mode') + '</h1>' +
-    '<p class="sub">Questions never run out. ' + (G.infGen ? 'The ' + nBank + ' written questions mix with ' + nGen + ' generators that make new versions with fresh numbers every time.' : 'You get the ' + nBank + ' written questions. Once you have mastered every question in a topic, ' + nGen + ' generators start making new versions with fresh numbers. To mix them in from the start, turn on <b>Let Infinite mode create new questions</b> in Settings on the Summary page.') + ' Misses come back a few questions later.</p>' +
+    '<p class="sub">Questions never run out. Questions you haven\'t done come first, then ones you missed, then the ones you know least, and mastered questions last. ' + (G.infGen ? nGen + ' generators also mix in new versions with fresh numbers from the start, about one question in three.' : 'Once everything you picked is mastered, ' + nGen + ' generators make new versions with fresh numbers. To mix them in from the start, turn on <b>Let Infinite mode create new questions</b> in Settings on the Summary page.') + ' Misses come back a few questions later.</p>' +
     '<section class="block"><h2>Mode</h2><div class="seg" role="group" aria-label="Mode">' +
       '<button type="button" data-mode="0" aria-pressed="' + !lives + '"><b>Endless</b><span>Go as long as you like and chase your best streak. End whenever you want.</span></button>' +
       '<button type="button" data-mode="1" aria-pressed="' + lives + '"><b>' + heartSVG(true) + heartSVG(true) + heartSVG(true) + ' 3 lives</b><span>Three misses and it is over. Get 5 right in a row to win back a lost heart.</span></button>' +
     '</div></section>' +
     '<section class="block"><div class="hrow"><h2>' + (mix ? 'Courses' : 'Topics') + '</h2><button class="link" type="button" id="all">Select all</button></div><div class="chips">' + chips + '</div>' +
-      '<p class="due-note" style="margin-top:.6rem">' + (mix ? 'Courses with sooner exams come up more often. Finished exams are off by default.' : 'Weak topics come up more often.' + (items.some(function (it) { return it.extra; }) ? ' Bonus topics are not on the midterm, so they are off by default.' : '')) + '</p></section>' +
+      '<p class="due-note" style="margin-top:.6rem">' + (mix ? 'Courses with sooner exams come up more often. Finished exams are off by default.' : 'Among questions at the same stage, weak topics come up more often.' + (items.some(function (it) { return it.extra; }) ? ' Bonus topics are not on the midterm, so they are off by default.' : '')) + '</p></section>' +
     '<section class="block"><div class="recs"><div class="stat"><span class="lab">Best streak</span><div class="big-n">' + rec.st + '</div></div><div class="stat"><span class="lab">3-lives best</span><div class="big-n">' + rec.lv + '</div></div><div class="stat"><span class="lab">Answered</span><div class="big-n">' + rec.n + '</div></div></div></section>' +
     '<div class="cta" style="margin-top:1.2rem"><button class="btn big inf" type="button" id="go"><span class="bl">' + infIcon() + 'Start</span><small id="go-s"></small></button></div>';
   function paint() {
@@ -14708,28 +14663,30 @@ function infPick() {
     var made = genItem(it.c, [it.gen], true);
     if (made) return made;
   }
-  var P = wpick(run.pools, function (p) { return p.w; }), c = P.c, now = Date.now();
+  var P = wpick(run.pools, function (p) { return p.w; }), c = P.c;
   CUR = c;
   var recent = {}; run.recent.forEach(function (id) { recent[id] = 1; });
-  for (var tries = 0; tries < 10; tries++) {
-    var t = wpick(P.tops, function (tid) { return (0.35 + 1 - mastery(tid, c)) * (tid === run.lastT && P.tops.length > 1 ? 0.2 : 1); });
-    var bank = c.Q.filter(function (q) { return q.t === t && !recent[q.id]; });
-    var due = bank.filter(function (q) { var r = c.S.q[q.id]; return r && r.due <= now; });
-    var unseen = bank.filter(function (q) { return !c.S.q[q.id]; });
-    var gens = infGenOK(c, t) ? (c.gens || []).filter(function (g) { return g.t === t; }) : [];
-    var srcs = [];
-    if (due.length) srcs.push(['due', 3]);
-    if (unseen.length) srcs.push(['new', 2.5]);
-    if (gens.length) srcs.push(['gen', bank.length ? 3.5 : 6]);
-    if (bank.length) srcs.push(['bank', 1]);
-    if (!srcs.length) continue;
-    var s = wpick(srcs, function (x) { return x[1]; })[0];
-    if (s === 'gen') { var gi = genItem(c, gens, false); if (gi) return gi; continue; }
-    var pool = s === 'due' ? due : s === 'new' ? unseen : bank;
-    return { c: c, q: pool[Math.floor(Math.random() * pool.length)] };
-  }
+  var bank = c.Q.filter(function (q) { return P.tops.indexOf(q.t) >= 0 && !recent[q.id]; });
+  var gens = (c.gens || []).filter(function (g) { return P.tops.indexOf(g.t) >= 0 && infGenOK(c, g.t); });
+  /* with the setting on, generated questions mix in from the start, about one in three */
+  if (G.infGen && gens.length && Math.random() < 1 / 3) { var g0 = genItem(c, gens, false); if (g0) return g0; }
+  var tiers = [[], [], [], [], [], []];
+  bank.forEach(function (q) { tiers[infTier(c, q)].push(q); });
+  for (var k = 0; k < 5; k++) if (tiers[k].length) return { c: c, q: infFrom(c, tiers[k]) };
+  /* everything left is mastered: mastered questions and generated ones */
+  if (gens.length && (!tiers[5].length || Math.random() < 0.78)) { var gi = genItem(c, gens, false); if (gi) return gi; }
+  if (tiers[5].length) return { c: c, q: infFrom(c, tiers[5]) };
   var any = c.Q.filter(function (q) { return P.tops.indexOf(q.t) >= 0; });
   return any.length ? { c: c, q: any[Math.floor(Math.random() * any.length)] } : null;
+}
+/* infinite mode order: 0 never answered, 1 missed, 2-4 in progress (least mastered first), 5 mastered */
+function infTier(c, q) { var r = c.S.q[q.id]; if (!r || !r.b) return 0; return Math.min(5, r.b); }
+/* within one tier: weaker topics more often, not the same topic twice in a row */
+function infFrom(c, list) {
+  var by = {}; list.forEach(function (q) { (by[q.t] = by[q.t] || []).push(q); });
+  var tops = Object.keys(by);
+  var t = wpick(tops, function (tid) { return (0.35 + 1 - mastery(tid, c)) * (tid === run.lastT && tops.length > 1 ? 0.2 : 1); });
+  return by[t][Math.floor(Math.random() * by[t].length)];
 }
 var HEART_BACK = 5; /* in 3-lives mode, this many right in a row wins back a lost heart */
 function heartsHTML(lose, gain) {

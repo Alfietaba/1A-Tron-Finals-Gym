@@ -2,7 +2,7 @@
 
 A study app I built for my first-term Mechatronics Engineering exams at the University of Waterloo. It started as Midterm Gym and became 1A-Tron Finals Gym once midterms were over. It gets new questions as new course material is posted. It's designed around one rule: **the AI helps me practise, but it doesn't do the thinking for me.**
 
-**Try it: [alfietaba.github.io/1A-Tron-Finals-Gym](https://alfietaba.github.io/1A-Tron-Finals-Gym/)**. It runs in any browser, on a phone or a laptop, and saves your progress on your own device. Settings has Export and Import, so you can back up your progress or move it to another device.
+**Try it: [alfietaba.github.io/1A-Tron-Finals-Gym](https://alfietaba.github.io/1A-Tron-Finals-Gym/)**. It runs in any browser, on a phone or a laptop, and saves your progress on your own device.
 
 ![A practice question with the progress panel on the left and the formula sheet docked on the right](docs/screenshots/practice.png)
 
@@ -40,7 +40,7 @@ Put Alfie on a good song for a treat: in Settings, write a song rec in the envel
 - **Past exams, one tap away.** Each course page lists the past and sample exams that course has posted on LEARN, with their solutions. The links open on LEARN after you sign in, so the exams themselves aren't copied into the gym.
 - **A pre-exam warm-up in every course.** Easy questions on the basics that you can do in your head, to settle your nerves right before an exam. They don't count toward mastery or mock exams.
 - **Mock exams have the same shape as the real ones:** the same sections, point weights and time limit. There's no feedback until you submit, then you get a breakdown by section and a "Fix my mistakes" run.
-- **Fresh questions on demand.** 121 generators write new versions with new numbers for infinite mode (endless, or three lives, where 5 right in a row wins back a lost heart). By default they only kick in for topics you've fully mastered, so you work through the written questions first. A setting lets them mix in from the start.
+- **Fresh questions on demand.** 121 generators write new versions with new numbers for infinite mode (endless, or three lives, where 5 right in a row wins back a lost heart). Infinite mode asks questions you haven't done first, then ones you missed, then the ones you know least, and mastered questions last. By default the generators only kick in once everything you picked is mastered, so you work through the written questions first. A setting lets them mix in from the start.
 - **Stuck on a whole unit?** Every topic has an "I don't understand this unit" button with a few YouTube videos that explain it (280 in total, each one found by search), then a one-tap drill to practise while it's fresh.
 - **The formula sheet sits beside the question,** like it does on the exam.
 - **Real working, not just bubbles:**
@@ -87,7 +87,7 @@ GitHub Actions runs the non-browser checks on every push.
 
 ## Tech
 
-- **One self-contained HTML file:** vanilla JavaScript, CSS and inline SVG diagrams. No framework, no server and no dependencies at run time. Progress is stored in the browser's localStorage, and Settings can export it to a file and import it again on another device.
+- **One self-contained HTML file:** vanilla JavaScript, CSS and inline SVG diagrams. No framework, no server and no dependencies at run time. Progress is stored in the browser's localStorage.
 - `build/build.py` stitches `template.html`, the helpers, the course data and the app together into `docs/index.html`, which GitHub Pages serves.
 
 ```

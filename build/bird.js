@@ -1,7 +1,7 @@
 /* ============================================================
    THE BIRD: an original duckling that sits in the corner. Click it and it flutters and quacks.
    Colours, hats and extras unlock as your total XP (all courses) grows. Nothing is spent.
-   Settings live in G.bird, so they travel with Export and Import.
+   Settings live in G.bird, with the rest of the saved progress.
    ============================================================ */
 var BIRD_COLS = [
   { id: 'sun', name: 'Sunny', xp: 0, body: '#ffc93c', dark: '#f2a516', belly: '#ffe8a3' },

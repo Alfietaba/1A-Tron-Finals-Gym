@@ -817,8 +817,6 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .tgl.sw[aria-pressed="true"] i { background: #fff; transform: translateX(1.2rem); }
 :root[data-theme="dark"] .tgl.sw:not([aria-pressed="true"]) { background: #39393d; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tgl.sw:not([aria-pressed="true"]) { background: #39393d; } }
-.bk-txt { width: 100%; min-height: 8rem; margin-top: .6rem; font: .8rem/1.4 var(--font-mono); border: 1px solid var(--rule); border-radius: .7rem; padding: .6rem; background: var(--surface-2); color: var(--ink); }
-.bk-msg { min-height: 1.2rem; font-size: .85rem; color: var(--bad); margin: .4rem 0 0; }
 .toast { position: fixed; z-index: 80; left: 50%; top: calc(env(safe-area-inset-top, 0px) + .8rem); transform: translateX(-50%); display: flex; align-items: center; gap: .7rem; background: rgba(28, 28, 30, .94); color: #fff; padding: .65rem 1rem .65rem .75rem; border-radius: 1.1rem; box-shadow: 0 10px 30px rgba(0,0,0,.3); animation: tin .35s cubic-bezier(.2, .8, .2, 1); max-width: calc(100% - 2rem); }
 .toast b { display: block; font-size: .95rem; } .toast small { display: block; color: #c7c7cc; font-size: .8rem; }
 .toast-ring { width: 1.9rem; height: 1.9rem; border-radius: 50%; flex: none; background: conic-gradient(var(--a), var(--b), var(--a)); -webkit-mask: radial-gradient(circle, transparent 52%, #000 54%); mask: radial-gradient(circle, transparent 52%, #000 54%); }
