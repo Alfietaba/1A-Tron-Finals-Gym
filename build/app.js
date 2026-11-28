@@ -644,11 +644,16 @@ function togglesHTML() {
   return '<div class="toggles"><button class="tgl" type="button" data-tgl="snd" aria-pressed="' + G.snd + '"><i></i>Sound</button><button class="tgl" type="button" data-tgl="hap" aria-pressed="' + G.hap + '"><i></i>Haptics</button>' +
     '<button class="tgl tmr" type="button" id="tmr-pill">' + candleIcon() + '<span id="tmr-txt">' + (cd ? fmtClock(cdLeft(cd)) : 'Study timer') + '</span></button></div>';
 }
+function applyLook() {
+  var r = document.documentElement;
+  if (G.theme === 'light' || G.theme === 'dark') r.setAttribute('data-theme', G.theme); else r.removeAttribute('data-theme');
+  r.classList.toggle('xcol', !!G.xcol);
+}
 function bindToggles() {
   var tp = document.getElementById('tmr-pill'); if (tp) tp.addEventListener('click', function () { Snd.tap(); candleOpen(); });
   app.querySelectorAll('[data-tgl]').forEach(function (b) {
     b.addEventListener('click', function () {
-      var k = b.getAttribute('data-tgl'); G[k] = !G[k]; b.setAttribute('aria-pressed', G[k]); save();
+      var k = b.getAttribute('data-tgl'); G[k] = !G[k]; b.setAttribute('aria-pressed', G[k]); save(); applyLook();
       if (G[k]) { Snd.tap(); if (k === 'hap') buzz(30); }
     });
   });
@@ -970,7 +975,7 @@ function importProgress() {
     var ok = backupKeys(), n = 0;
     Object.keys(o.keys).forEach(function (k) { if (ok.indexOf(k) >= 0) { store(k, o.keys[k]); n++; } });
     if (!n) { msg.textContent = 'The backup had no progress in it.'; return; }
-    G = load(GKEY) || G;
+    G = load(GKEY) || G; applyLook();
     COURSES.forEach(function (c) { var s = load(c.key) || {}; c.S = { xp: s.xp || 0, q: s.q || {}, code: s.code || {} }; });
     m.close(); showGym();
   });
@@ -988,7 +993,7 @@ function showGym() {
   }).join('');
   var cards = list.map(function (c) {
     var li = lvlInfo(c.S.xp, c), d = daysTo(c), m = Math.round(mastery(null, c) * 100), due = dueIds(coreQ(c), c).length, col = RINGC[c.hue] || RINGC.c1;
-    return '<button class="course hl" type="button" data-course="' + c.id + '" style="--hue:var(--' + c.hue + ');--a:' + col[0] + ';--b:' + col[1] + '">' +
+    return '<button class="course hl" type="button" data-course="' + c.id + '" style="--hue:var(--' + c.hue + ');--xc:var(--x' + c.hue + ');--a:' + col[0] + ';--b:' + col[1] + '">' +
       '<span class="hl-ch"><span class="hl-ic">' + ringsSVG([{ p: (d0[c.id] || 0) / goal, hue: c.hue }], 26, 5, 0, 'rings tiny') + '</span><span class="code">' + c.code + '</span><span class="hl-when">' + (c.exam.name || 'Exam') + ' ' + shortDate(c) + ' · ' + cdText(d) + '<span aria-hidden="true"> ›</span></span></span>' +
       '<span class="hl-big"><b>' + m + '</b><small>% mastered</small><span class="hl-lv">Lv ' + li.L + ' · ' + li.title + '</span></span>' +
       '<span class="mbar" aria-hidden="true"><i style="width:' + m + '%"></i></span>' +
@@ -1019,6 +1024,8 @@ function showGym() {
       '<div class="hl-li"><span>Daily XP to close a ring</span><span class="stepper hl-step"><button type="button" id="xg-m" aria-label="Lower the goal">−</button><b id="xg-v">' + goal + '</b><button type="button" id="xg-p" aria-label="Raise the goal">+</button></span></div>' +
       '<div class="hl-li"><span>Sound</span><button class="tgl sw" type="button" data-tgl="snd" aria-pressed="' + G.snd + '" aria-label="Sound"><i></i></button></div>' +
       '<div class="hl-li"><span>Haptics</span><button class="tgl sw" type="button" data-tgl="hap" aria-pressed="' + G.hap + '" aria-label="Haptics"><i></i></button></div>' +
+      '<div class="hl-li"><span>Appearance<small>Auto follows your device.</small></span><span class="thm" role="group" aria-label="Appearance">' + ['auto', 'light', 'dark'].map(function (t) { return '<button type="button" data-thm="' + t + '" aria-pressed="' + ((G.theme || 'auto') === t) + '">' + t.charAt(0).toUpperCase() + t.slice(1) + '</button>'; }).join('') + '</span></div>' +
+      '<div class="hl-li"><span>Extra colour<small>Fills each course card with its class colour.</small></span><button class="tgl sw" type="button" data-tgl="xcol" aria-pressed="' + !!G.xcol + '" aria-label="Extra colour"><i></i></button></div>' +
       '<div class="hl-li"><span>Let Infinite mode create new questions<small>When off, generated questions only appear in topics where you have mastered every question.</small></span><button class="tgl sw" type="button" data-tgl="infGen" aria-pressed="' + !!G.infGen + '" aria-label="Let Infinite mode create new questions"><i></i></button></div>' +
       '<div class="hl-li"><span>Back up progress<small>Saves a file you can import on another device.</small></span><button class="hl-link" type="button" id="bk-out">Export</button></div>' +
       '<div class="hl-li"><span>Restore progress<small>From an export, on this device.</small></span><button class="hl-link" type="button" id="bk-in">Import</button></div>' +
@@ -1029,6 +1036,12 @@ function showGym() {
     '<div class="foot"><span>1A-Tron Finals Gym · Updated as new course material is posted. Progress saves in this browser; use Export in Settings to move it to another device. <button class="lt-foot" type="button" id="lt-foot">Study with me on Latent</button></span></div>';
   animateRings(app);
   bindToggles();
+  app.querySelectorAll('[data-thm]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.getAttribute('data-thm'); G.theme = t === 'auto' ? undefined : t; save(); applyLook(); Snd.tap();
+      app.querySelectorAll('[data-thm]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    });
+  });
   birdCardBind(); birdDraw();
   app.querySelectorAll('[data-course]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); showHome(CBY[b.getAttribute('data-course')]); }); });
   document.getElementById('mix').addEventListener('click', function () { Snd.tap(); showInfIntro(true); });
@@ -2105,6 +2118,7 @@ function finishMock() {
   window.scrollTo(0, 0);
 }
 
+applyLook();
 candleBoot();
 birdBoot();
 showGym();
