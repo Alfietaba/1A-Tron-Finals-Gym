@@ -97,7 +97,6 @@ var VIDS = {
     d7: [["Dimensioning Rules in Engineering Drawings", "km-3sQ9kz20"], ["How to Draw Dimension and Extension Lines in Mechanical Drawing", "iGB87YvHZFA"], ["Detail Drawings and Dimensioning Rules (Intro to Drafting 5)", "qbrCS-iU73g"]],
     d8: [["Lesson: Section Views in Technical Drawings", "QrqjYLlzAnY"], ["Types of Section Views in Engineering Drawing", "Pqw964eiy8M"], ["What Type of Section? (full, half, offset, aligned, revolved, broken-out)", "f3DTAW9WAjU"]],
     d9: [["Holes and Hole Notes (thru, blind, countersink, counterbore)", "QyqUULdJbNk"], ["Blueprint Reading: Common Hole Features", "f4QX4QlDYN8"], ["Types of Holes in Engineering Drawing (incl. tapped holes)", "kVY5o9qKBec"]],
-    d10: [["AutoCAD Tutorial for Beginners", "SApOp59NxYA"], ["AutoCAD: Tutorial for Beginners in 12 Minutes", "AvyOe8l463c"], ["AutoCAD for Beginners: Full University Course", "VtLXKU1PpRU"]],
     d11: [["Limits, Fits & Tolerances (#5minFriday)", "o0_xv-xKprE"], ["Fits Simply Explained (clearance, transition, interference)", "1Bzt-BwSqFk"], ["Tolerancing and Fits with Practical Exercises", "jM6Lpr_B5yg"]],
     d12: [["GD&T Feature Control Frame Basics", "mA6RrNrRYUI"], ["GD&T: Understanding Datums", "fUXMoz4va9g"], ["RFS, MMC and LMC Modifiers in GD&T", "AO6jRhLn3yU"], ["GD&T Bonus Tolerance vs Datum Shift", "wggn9__P728"]],
     d13: [["Rolling Element Bearings Simply Explained", "yW7YL-a9IYQ"], ["What is a Bearing? Types of Bearings and How They Work", "8q25EUszBSI"], ["Fundamentals of Bearings with Rolling Elements", "HwiT92neBac"]],

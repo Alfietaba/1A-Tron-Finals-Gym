@@ -1147,27 +1147,12 @@ course('math116').gens = [
 var CYCLE = ['Need', 'Synthesis', 'Ideation', 'Selection', 'Design', 'Analysis', 'Prototype', 'Validation'];
 var HIER = ['Public welfare', 'Employer', 'Client', 'Colleagues', 'Subordinates', 'Yourself'];
 var LW = [['Cutting plane line', 0.80], ['Object line', 0.60], ['Hidden line', 0.30], ['Centerline', 0.05], ['Dimension line', 0.05]];
-var FK = [['F3', 'Object Snap'], ['F7', 'Grid display'], ['F8', 'Ortho mode'], ['F10', 'Polar Tracking'], ['F11', 'Object Snap Tracking'], ['F12', 'Dynamic Input'], ['F2', 'Command line history']];
 course('mte100').gens = [
   { t: 'd9', make: function (R) {
     if (R.chance(0.5)) { var d = R.p([[3, 0.5], [4, 0.7], [5, 0.8], [6, 1], [8, 1.25], [10, 1.5], [12, 1.75], [16, 2]]), turns = R.i(4, 16), L = Number((turns * d[1]).toFixed(2));
       return num(nid('mt'), 'd9', 'How many full turns does an M' + d[0] + ' × ' + d[1] + ' screw need to advance ' + L + ' mm?', String(turns), 'Pitch is the advance per turn.', L + ' mm ÷ ' + d[1] + ' mm per turn = ' + turns + ' turns.'); }
     var u = R.p([['1/4', 20, 'UNC'], ['1/4', 28, 'UNF'], ['3/8', 16, 'UNC'], ['3/8', 24, 'UNF'], ['1/2', 13, 'UNC'], ['1/2', 20, 'UNF']]), inch = R.p([0.25, 0.5, 0.75, 1]), t2 = u[1] * inch;
     return num(nid('ut'), 'd9', 'How many turns move a ' + u[0] + '-' + u[1] + ' ' + u[2] + ' screw ' + inch + ' in deeper?', String(t2), u[1] + ' is threads per inch.', inch + ' in × ' + u[1] + ' threads/in = ' + t2 + ' turns.');
-  } },
-  { t: 'd10', make: function (R) {
-    var n = R.p([2, 4, 5, 8, 10, 16, 20]), L = R.p([2.5, 4, 5, 6, 8, 10, 12, 20, 40, 80]), up = R.chance(0.25);
-    var on = up ? L * n : L / n;
-    return num(nid('sc'), 'd10', 'A drawing is plotted at ' + (up ? n + ':1' : '1:' + n) + '. How long does a ' + L + ' in edge appear on the paper, in inches?', String(on),
-      up ? n + ':1 means the drawing is ' + n + ' times bigger than the part.' : '1:' + n + ' means the real part is ' + n + ' times bigger than the drawing.', (up ? L + ' × ' + n : L + ' ÷ ' + n) + ' = ' + on + ' in on paper. It is still dimensioned as ' + L + '.', null, null, { tol: 0.001 });
-  } },
-  { t: 'd10', make: function (R) {
-    var x0 = R.i(-5, 5), y0 = R.i(-5, 5), L = R.i(2, 12), th = R.p([30, 45, 60, 90, 120, 135, 150, 180, 210, 270, 300]);
-    var x = x0 + L * Math.cos(th * Math.PI / 180), y = y0 + L * Math.sin(th * Math.PI / 180);
-    return multi(nid('pol'), 'd10', 'A line starts at (' + minus(x0) + ', ' + minus(y0) + ') and you type @' + L + '&lt;' + th + '.', [
-      { ask: 'What is the x-coordinate of the end point? Give 3 decimal places.', ans: x.toFixed(3), tol: 0.0006, hint: 'x = x₀ + L cos θ.', why: minus(x0) + ' + ' + L + ' cos ' + th + '° = ' + minus(x.toFixed(3)) + '.' },
-      { ask: 'What is the y-coordinate? Give 3 decimal places.', ans: y.toFixed(3), tol: 0.0006, hint: 'y = y₀ + L sin θ.', why: minus(y0) + ' + ' + L + ' sin ' + th + '° = ' + minus(y.toFixed(3)) + '.' }
-    ], 'num');
   } },
   { t: 'd2', make: function (R) {
     var raw = [R.i(1, 5), R.i(1, 5), R.i(1, 5)], tot = raw[0] + raw[1] + raw[2], names = R.sh(['cost', 'mass', 'reliability', 'safety', 'looks', 'ease of assembly']).slice(0, 3);
@@ -1197,11 +1182,6 @@ course('mte100').gens = [
     var pr = R.sh(LW.filter(function (l, i) { return i < 4; })).slice(0, 2), heavy = pr[0][1] > pr[1][1] ? pr[0] : pr[1];
     return gmc(R, nid('lw'), 'd6', 'Which line is drawn heavier: a ' + pr[0][0].toLowerCase() + ' or a ' + pr[1][0].toLowerCase() + '?', heavy[0], [(heavy === pr[0] ? pr[1] : pr[0])[0], 'They are the same weight'],
       'From the slides: cutting plane 0.80 mm, object 0.60 mm, hidden 0.30 mm, center and dimension 0.05 mm.');
-  } },
-  { t: 'd10', make: function (R) {
-    var k = R.p(FK);
-    return gmc(R, nid('fk'), 'd10', 'In AutoCAD, what does ' + k[0] + ' toggle?', k[1], R.sh(FK.filter(function (x) { return x !== k; })).slice(0, 3).map(function (x) { return x[1]; }),
-      FK.map(function (x) { return x[0] + ' is ' + x[1]; }).join('; ') + '.');
   } },
   /* ---------- tolerancing, GD&T, gears, PWM ---------- */
   { t: 'd11', make: function (R) {

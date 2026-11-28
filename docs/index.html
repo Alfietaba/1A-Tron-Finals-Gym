@@ -1770,9 +1770,6 @@ num('t3-11', 't3', 'Find the point where the line ~x~ = {{2,-1,3}} + t{{1,2,-2}}
   'Only the third coordinate decides t.',
   '3 − 2t = 0 gives t = 3/2. Then {{2,-1,3}} + (3/2){{1,2,-2}} = (7/2, 2, 0).'),
 
-num('t4-8', 't4', 'Find the area of the triangle with vertices P(1, 0, 1), Q(3, 1, −1) and R(3, 0, 0).', '3/2',
-  'Area of the triangle = ½‖~PQ~ × ~PR~‖.',
-  '~PQ~ = {{2,1,-2}} and ~PR~ = {{2,0,-1}}. ~PQ~ × ~PR~ = (1·(−1) − (−2)·0, (−2)·2 − 2·(−1), 2·0 − 1·2) = (−1, −2, −2), with norm 3. The parallelogram has area 3, so the triangle has area 3/2.'),
 num('t4-9', 't4', 'The plane 3x₁ − x₂ + 2x₃ = <i>c</i> passes through (2, 1, −1) and is parallel to 3x₁ − x₂ + 2x₃ = 7. Find <i>c</i>.', '3',
   'Parallel planes can share the same normal. Only <i>c</i> changes.',
   '<i>c</i> = 3(2) − 1 + 2(−1) = 3.'),
@@ -2288,10 +2285,6 @@ mc('t17-12', 't17', 'What does swapping two rows of A do to det A?',
 num('t17-13', 't17', 'For what positive value of k is [[1,k;k,4]] not invertible?', '2',
   'Not invertible means determinant 0.',
   'det = 4 − k² = 0, so k = ±2. The positive value is 2.'),
-num('t17-14', 't17', 'Use Cramer\'s rule to find x in 2x + y = 5, x − 3y = −1.', '2',
-  'x = det A<sub>1</sub> / det A, where A<sub>1</sub> has the first column replaced by the right-hand side.',
-  'det A = det [[2,1;1,-3]] = −7 and det A<sub>1</sub> = det [[5,1;-1,-3]] = −14, so x = 2. (Then y = 1.)'),
-
 num('t18-12', 't18', 'What is |3 − 4i|?', '5',
   '|a + bi| = √(a² + b²).',
   '√(9 + 16) = 5.'),
@@ -2366,10 +2359,10 @@ var FORMULAS = [
 COURSES.push({
   id: 'math115', code: 'MATH 115', name: 'Linear Algebra for Engineering', key: 'math115-midterm-gym-v1', hue: 'c1',
   exam: { at: '2026-12-10T09:00:00-05:00', label: 'Thu Dec 10, 9:00 AM', name: 'Final' },
-  scope: 'Sections 1.1 to 8.5',
+  scope: 'Sections 1.1 to 8.5, except the optional sections 1.8, 6.4 and 6.5',
   topics: TOPICS, Q: Q, titles: TITLES,
   formula: { kind: 'html', title: 'MATH 115 formula sheet', note: 'What the midterm formula sheet gives you.', items: FORMULAS },
-  mock: { minutes: 150, blurb: 'A final-length mock: 8 multiple choice (1 point each) and 8 long answer (4 points each), one from each part of the course, sections 1.1 to 8.5. The real final\'s layout is not posted yet, so this is modelled on the midterm.',
+  mock: { minutes: 150, blurb: 'A final-length mock: 8 multiple choice (1 point each) and 8 long answer (4 points each), one from each part of the course, sections 1.1 to 8.5. The real final has about 15 multiple choice and 9 long answer, weighted toward section 4.1 onwards; the optional sections 1.8, 6.4 and 6.5 are not tested.',
     sections: [
       { label: 'Multiple choice', short: 'multiple choice', n: 8, pts: 1, pick: function (q) { return q.type === 'mc'; } },
       { label: 'Long answer', short: 'long answer', lps: ['geo', 'sys', 'mat', 'sub', 'lt', 'det', 'cplx', 'eig'], pts: 4 }
@@ -7420,7 +7413,6 @@ var T = [
   { id: 'd7', name: 'Dimensioning', sec: 'EGAD week 4' },
   { id: 'd8', name: 'Section views', sec: 'EGAD week 4' },
   { id: 'd9', name: 'Threads, holes and shop tools', sec: 'EGAD weeks 2, 3' },
-  { id: 'd10', name: 'AutoCAD', sec: 'EGAD weeks 1 to 4' },
   { id: 'd11', name: 'Tolerances and fits', sec: 'EGAD · limits, fits, stack-up' },
   { id: 'd12', name: 'GD&T', sec: 'EGAD · datums, frames, MMC' },
   { id: 'd18', name: 'SolidWorks features and mates', sec: 'EGAD · SolidWorks parts and assemblies' },
@@ -7774,46 +7766,6 @@ mc('d9-11', 'd9', 'A tape measure reads in 1/16 in steps. How would you write 23
   ['23 3/8 in', '23 7/16 in', '23 1/2 in', '23 9/16 in'], 1,
   '0.4375 × 16 = 7, so it is 7/16. Context matters: a tape measure is read in powers-of-two fractions, not decimals.'),
 
-/* ---------- AutoCAD ---------- */
-mc('d10-1', 'd10', 'In the LINE command, what does typing @3,4 do?',
-  ['Goes to the absolute point (3, 4), measured from the origin', 'Goes 3 units right and 4 units up from the last point', 'Draws a line 3 units long at an angle of 4 degrees', 'Draws a line 4 units long at an angle of 3 degrees'], 1,
-  'The @ makes the coordinates relative to the last point. Without @, 3,4 is absolute (measured from the origin).'),
-multi('d10-2', 'd10', 'You start a line at (2, 1) and type @10&lt;30.', [
-  { ask: 'What is the x-coordinate of the end point? Give 3 decimal places.', ans: '10.660', tol: 0.0005, hint: '@length&lt;angle is polar, measured from the positive x-axis.', why: 'x = 2 + 10 cos 30° = 2 + 8.660 = 10.660.' },
-  { ask: 'What is the y-coordinate of the end point?', ans: '6', hint: 'sin 30° = 0.5.', why: 'y = 1 + 10 sin 30° = 1 + 5 = 6.' }
-], 'num'),
-mc('d10-3', 'd10', 'Which key toggles Ortho mode, which restricts the cursor to 90° directions?',
-  ['F3', 'F7', 'F8', 'F12'], 2,
-  'F8 is Ortho. F3 is Object Snap, F7 is the grid, F10 is Polar Tracking, F11 is Object Snap Tracking and F12 is Dynamic Input.'),
-mc('d10-4', 'd10', 'What does locking a layer do?',
-  ['Hides it, so its objects disappear from the screen', 'Keeps it visible but stops its objects being edited', 'Deletes it, along with every object drawn on it', 'Keeps it on screen but stops it from printing'], 1,
-  'Off hides a layer. Freeze also hides it while saving memory in big drawings. Lock leaves it visible but uneditable. Plot settings control printing.'),
-mc('d10-5', 'd10', 'What units does an AutoCAD model use?',
-  ['Millimetres, since AutoCAD is a metric program', 'Inches, unless you change the units in the drawing template', 'None: it is unitless, so you choose and draw at 1:1', 'Whatever units the printer is set up to use'], 2,
-  'AutoCAD does not know or care about units, so you must. Draw everything at full size in your chosen units and scale only in the layout.'),
-mc('d10-6', 'd10', 'Your hidden lines look like solid lines because the drawing is very large. What should you adjust?',
-  ['LWEIGHT', 'LTSCALE', 'ZOOM', 'OSNAP'], 1,
-  'LTSCALE sets the global linetype scale, so the dash pattern becomes visible at your drawing\'s size.'),
-mc('d10-7', 'd10', 'You run FILLET on two lines and nothing seems to change. Why?',
-  ['FILLET only works on arcs and circles, not lines', 'The default fillet radius is 0, so set it first', 'Ortho mode is on, so the corner cannot be rounded', 'The two lines are on different layers'], 1,
-  'Both FILLET and CHAMFER default to 0. Set the radius (or distances) first, and set it again if you undo.'),
-mc('d10-8', 'd10', 'In the ROTATE command, a positive angle turns objects…',
-  ['clockwise', 'counter-clockwise', 'whichever way the cursor moves', 'about the origin only'], 1,
-  'All AutoCAD rotations are counter-clockwise for positive angles, about the base point you pick.'),
-mc('d10-9', 'd10', 'Where should you put the title block and notes?',
-  ['In model space at 1:1, next to the part', 'In paper space (the layout), outside the viewport', 'On the same layer as the object lines', 'In a separate drawing file that gets inserted as a block'], 1,
-  'The model lives in model space at full size. The layout\'s paper space holds the title block and notes, and a viewport shows the model at a chosen scale.'),
-num('d10-10', 'd10', 'A drawing is plotted at 1:4. How long, in inches, does a 10 in edge appear on the paper?', '2.5',
-  '1:4 means the real object is 4 times the size shown.',
-  '10 ÷ 4 = 2.5 in on paper. It is still dimensioned as 10.'),
-mc('d10-11', 'd10', 'Why should you avoid turning on every Object Snap mode at once?',
-  ['It slows AutoCAD down a lot on large drawings', 'You may snap to a point you did not intend', 'It turns off the grid and ortho mode', 'Some snap modes cannot run at the same time'], 1,
-  'The snap list works in priority order. Turn on only the snaps you need, and use Shift + right-click for a one-off snap.'),
-order('d10-12', 'd10', 'Order the steps for setting up a drawing to plot, from the week 4 slides.',
-  ['Complete the model at 1:1 scale', 'Set up the page layout: AutoCAD PDF printer, ANSI A paper, correct units', 'Size the viewport to fit the printable area', 'Set a whole-number scale for the viewport', 'Move the model into position on the page', 'Add notes and the title block in paper space'],
-  [],
-  'Model first at full size, then the page, then the viewport and its scale, and finally the annotations in paper space.',
-  { label: 'First to last' }),
 mc('d3-11', 'd3', 'Engineering is a self-regulated profession. According to lecture, what does that make engineers responsible for?',
   ['Protecting the profession, governing themselves and making their voices heard', 'Nothing: the provincial government handles all discipline for engineers', 'Setting their own fees by law and limiting how many people can be licensed each year', 'Writing the laws that govern engineering and enforcing them in court'], 0,
   'Self-regulation means the profession polices itself: dealing with problems promptly (reported in the blue pages of Engineering Dimensions), electing its own council and speaking up in public policy.'),
@@ -7841,13 +7793,6 @@ mc('d7-14', 'd7', 'Should a dimension that can be worked out from two others als
 mc('d7-15', 'd7', 'Which scales does the week 4 lecture suggest for a metric drawing?',
   ['Whole-number scales in steps of 5, like 1:10 or 1:25', 'Fractions of an inch, like 1:4, 1:8 or 1:16', 'Any scale that fills the page best, even one like 1:3.7', 'Always 1:1, so the part is shown at true size'], 0,
   'Use whole-number scales. Metric drawings use steps of 5 (1:10, 1:25), and imperial drawings use inch fractions (1:4, 1:8, 1:16). Whatever you pick, put it in the title block.'),
-mc('d10-13', 'd10', 'In AutoCAD, at what scale should you draw the model?',
-  ['1:1 in the Model tab, then set the print scale in the layout viewport', 'At the final print scale in the Model tab, so it fits the sheet', 'Any scale in the Model tab, then stretch the drawing to fit the page', '1:2 in the Model tab, so the part fits inside the title block'], 0,
-  'Model space is drawn full size. The scale is chosen later in the Layout tab (bottom-right of the status bar) so the drawing prints well on the page.'),
-mc('d10-14', 'd10', 'Which page setup do the slides call for when you print your layout?',
-  ['The AutoCAD PDF printer, ANSI A (11 × 8.5 in) paper and 1-to-1 units', 'Your default printer, letter paper and the template\'s default units', 'The AutoCAD PDF printer, ANSI D paper and units set to 1:2', 'Any printer and paper size, as long as the viewport fits'], 0,
-  'Open Page Setup Manager (or type PAGESETUP). Units must be 1-to-1, and that is units, not scale. Then size the viewport to fit inside the printable area.'),
-
 /* ---------- Tolerances and fits ---------- */
 num('d11-1', 'd11', 'A shaft is dimensioned 25.00 <sup>+0.05</sup><sub>−0.02</sub> mm. What is its tolerance, in mm?', '0.07',
   'Tolerance = upper limit − lower limit.',
@@ -8310,11 +8255,11 @@ mc('d19-11', 'd19', 'Which change most improves design for assembly (DFA)?',
 COURSES.push({
   id: 'mte100', code: 'MTE 100', name: 'Mechatronics Engineering', key: 'mte100-midterm-gym-v1', hue: 'c5',
   exam: { at: '2026-12-03T10:00:00-05:00', label: 'Thu Dec 3, 10:00 AM', name: 'Test' },
-  scope: 'All of EGAD (including SolidWorks and design for X) and all of DCAP',
+  scope: 'EGAD: tolerancing, GD&T, design methods, SolidWorks and some pre-midterm drawing (views, threads, dimensioning, sections). All of DCAP',
   topics: T, Q: Q,
   titles: ['Sketch Rookie', 'Line Weight Lifter', 'Iso Artist', 'View Projector', 'Datum Setter', 'Section Slicer', 'Thread Counter', 'Layer Manager', 'Ethics Steward', 'Design Cycle Pro'],
   formula: null,
-  mock: { minutes: 60, blurb: '20 multiple choice (1 point each) and 5 calculation or ordering questions (2 points each), drawn from all of EGAD and DCAP. No past MTE 100 test was available, so this layout is a guess.',
+  mock: { minutes: 60, blurb: '20 multiple choice (1 point each) and 5 calculation or ordering questions (2 points each), drawn from everything on Term Test 2: EGAD tolerancing, GD&T, design methods, SolidWorks and drawing basics, and all of DCAP. The layout is a guess.',
     sections: [
       { label: 'Multiple choice', short: 'multiple choice', n: 20, pts: 1, pick: function (q) { return q.type === 'mc'; } },
       { label: 'Calculate or order', short: 'calculate or order', n: 5, pts: 2, pick: function (q) { return q.type !== 'mc'; } }
@@ -11184,27 +11129,12 @@ course('math116').gens = [
 var CYCLE = ['Need', 'Synthesis', 'Ideation', 'Selection', 'Design', 'Analysis', 'Prototype', 'Validation'];
 var HIER = ['Public welfare', 'Employer', 'Client', 'Colleagues', 'Subordinates', 'Yourself'];
 var LW = [['Cutting plane line', 0.80], ['Object line', 0.60], ['Hidden line', 0.30], ['Centerline', 0.05], ['Dimension line', 0.05]];
-var FK = [['F3', 'Object Snap'], ['F7', 'Grid display'], ['F8', 'Ortho mode'], ['F10', 'Polar Tracking'], ['F11', 'Object Snap Tracking'], ['F12', 'Dynamic Input'], ['F2', 'Command line history']];
 course('mte100').gens = [
   { t: 'd9', make: function (R) {
     if (R.chance(0.5)) { var d = R.p([[3, 0.5], [4, 0.7], [5, 0.8], [6, 1], [8, 1.25], [10, 1.5], [12, 1.75], [16, 2]]), turns = R.i(4, 16), L = Number((turns * d[1]).toFixed(2));
       return num(nid('mt'), 'd9', 'How many full turns does an M' + d[0] + ' × ' + d[1] + ' screw need to advance ' + L + ' mm?', String(turns), 'Pitch is the advance per turn.', L + ' mm ÷ ' + d[1] + ' mm per turn = ' + turns + ' turns.'); }
     var u = R.p([['1/4', 20, 'UNC'], ['1/4', 28, 'UNF'], ['3/8', 16, 'UNC'], ['3/8', 24, 'UNF'], ['1/2', 13, 'UNC'], ['1/2', 20, 'UNF']]), inch = R.p([0.25, 0.5, 0.75, 1]), t2 = u[1] * inch;
     return num(nid('ut'), 'd9', 'How many turns move a ' + u[0] + '-' + u[1] + ' ' + u[2] + ' screw ' + inch + ' in deeper?', String(t2), u[1] + ' is threads per inch.', inch + ' in × ' + u[1] + ' threads/in = ' + t2 + ' turns.');
-  } },
-  { t: 'd10', make: function (R) {
-    var n = R.p([2, 4, 5, 8, 10, 16, 20]), L = R.p([2.5, 4, 5, 6, 8, 10, 12, 20, 40, 80]), up = R.chance(0.25);
-    var on = up ? L * n : L / n;
-    return num(nid('sc'), 'd10', 'A drawing is plotted at ' + (up ? n + ':1' : '1:' + n) + '. How long does a ' + L + ' in edge appear on the paper, in inches?', String(on),
-      up ? n + ':1 means the drawing is ' + n + ' times bigger than the part.' : '1:' + n + ' means the real part is ' + n + ' times bigger than the drawing.', (up ? L + ' × ' + n : L + ' ÷ ' + n) + ' = ' + on + ' in on paper. It is still dimensioned as ' + L + '.', null, null, { tol: 0.001 });
-  } },
-  { t: 'd10', make: function (R) {
-    var x0 = R.i(-5, 5), y0 = R.i(-5, 5), L = R.i(2, 12), th = R.p([30, 45, 60, 90, 120, 135, 150, 180, 210, 270, 300]);
-    var x = x0 + L * Math.cos(th * Math.PI / 180), y = y0 + L * Math.sin(th * Math.PI / 180);
-    return multi(nid('pol'), 'd10', 'A line starts at (' + minus(x0) + ', ' + minus(y0) + ') and you type @' + L + '&lt;' + th + '.', [
-      { ask: 'What is the x-coordinate of the end point? Give 3 decimal places.', ans: x.toFixed(3), tol: 0.0006, hint: 'x = x₀ + L cos θ.', why: minus(x0) + ' + ' + L + ' cos ' + th + '° = ' + minus(x.toFixed(3)) + '.' },
-      { ask: 'What is the y-coordinate? Give 3 decimal places.', ans: y.toFixed(3), tol: 0.0006, hint: 'y = y₀ + L sin θ.', why: minus(y0) + ' + ' + L + ' sin ' + th + '° = ' + minus(y.toFixed(3)) + '.' }
-    ], 'num');
   } },
   { t: 'd2', make: function (R) {
     var raw = [R.i(1, 5), R.i(1, 5), R.i(1, 5)], tot = raw[0] + raw[1] + raw[2], names = R.sh(['cost', 'mass', 'reliability', 'safety', 'looks', 'ease of assembly']).slice(0, 3);
@@ -11234,11 +11164,6 @@ course('mte100').gens = [
     var pr = R.sh(LW.filter(function (l, i) { return i < 4; })).slice(0, 2), heavy = pr[0][1] > pr[1][1] ? pr[0] : pr[1];
     return gmc(R, nid('lw'), 'd6', 'Which line is drawn heavier: a ' + pr[0][0].toLowerCase() + ' or a ' + pr[1][0].toLowerCase() + '?', heavy[0], [(heavy === pr[0] ? pr[1] : pr[0])[0], 'They are the same weight'],
       'From the slides: cutting plane 0.80 mm, object 0.60 mm, hidden 0.30 mm, center and dimension 0.05 mm.');
-  } },
-  { t: 'd10', make: function (R) {
-    var k = R.p(FK);
-    return gmc(R, nid('fk'), 'd10', 'In AutoCAD, what does ' + k[0] + ' toggle?', k[1], R.sh(FK.filter(function (x) { return x !== k; })).slice(0, 3).map(function (x) { return x[1]; }),
-      FK.map(function (x) { return x[0] + ' is ' + x[1]; }).join('; ') + '.');
   } },
   /* ---------- tolerancing, GD&T, gears, PWM ---------- */
   { t: 'd11', make: function (R) {
@@ -12113,7 +12038,6 @@ var VIDS = {
     d7: [["Dimensioning Rules in Engineering Drawings", "km-3sQ9kz20"], ["How to Draw Dimension and Extension Lines in Mechanical Drawing", "iGB87YvHZFA"], ["Detail Drawings and Dimensioning Rules (Intro to Drafting 5)", "qbrCS-iU73g"]],
     d8: [["Lesson: Section Views in Technical Drawings", "QrqjYLlzAnY"], ["Types of Section Views in Engineering Drawing", "Pqw964eiy8M"], ["What Type of Section? (full, half, offset, aligned, revolved, broken-out)", "f3DTAW9WAjU"]],
     d9: [["Holes and Hole Notes (thru, blind, countersink, counterbore)", "QyqUULdJbNk"], ["Blueprint Reading: Common Hole Features", "f4QX4QlDYN8"], ["Types of Holes in Engineering Drawing (incl. tapped holes)", "kVY5o9qKBec"]],
-    d10: [["AutoCAD Tutorial for Beginners", "SApOp59NxYA"], ["AutoCAD: Tutorial for Beginners in 12 Minutes", "AvyOe8l463c"], ["AutoCAD for Beginners: Full University Course", "VtLXKU1PpRU"]],
     d11: [["Limits, Fits & Tolerances (#5minFriday)", "o0_xv-xKprE"], ["Fits Simply Explained (clearance, transition, interference)", "1Bzt-BwSqFk"], ["Tolerancing and Fits with Practical Exercises", "jM6Lpr_B5yg"]],
     d12: [["GD&T Feature Control Frame Basics", "mA6RrNrRYUI"], ["GD&T: Understanding Datums", "fUXMoz4va9g"], ["RFS, MMC and LMC Modifiers in GD&T", "AO6jRhLn3yU"], ["GD&T Bonus Tolerance vs Datum Shift", "wggn9__P728"]],
     d13: [["Rolling Element Bearings Simply Explained", "yW7YL-a9IYQ"], ["What is a Bearing? Types of Bearings and How They Work", "8q25EUszBSI"], ["Fundamentals of Bearings with Rolling Elements", "HwiT92neBac"]],

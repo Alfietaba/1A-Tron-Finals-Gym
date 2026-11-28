@@ -327,9 +327,6 @@ num('t3-11', 't3', 'Find the point where the line ~x~ = {{2,-1,3}} + t{{1,2,-2}}
   'Only the third coordinate decides t.',
   '3 − 2t = 0 gives t = 3/2. Then {{2,-1,3}} + (3/2){{1,2,-2}} = (7/2, 2, 0).'),
 
-num('t4-8', 't4', 'Find the area of the triangle with vertices P(1, 0, 1), Q(3, 1, −1) and R(3, 0, 0).', '3/2',
-  'Area of the triangle = ½‖~PQ~ × ~PR~‖.',
-  '~PQ~ = {{2,1,-2}} and ~PR~ = {{2,0,-1}}. ~PQ~ × ~PR~ = (1·(−1) − (−2)·0, (−2)·2 − 2·(−1), 2·0 − 1·2) = (−1, −2, −2), with norm 3. The parallelogram has area 3, so the triangle has area 3/2.'),
 num('t4-9', 't4', 'The plane 3x₁ − x₂ + 2x₃ = <i>c</i> passes through (2, 1, −1) and is parallel to 3x₁ − x₂ + 2x₃ = 7. Find <i>c</i>.', '3',
   'Parallel planes can share the same normal. Only <i>c</i> changes.',
   '<i>c</i> = 3(2) − 1 + 2(−1) = 3.'),
@@ -845,10 +842,6 @@ mc('t17-12', 't17', 'What does swapping two rows of A do to det A?',
 num('t17-13', 't17', 'For what positive value of k is [[1,k;k,4]] not invertible?', '2',
   'Not invertible means determinant 0.',
   'det = 4 − k² = 0, so k = ±2. The positive value is 2.'),
-num('t17-14', 't17', 'Use Cramer\'s rule to find x in 2x + y = 5, x − 3y = −1.', '2',
-  'x = det A<sub>1</sub> / det A, where A<sub>1</sub> has the first column replaced by the right-hand side.',
-  'det A = det [[2,1;1,-3]] = −7 and det A<sub>1</sub> = det [[5,1;-1,-3]] = −14, so x = 2. (Then y = 1.)'),
-
 num('t18-12', 't18', 'What is |3 − 4i|?', '5',
   '|a + bi| = √(a² + b²).',
   '√(9 + 16) = 5.'),
@@ -923,10 +916,10 @@ var FORMULAS = [
 COURSES.push({
   id: 'math115', code: 'MATH 115', name: 'Linear Algebra for Engineering', key: 'math115-midterm-gym-v1', hue: 'c1',
   exam: { at: '2026-12-10T09:00:00-05:00', label: 'Thu Dec 10, 9:00 AM', name: 'Final' },
-  scope: 'Sections 1.1 to 8.5',
+  scope: 'Sections 1.1 to 8.5, except the optional sections 1.8, 6.4 and 6.5',
   topics: TOPICS, Q: Q, titles: TITLES,
   formula: { kind: 'html', title: 'MATH 115 formula sheet', note: 'What the midterm formula sheet gives you.', items: FORMULAS },
-  mock: { minutes: 150, blurb: 'A final-length mock: 8 multiple choice (1 point each) and 8 long answer (4 points each), one from each part of the course, sections 1.1 to 8.5. The real final\'s layout is not posted yet, so this is modelled on the midterm.',
+  mock: { minutes: 150, blurb: 'A final-length mock: 8 multiple choice (1 point each) and 8 long answer (4 points each), one from each part of the course, sections 1.1 to 8.5. The real final has about 15 multiple choice and 9 long answer, weighted toward section 4.1 onwards; the optional sections 1.8, 6.4 and 6.5 are not tested.',
     sections: [
       { label: 'Multiple choice', short: 'multiple choice', n: 8, pts: 1, pick: function (q) { return q.type === 'mc'; } },
       { label: 'Long answer', short: 'long answer', lps: ['geo', 'sys', 'mat', 'sub', 'lt', 'det', 'cplx', 'eig'], pts: 4 }
