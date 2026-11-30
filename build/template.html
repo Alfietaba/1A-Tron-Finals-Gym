@@ -1414,6 +1414,26 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .xcol .course.hl .badge { background: rgba(255, 255, 255, .22); color: #fff; }
 .xcol .course.hl .hl-ic svg { filter: brightness(0) invert(1); }
 .xcol .course.hl:focus-visible { outline-color: var(--ink); }
+
+/* ---------- look back at answered questions during a run ---------- */
+.x.pvb { display: inline-flex; align-items: center; gap: .3rem; }
+.x.pvb svg { width: 1.05rem; height: 1.05rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.x:disabled { opacity: .4; cursor: default; }
+.modal.pv { padding: 0 1rem 1rem; }
+.pv-h { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .5rem; padding: .9rem 0 .7rem; margin-bottom: .2rem; background: var(--surface); }
+.pv-nav { min-width: 2.25rem; min-height: 2.25rem; font-size: 1.15rem; line-height: 1; }
+.pv-t { flex: 1; min-width: 0; display: flex; align-items: center; gap: .5rem; font-weight: 600; font-size: .95rem; }
+.pv-t > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-st { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; font-weight: 700; color: var(--surface); background: var(--good); }
+.pv-st.no { background: var(--bad); }
+.pv-st.part { background: var(--part); }
+.pv-close { flex: none; }
+@media (max-width: 34rem) {
+  .x.pvb span { display: none; }
+  .x.pvb { padding: .3rem .45rem; }
+  .pv-h { flex-wrap: wrap; }
+  .pv-close { order: 9; width: 100%; }
+}
 </style>
 
 <div class="app" id="app"></div>
