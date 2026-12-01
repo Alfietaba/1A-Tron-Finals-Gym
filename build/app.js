@@ -47,28 +47,51 @@ function rankDiff(c) {
     qs.forEach(function (q, r) { var f = (r + 0.5) / qs.length; q.d = f < 0.2 ? 1 : f < 0.55 ? 2 : f < 0.85 ? 3 : 4; delete q._ds; });
   });
 }
-/* the cracked, glowing border of an extreme question: jagged lava lines around the edge with short branches inward,
-   drawn in a 100 × 100 box stretched over the card, plus a few embers drifting up */
-function lavaHTML(seed) {
-  var x = 0; for (var i = 0; i < seed.length; i++) x = (x * 31 + seed.charCodeAt(i)) >>> 0;
+/* the lava cracks of an extreme question: a handful of fractures break in from the card's edge, each a jagged,
+   tapering seam with a fork or two, drawn in real pixels (redrawn if the card changes size) */
+function lavaHTML(seed) { return '<div class="lava-fx fresh" aria-hidden="true" data-seed="' + esc(seed) + '"><svg></svg></div>'; }
+function lavaDraw(fx) {
+  var W = fx.clientWidth, H = fx.clientHeight; if (!W || !H) return;
+  if (fx._w === W && fx._h === H) return;
+  var first = fx._w == null; fx._w = W; fx._h = H;
+  var seed = fx.getAttribute('data-seed') || 'x', x = 7;
+  for (var i = 0; i < seed.length; i++) x = (x * 31 + seed.charCodeAt(i)) >>> 0;
   function r() { x = (x * 1103515245 + 12345) >>> 0; return (x >>> 8) / 16777216; }
-  var pts = [], br = '', E = 1.1;
-  function edge(x0, y0, x1, y1, nx, ny) {
-    var n = 9;
-    for (var k = 0; k < n; k++) {
-      var t = k / n, j = (r() - 0.5) * 1.6;
-      var px = x0 + (x1 - x0) * t + nx * j, py = y0 + (y1 - y0) * t + ny * j;
-      pts.push(px.toFixed(2) + ' ' + py.toFixed(2));
-      if (k > 0 && r() < 0.32) {   /* a crack branching inward */
-        var len = 1.5 + r() * 2.2, bx = px - nx * len * 0.55 + (r() - 0.5) * 2.4, by = py - ny * len * 0.55 + (r() - 0.5) * 2.4;
-        br += 'M' + px.toFixed(2) + ' ' + py.toFixed(2) + 'L' + bx.toFixed(2) + ' ' + by.toFixed(2) + 'L' + (px - nx * len + (r() - 0.5) * 3).toFixed(2) + ' ' + (py - ny * len + (r() - 0.5) * 3).toFixed(2);
+  var P = 2 * (W + H), n = Math.max(4, Math.min(7, Math.round(P / 420))), scale = Math.min(1, Math.min(W, H) / 320);
+  var segs = [], embers = '';
+  function at(t) {   /* point on the edge at perimeter fraction t, with the inward direction */
+    var d = t * P;
+    if (d < W) return [d, 0, Math.PI / 2];
+    if ((d -= W) < H) return [W, d, Math.PI];
+    if ((d -= H) < W) return [W - d, H, -Math.PI / 2];
+    d -= W; return [0, H - d, 0];
+  }
+  function crack(x0, y0, dir, len, w0, delay0, depth) {
+    var px = x0, py = y0, a = dir, s = 0, forks = 0;
+    while (s < len) {
+      var step = 8 + r() * 8, nx, ny;
+      a = 0.65 * (a + (r() - 0.5) * 1.1) + 0.35 * dir;
+      nx = px + Math.cos(a) * step; ny = py + Math.sin(a) * step;
+      var w = w0 * (1 - 0.82 * s / len);
+      segs.push({ x1: px, y1: py, x2: nx, y2: ny, w: w, d: delay0 + 0.55 * s / len });
+      s += step; px = nx; py = ny;
+      if (depth < 1 && forks < 2 && s > len * 0.2 && s < len * 0.8 && r() < 0.3) {
+        forks++;
+        crack(px, py, a + (r() < 0.5 ? -1 : 1) * (0.5 + r() * 0.5), (len - s) * (0.45 + r() * 0.3), w * 0.75, delay0 + 0.55 * s / len, depth + 1);
       }
     }
   }
-  edge(E, E, 100 - E, E, 0, -1); edge(100 - E, E, 100 - E, 100 - E, 1, 0); edge(100 - E, 100 - E, E, 100 - E, 0, 1); edge(E, 100 - E, E, E, -1, 0);
-  var d = 'M' + pts.join('L') + 'Z' + br, embers = '';
-  for (var m = 0; m < 6; m++) embers += '<span class="ember" style="left:' + (8 + r() * 84).toFixed(1) + '%;animation-delay:' + (r() * 2.4).toFixed(2) + 's;--ex:' + ((r() - 0.5) * 30).toFixed(0) + 'px"></span>';
-  return '<div class="lava-fx" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="lv-rock" d="' + d + '"/><path class="lv-glow" d="' + d + '"/><path class="lv-core" d="' + d + '"/></svg>' + embers + '</div>';
+  for (var k = 0; k < n; k++) {
+    var e = at(((k + 0.5 + (r() - 0.5) * 0.7) / n + 1) % 1);
+    var len = (26 + r() * 48) * scale + 14;   /* short, and angled along the edge, so the cracks stay in the margin */
+    crack(e[0], e[1], e[2] + (r() < 0.5 ? -1 : 1) * (0.45 + r() * 0.55), len, 3 + r() * 1.2, k * 0.09, 0);
+    if (k % 2 === 0) embers += '<span class="ember" style="left:' + e[0].toFixed(0) + 'px;top:' + e[1].toFixed(0) + 'px;animation-delay:' + (r() * 2.4).toFixed(2) + 's;--ex:' + ((r() - 0.5) * 26).toFixed(0) + 'px"></span>';
+  }
+  function layer(cls, wm, wa) {
+    return segs.map(function (g) { return '<path class="' + cls + '" style="--d:' + g.d.toFixed(2) + 's" stroke-width="' + (g.w * wm + wa).toFixed(2) + '" d="M' + g.x1.toFixed(1) + ' ' + g.y1.toFixed(1) + 'L' + g.x2.toFixed(1) + ' ' + g.y2.toFixed(1) + '"/>'; }).join('');
+  }
+  fx.classList.toggle('fresh', first);
+  fx.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' + layer('lv-rock', 1.7, 1.6) + layer('lv-glow', 2.4, 3) + layer('lv-core', 0.75, 0.3) + '</svg>' + embers;
 }
 function diffTag(q) { var d = q.d || 3; return '<span class="dif d' + d + '" title="Difficulty: ' + DIFF[d] + '"><i aria-hidden="true">' + [1, 2, 3, 4, 5].map(function (k) { return '<b' + (k <= d ? ' class="on"' : '') + '></b>'; }).join('') + '</i>' + DIFF[d] + '</span>'; }
 /* ---------- extreme questions unlock per unit at 50% ---------- */
@@ -463,7 +486,12 @@ function qCard(q, o) {
   root.appendChild(h('div', 'qmeta', '<span class="tag">' + T.sec + '</span><span>' + T.name + '</span>' + (mode === 'exam' ? '' : diffTag(q))));
   var body = h('div', 'qbody'); root.appendChild(body);
   var api = { el: root, locked: false, onChange: null, onEnter: null, hinted: false };
-  if (q.d === 5 && mode === 'practice') { root.classList.add('lava'); root.insertAdjacentHTML('beforeend', lavaHTML(q.id)); Snd.rumble(); }
+  if (q.d === 5 && mode === 'practice') {
+    root.classList.add('lava'); root.insertAdjacentHTML('beforeend', lavaHTML(q.id)); Snd.rumble();
+    var lfx = root.querySelector('.lava-fx');
+    if (window.ResizeObserver) { var lro = new ResizeObserver(function () { if (!root.isConnected) { lro.disconnect(); return; } lavaDraw(lfx); }); lro.observe(root); }
+    else setTimeout(function () { lavaDraw(lfx); }, 0);
+  }
 
   if (q.type === 'draw') {
     drawCard(q, o, body, api, st, mode);
