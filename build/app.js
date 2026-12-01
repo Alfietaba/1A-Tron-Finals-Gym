@@ -1117,11 +1117,17 @@ function calIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path f
 function boltIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>'; }
 
 /* ---------- COURSE HOME ---------- */
-function xtBtnHTML(c, t) {
-  var xs = xqOf(c, t.id); if (!xs.length) return '';
-  var open = xOpen(c, t.id), done = xs.every(function (q) { var r = c.S.q[q.id]; return r && r.b >= 5; }), n = xs.length > 1 ? 's' : '';
-  var lab = !open ? 'Extreme question' + n + ' · unlocks at 50%' : done ? 'Extreme question' + n + ' mastered' : 'Extreme question' + n;
-  return '<button class="xt-btn' + (open ? (done ? ' done' : '') : ' locked') + '" type="button" data-xt="' + t.id + '"' + (open ? '' : ' aria-disabled="true"') + '>' + (open ? xtIcon() : lockIcon()) + '<span>' + lab + '</span></button>';
+/* a red lightning bolt after the unit's name opens its extreme question; grey until the unit is 50% mastered */
+function xtBolt(c, t) {
+  if (!xqOf(c, t.id).length) return '';
+  var open = xOpen(c, t.id), lab = open ? 'Extreme question' : 'Extreme question, unlocks at 50%';
+  return '<span class="xt-bolt' + (open ? '' : ' locked') + '" data-xtb="' + t.id + '" title="' + lab + '">' + xtIcon() + '<span class="sr">, ' + lab + '</span></span>';
+}
+function xtGo(tid) {
+  var T = CUR.TBY[tid];
+  Snd.tap();
+  if (!xOpen(CUR, tid)) { toast('Get ' + T.name + ' to 50% to unlock its extreme question' + (xqOf(CUR, tid).length > 1 ? 's' : '')); return; }
+  startRun(shuffle(xqOf(CUR, tid)).map(function (q) { return q.id; }), 'drill');
 }
 function xtIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z"/></svg>'; }
 function showHome(c) {
@@ -1135,8 +1141,8 @@ function showHome(c) {
     var qs = CUR.Q.filter(function (q) { return q.t === t.id; });
     var pips = qs.map(function (q) { var r = CUR.S.q[q.id]; return '<i class="pip p' + (r ? r.b : 0) + '"></i>'; }).join('');
     var nx = CUR.nextTut && CUR.nextTut.topics.indexOf(t.id) >= 0;
-    return '<div class="topic-w' + (nx ? ' next' : '') + '"><button class="topic' + (t.extra ? ' extra' : '') + (nx ? ' next' : '') + '" type="button" data-topic="' + t.id + '"' + (nx ? ' aria-describedby="nx-note"' : '') + '>' + (nx ? '<span class="nx-tag">Next tutorial</span>' : '') + '<div class="row"><span class="sec">' + t.sec + '</span><span class="pct">' + Math.round(mastery(t.id) * 100) + '%</span></div><div class="tn">' + t.name + '</div>' +
-      (t.extra ? '<div class="xt">' + t.extra + '</div>' : '') + '<div class="pips" aria-hidden="true">' + pips + (genBy[t.id] ? '<span class="gen-n" title="Question generators">+' + infIcon() + '</span>' : '') + '</div></button>' + xtBtnHTML(CUR, t) + vidBtnHTML(CUR, t) + '</div>';
+    return '<div class="topic-w' + (nx ? ' next' : '') + '"><button class="topic' + (t.extra ? ' extra' : '') + (nx ? ' next' : '') + '" type="button" data-topic="' + t.id + '"' + (nx ? ' aria-describedby="nx-note"' : '') + '>' + (nx ? '<span class="nx-tag">Next tutorial</span>' : '') + '<div class="row"><span class="sec">' + t.sec + '</span><span class="pct">' + Math.round(mastery(t.id) * 100) + '%</span></div><div class="tn">' + t.name + xtBolt(CUR, t) + '</div>' +
+      (t.extra ? '<div class="xt">' + t.extra + '</div>' : '') + '<div class="pips" aria-hidden="true">' + pips + (genBy[t.id] ? '<span class="gen-n" title="Question generators">+' + infIcon() + '</span>' : '') + '</div></button>' + vidBtnHTML(CUR, t) + '</div>';
   }).join('');
   var mockSub = CUR.mock.sections.map(function (s) { return (s.n || s.lps.length) + ' ' + s.short; }).join(' + ') + ', timed';
   app.setAttribute('data-v', 'course');
@@ -1169,12 +1175,10 @@ function showHome(c) {
   animateRing(tn);
   bindToggles();
   document.getElementById('gym').addEventListener('click', function () { Snd.tap(); showGym(); });
-  app.querySelectorAll('[data-topic]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); startRun(pickSmart(10, b.getAttribute('data-topic')), 'drill'); }); });
-  app.querySelectorAll('[data-xt]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var tid = b.getAttribute('data-xt'), T = CUR.TBY[tid];
-      if (!xOpen(CUR, tid)) { Snd.tap(); toast('Get ' + T.name + ' to 50% to unlock its extreme question' + (xqOf(CUR, tid).length > 1 ? 's' : '')); return; }
-      Snd.tap(); startRun(shuffle(xqOf(CUR, tid)).map(function (q) { return q.id; }), 'drill');
+  app.querySelectorAll('[data-topic]').forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-xtb]')) { xtGo(b.getAttribute('data-topic')); return; }
+      Snd.tap(); startRun(pickSmart(10, b.getAttribute('data-topic')), 'drill');
     });
   });
   app.querySelectorAll('[data-vids]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); showVideos(CUR, b.getAttribute('data-vids')); }); });

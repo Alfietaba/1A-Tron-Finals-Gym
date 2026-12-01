@@ -1446,13 +1446,15 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .dif b.on { background: var(--dc); }
 .dif.d1 { --dc: var(--d1); } .dif.d2 { --dc: var(--d2); } .dif.d3 { --dc: var(--d3); } .dif.d4 { --dc: var(--d4); } .dif.d5 { --dc: var(--d5); }
 .dif.d5 { background: color-mix(in srgb, var(--d5) 12%, transparent); padding: .1rem .45rem; border-radius: .45rem; }
-/* ---------- extreme question button under each unit card ---------- */
-.xt-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: .35rem; background: none; border: 0; padding: .3rem .35rem; margin-left: .15rem; border-radius: .5rem; font: inherit; font-size: .8rem; font-weight: 600; color: var(--d5); cursor: pointer; }
-.xt-btn svg { width: .95rem; height: .95rem; flex: none; fill: currentColor; }
-.xt-btn:hover { background: var(--surface); }
-.xt-btn.locked { color: var(--muted); font-weight: 500; }
-.xt-btn.done { color: var(--good); }
-.xt-btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
+/* ---------- red lightning bolt after a unit's name: its extreme question ---------- */
+:root { --bolt: #e5261f; } :root[data-theme="dark"] { --bolt: #ff453a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bolt: #ff453a; } }
+.xt-bolt { display: inline-flex; vertical-align: -.12em; margin-left: .3rem; padding: .15rem; border-radius: .4rem; color: var(--bolt); cursor: pointer; transition: transform .15s ease; }
+.xt-bolt svg { width: 1em; height: 1em; fill: currentColor; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--bolt) 45%, transparent)); }
+.xt-bolt:hover { transform: scale(1.18); background: color-mix(in srgb, var(--bolt) 12%, transparent); }
+.xt-bolt.locked { color: var(--muted); opacity: .45; }
+.xt-bolt.locked svg { filter: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- volcano mode: an extreme question cracks the card's border with lava, and the duck turns evil and catches fire ---------- */
 .qcard.lava { border-color: #5a2a14; }
