@@ -4,10 +4,78 @@
 var PRAISE = ['Correct.', 'Nailed it.', 'Clean.', 'Exactly.', 'Yes.', 'That is it.'];
 COURSES.forEach(function (c) {
   c.QBY = {};
-  c.Q.forEach(function (q) { c.QBY[q.id] = q; });
+  c.XQ = c.XQ || [];
+  c.Q.concat(c.XQ).forEach(function (q) { c.QBY[q.id] = q; });
   c.TBY = {};
   c.topics.forEach(function (t) { c.TBY[t.id] = t; });
+  rankDiff(c);
 });
+/* ---------- difficulty: 1 very easy, 2 easy, 3 medium, 4 hard, 5 extreme ----------
+   A question can set d itself. The rest are scored on how much work they take (kind of question,
+   number of answers, length of the worked solution, exam-style source) and ranked inside their unit,
+   so every unit runs from very easy to hard. Extreme (5) is only the locked questions in c.XQ. */
+var DIFF = ['', 'Very easy', 'Easy', 'Medium', 'Hard', 'Extreme'];
+function plainLen(s) { return String(s || '').replace(/<[^>]+>/g, '').replace(/[\u0001-\u0004]/g, '').length; }
+function diffScore(q) {
+  var base = { mc: 1, txt: 1.6, order: 1.6, num: 2, proof: 2.2, multi: 2.4 }[q.type];
+  if (q.type === 'draw') base = { label: 1.4, spot: 1.2, fcf: 2.2, grid: 2.6 }[q.kind] || 2;
+  if (base == null) base = 2;
+  var s = base, why = q.why;
+  if (q.type === 'mc' && q.k && q.k !== 'c') s += 0.8;                          /* numerical multiple choice */
+  else if (q.type === 'mc' && !q.k && mathOpts(q.opts)) s += 0.8;                 /* choices are worked results, not statements */
+  if (q.type === 'draw' && q.kind === 'fcf') s = 1.3 + 0.25 * ((q.ans && q.ans.dat) || []).length + (q.ans && q.ans.mod ? 0.3 : 0);
+  if (q.parts) { s += 0.35 * (q.parts.length - 1); why = q.parts.map(function (p) { return p.why || ''; }).join(' '); }
+  if (q.type === 'num' && Array.isArray(q.ans) && q.ans.length > 1) s += 0.3 * (q.ans.length - 1);
+  if (q.steps) s += 0.08 * q.steps.length;
+  s += 0.55 * Math.log2(1 + plainLen(why) / 120) + 0.25 * Math.log2(1 + plainLen(q.q) / 200);
+  if (/\u0001/.test(q.q || '')) s += 0.4;                                        /* reads a code listing */
+  if (q.tut) s += 0.3;                                                            /* old exam or tutorial problem */
+  if (q.pts) s += Math.min(0.6, 0.1 * q.pts);
+  if (q.lp === 'C') s += 0.6;                                                     /* open-ended exam part */
+  return s;
+}
+function mathOpts(opts) {
+  if (!opts || !opts.length || opts.every(function (o) { return /^<svg/.test(o); })) return false;
+  var words = opts.map(function (o) { return String(o).replace(/<[^>]+>/g, ' ').split(/\s+/).filter(function (w) { return /[a-z]{3,}/i.test(w) && !/^(sin|cos|tan|ln|log|frac|sqrt|lim|e|x|and|or)$/i.test(w.replace(/[^a-z]/gi, '')); }).length; });
+  return words.reduce(function (a, b) { return a + b; }, 0) / opts.length < 2.5;
+}
+function rankDiff(c) {
+  c.topics.forEach(function (t) {
+    var qs = c.Q.filter(function (q) { return q.t === t.id && !q.d; });
+    qs.forEach(function (q) { q._ds = diffScore(q); });
+    qs.sort(function (a, b) { return a._ds - b._ds; });
+    qs.forEach(function (q, r) { var f = (r + 0.5) / qs.length; q.d = f < 0.2 ? 1 : f < 0.55 ? 2 : f < 0.85 ? 3 : 4; delete q._ds; });
+  });
+}
+/* the cracked, glowing border of an extreme question: jagged lava lines around the edge with short branches inward,
+   drawn in a 100 × 100 box stretched over the card, plus a few embers drifting up */
+function lavaHTML(seed) {
+  var x = 0; for (var i = 0; i < seed.length; i++) x = (x * 31 + seed.charCodeAt(i)) >>> 0;
+  function r() { x = (x * 1103515245 + 12345) >>> 0; return (x >>> 8) / 16777216; }
+  var pts = [], br = '', E = 1.1;
+  function edge(x0, y0, x1, y1, nx, ny) {
+    var n = 9;
+    for (var k = 0; k < n; k++) {
+      var t = k / n, j = (r() - 0.5) * 1.6;
+      var px = x0 + (x1 - x0) * t + nx * j, py = y0 + (y1 - y0) * t + ny * j;
+      pts.push(px.toFixed(2) + ' ' + py.toFixed(2));
+      if (k > 0 && r() < 0.32) {   /* a crack branching inward */
+        var len = 1.5 + r() * 2.2, bx = px - nx * len * 0.55 + (r() - 0.5) * 2.4, by = py - ny * len * 0.55 + (r() - 0.5) * 2.4;
+        br += 'M' + px.toFixed(2) + ' ' + py.toFixed(2) + 'L' + bx.toFixed(2) + ' ' + by.toFixed(2) + 'L' + (px - nx * len + (r() - 0.5) * 3).toFixed(2) + ' ' + (py - ny * len + (r() - 0.5) * 3).toFixed(2);
+      }
+    }
+  }
+  edge(E, E, 100 - E, E, 0, -1); edge(100 - E, E, 100 - E, 100 - E, 1, 0); edge(100 - E, 100 - E, E, 100 - E, 0, 1); edge(E, 100 - E, E, E, -1, 0);
+  var d = 'M' + pts.join('L') + 'Z' + br, embers = '';
+  for (var m = 0; m < 6; m++) embers += '<span class="ember" style="left:' + (8 + r() * 84).toFixed(1) + '%;animation-delay:' + (r() * 2.4).toFixed(2) + 's;--ex:' + ((r() - 0.5) * 30).toFixed(0) + 'px"></span>';
+  return '<div class="lava-fx" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="lv-rock" d="' + d + '"/><path class="lv-glow" d="' + d + '"/><path class="lv-core" d="' + d + '"/></svg>' + embers + '</div>';
+}
+function diffTag(q) { var d = q.d || 3; return '<span class="dif d' + d + '" title="Difficulty: ' + DIFF[d] + '"><i aria-hidden="true">' + [1, 2, 3, 4, 5].map(function (k) { return '<b' + (k <= d ? ' class="on"' : '') + '></b>'; }).join('') + '</i>' + DIFF[d] + '</span>'; }
+/* ---------- extreme questions unlock per unit at 50% ---------- */
+var XT_AT = 0.5;
+function xqOf(c, tid) { return (c.XQ || []).filter(function (q) { return !tid || q.t === tid; }); }
+function xOpen(c, tid) { return mastery(tid, c) >= XT_AT; }
+function openXQ(c, tid) { return xqOf(c, tid).filter(function (q) { return xOpen(c, q.t); }); }
 var CBY = {};
 COURSES.forEach(function (c) { CBY[c.id] = c; });
 var CUR = null;
@@ -245,7 +313,7 @@ function spread(list) {
   return out;
 }
 function pickSmart(n, tid) {
-  var pool = tid ? CUR.Q.filter(function (q) { return q.t === tid; }) : coreQ();
+  var pool = (tid ? CUR.Q.filter(function (q) { return q.t === tid; }) : coreQ()).concat(openXQ(CUR, tid));
   var due = dueIds(pool).slice(0, tid ? n : Math.ceil(n * 0.6));
   var used = {}; due.forEach(function (q) { used[q.id] = 1; });
   var unseen = shuffle(pool.filter(function (q) { return !CUR.S.q[q.id] && !used[q.id]; }));
@@ -301,6 +369,7 @@ var Snd = {
     this.tone(f, 0, 0.14, 'triangle', 0.16); this.tone(f * 1.5, 0.07, 0.22, 'triangle', 0.13);
   },
   half: function () { this.init(); this.tone(440, 0, 0.16, 'triangle', 0.12); this.tone(415, 0.1, 0.2, 'triangle', 0.1); },
+  rumble: function () { this.init(); this.tone(78, 0, 0.7, 'sawtooth', 0.05, 38); this.tone(55, 0.12, 0.8, 'square', 0.025, 30); },
   bad: function () { this.init(); this.tone(210, 0, 0.3, 'sawtooth', 0.07, 105); },
   level: function () { var self = this; this.init(); [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { self.tone(f, i * 0.09, 0.3, 'triangle', 0.15); }); },
   done: function () { var self = this; this.init(); [659.25, 783.99, 987.77].forEach(function (f, i) { self.tone(f, i * 0.1, 0.35, 'sine', 0.14); }); },
@@ -391,9 +460,10 @@ function qCard(q, o) {
   var T = CUR.TBY[q.t];
   var root = h('div', 'qcard');
   root._q = q; /* lets tests read the question behind a card */
-  root.appendChild(h('div', 'qmeta', '<span class="tag">' + T.sec + '</span><span>' + T.name + '</span>'));
+  root.appendChild(h('div', 'qmeta', '<span class="tag">' + T.sec + '</span><span>' + T.name + '</span>' + (mode === 'exam' ? '' : diffTag(q))));
   var body = h('div', 'qbody'); root.appendChild(body);
   var api = { el: root, locked: false, onChange: null, onEnter: null, hinted: false };
+  if (q.d === 5 && mode === 'practice') { root.classList.add('lava'); root.insertAdjacentHTML('beforeend', lavaHTML(q.id)); Snd.rumble(); }
 
   if (q.type === 'draw') {
     drawCard(q, o, body, api, st, mode);
@@ -1019,6 +1089,13 @@ function calIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path f
 function boltIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>'; }
 
 /* ---------- COURSE HOME ---------- */
+function xtBtnHTML(c, t) {
+  var xs = xqOf(c, t.id); if (!xs.length) return '';
+  var open = xOpen(c, t.id), done = xs.every(function (q) { var r = c.S.q[q.id]; return r && r.b >= 5; }), n = xs.length > 1 ? 's' : '';
+  var lab = !open ? 'Extreme question' + n + ' · unlocks at 50%' : done ? 'Extreme question' + n + ' mastered' : 'Extreme question' + n;
+  return '<button class="xt-btn' + (open ? (done ? ' done' : '') : ' locked') + '" type="button" data-xt="' + t.id + '"' + (open ? '' : ' aria-disabled="true"') + '>' + (open ? xtIcon() : lockIcon()) + '<span>' + lab + '</span></button>';
+}
+function xtIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z"/></svg>'; }
 function showHome(c) {
   if (c) CUR = c;
   dropBars(); leaveQuestions(); clearTimer(); run = null; exam = null;
@@ -1031,7 +1108,7 @@ function showHome(c) {
     var pips = qs.map(function (q) { var r = CUR.S.q[q.id]; return '<i class="pip p' + (r ? r.b : 0) + '"></i>'; }).join('');
     var nx = CUR.nextTut && CUR.nextTut.topics.indexOf(t.id) >= 0;
     return '<div class="topic-w' + (nx ? ' next' : '') + '"><button class="topic' + (t.extra ? ' extra' : '') + (nx ? ' next' : '') + '" type="button" data-topic="' + t.id + '"' + (nx ? ' aria-describedby="nx-note"' : '') + '>' + (nx ? '<span class="nx-tag">Next tutorial</span>' : '') + '<div class="row"><span class="sec">' + t.sec + '</span><span class="pct">' + Math.round(mastery(t.id) * 100) + '%</span></div><div class="tn">' + t.name + '</div>' +
-      (t.extra ? '<div class="xt">' + t.extra + '</div>' : '') + '<div class="pips" aria-hidden="true">' + pips + (genBy[t.id] ? '<span class="gen-n" title="Question generators">+' + infIcon() + '</span>' : '') + '</div></button>' + vidBtnHTML(CUR, t) + '</div>';
+      (t.extra ? '<div class="xt">' + t.extra + '</div>' : '') + '<div class="pips" aria-hidden="true">' + pips + (genBy[t.id] ? '<span class="gen-n" title="Question generators">+' + infIcon() + '</span>' : '') + '</div></button>' + xtBtnHTML(CUR, t) + vidBtnHTML(CUR, t) + '</div>';
   }).join('');
   var mockSub = CUR.mock.sections.map(function (s) { return (s.n || s.lps.length) + ' ' + s.short; }).join(' + ') + ', timed';
   app.setAttribute('data-v', 'course');
@@ -1065,6 +1142,13 @@ function showHome(c) {
   bindToggles();
   document.getElementById('gym').addEventListener('click', function () { Snd.tap(); showGym(); });
   app.querySelectorAll('[data-topic]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); startRun(pickSmart(10, b.getAttribute('data-topic')), 'drill'); }); });
+  app.querySelectorAll('[data-xt]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var tid = b.getAttribute('data-xt'), T = CUR.TBY[tid];
+      if (!xOpen(CUR, tid)) { Snd.tap(); toast('Get ' + T.name + ' to 50% to unlock its extreme question' + (xqOf(CUR, tid).length > 1 ? 's' : '')); return; }
+      Snd.tap(); startRun(shuffle(xqOf(CUR, tid)).map(function (q) { return q.id; }), 'drill');
+    });
+  });
   app.querySelectorAll('[data-vids]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); showVideos(CUR, b.getAttribute('data-vids')); }); });
   app.querySelector('[data-act="smart"]').addEventListener('click', function () { Snd.tap(); startRun(pickSmart(10), 'smart'); });
   app.querySelector('[data-act="mock"]').addEventListener('click', function () { Snd.tap(); showMockIntro(); });
@@ -1789,6 +1873,7 @@ function genItem(c, gens, fresh) {
     var key = c.id + '|' + q.q + '|' + (q.parts ? q.parts.map(function (p) { return p.ask; }).join('|') : '');
     if (run.seenTxt[key] && k < 7) continue;
     run.seenTxt[key] = 1;
+    if (!q.d) q.d = g.d || 3;
     return { c: c, q: q, gen: g, fresh: !!fresh };
   }
   return null;
@@ -1805,7 +1890,7 @@ function infPick() {
   var P = wpick(run.pools, function (p) { return p.w; }), c = P.c;
   CUR = c;
   var recent = {}; run.recent.forEach(function (id) { recent[id] = 1; });
-  var bank = c.Q.filter(function (q) { return P.tops.indexOf(q.t) >= 0 && !recent[q.id]; });
+  var bank = c.Q.concat(openXQ(c)).filter(function (q) { return P.tops.indexOf(q.t) >= 0 && !recent[q.id]; });
   var gens = (c.gens || []).filter(function (g) { return P.tops.indexOf(g.t) >= 0 && infGenOK(c, g.t); });
   /* with the setting on, generated questions mix in from the start, about one in three */
   if (G.infGen && gens.length && Math.random() < 1 / 3) { var g0 = genItem(c, gens, false); if (g0) return g0; }
