@@ -60,6 +60,12 @@ COURSES.forEach(c => {
     [1, 2, 3, 4].forEach(d => { if (!lv.has(d)) { bad++; console.log('DIFF missing level', d, c.code, t.id); } });
   });
   c.Q.forEach(q => { if (!(q.d >= 1 && q.d <= 4)) { bad++; console.log('DIFF bad level', q.id, q.d); } });
+  // long typed answers shown as choices: four different options, only the answer grades right
+  c.Q.forEach(q => { let ps; try { ps = partsOf(q); } catch (e) { return; } if (!ps) return; ps.forEach((p, pi) => { if (!longAns(p)) return; const ch = choicesOf(p);
+    if (!ch) { bad++; console.log('CHOICES none', c.code, q.id, pi); return; }
+    const g = ch.opts.map(o => gradePart(p, choiceResp(p, o)));
+    if (ch.opts.length !== 4 || g[0] !== 1 || g.slice(1).some(x => x !== 0) || new Set(ch.opts).size !== 4) { bad++; console.log('CHOICES bad', c.code, q.id, pi, JSON.stringify(ch.opts), g); }
+  }); });
   console.log(c.code, c.Q.length, 'questions;', c.topics.map(t => t.id + ':' + c.Q.filter(q => q.t === t.id).length).join(' '));
   // mock feasibility
   c.mock.sections.forEach(s => { const k = s.lps ? s.lps.filter(lp => c.Q.some(q => q.lp === lp)).length : c.Q.filter(s.pick).length; const need = s.lps ? s.lps.length : s.n; if (k < need) { bad++; console.log('MOCK short', c.code, s.label, k, need); } else console.log('  mock', s.label, 'pool', k, 'need', need); });

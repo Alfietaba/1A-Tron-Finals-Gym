@@ -165,11 +165,163 @@ function gradePart(p, raw) {
   if (p.sf && sigFigs(raw[0]) !== p.sf) return 0.5;
   return 1;
 }
+/* ---------- long typed math answers become multiple choice ----------
+   An answer box whose answer is a long expression, or a long symbolic value or vector (LONG_ANS characters or more),
+   is shown as four choices: the answer and three near misses made from it (one sign flipped, one number changed,
+   sin and cos swapped, two entries swapped or negated). Each near miss is checked to have a different value from the
+   answer and from the others. The choice fills the same response the typed boxes would, so grading is unchanged.
+   Number grids (matrices) stay as typed cells. */
+var LONG_ANS = 20;
+/* generated answers can read (1)*x-(-4); write them the way a person would (x+4), keeping the value */
+function tidyExpr(a) {
+  var s = String(a).replace(/\s+/g, ''), prev;
+  do {
+    prev = s;
+    s = s.replace(/(^|[(+\-*/,])\((-?\d+(?:\.\d+)?)\)(?=\*?[a-z(])/gi, function (m, pre, n) { return pre + (n === '1' ? '' : n === '-1' ? '-' : n) + '#'; })
+      .replace(/#\*/g, '').replace(/#/g, '')
+      .replace(/([+\-])\((-?\d+(?:\.\d+)?)\)(?![\^(\w])/g, function (m, op, n) { return op + n; })
+      .replace(/^\((-?\d+(?:\.\d+)?)\)(?![\^(\w])/, '$1').replace(/\(\((-?\d+(?:\.\d+)?)\)(?![\^(\w])/g, '($1')
+      .replace(/--/g, '+').replace(/\+-/g, '-').replace(/-\+/g, '-').replace(/\+\+/g, '+')
+      .replace(/(^|[(,])\+/g, '$1').replace(/(^|[^\d.])1\*?(?=[a-z(])/gi, '$1');
+  } while (s !== prev);
+  return s;
+}
+function ansOf(p) {   /* the answer as shown: tidied when that keeps its value */
+  if (p._ta != null) return p._ta;
+  var a = String(p.ans).trim(), t = tidyExpr(a);
+  if (t !== a.replace(/\s+/g, '')) {
+    try {
+      var same = p.kind === 'expr' ? (p.pts || [0.7, 1.3, 2.1]).every(function (x) { var u = evalExpr(a, x), w = evalExpr(t, x); return !isFinite(u) || Math.abs(u - w) <= 1e-9 * Math.max(1, Math.abs(u)); })
+        : (function () { var u = [].concat.apply([], structOf(a).rows), w = [].concat.apply([], structOf(t).rows); return u.length === w.length && u.every(function (c, i) { var x = evalExpr(c), y = evalExpr(w[i]); return Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(x)); }); })();
+      if (!same) t = a;
+    } catch (e) { t = a; }
+  } else t = a;
+  return (p._ta = t);
+}
+function longAns(p) {
+  if (p._lc != null) return p._lc;
+  var a = ansOf(p).replace(/\s/g, '');
+  if (p.sf || p.lim || p.labels || a.length < LONG_ANS || LIMV[normLim(a)] !== undefined) return (p._lc = false);
+  if (p.kind === 'expr') return (p._lc = true);
+  return (p._lc = structOf(a).kind !== 'm' && /[a-z]/i.test(a));
+}
+function chRand(str) { var x = 2166136261; for (var i = 0; i < str.length; i++) x = Math.imul(x ^ str.charCodeAt(i), 16777619); return mkRng(x >>> 0); }
+function chShuffle(arr, r) { arr = arr.slice(); for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; }
+/* Near misses are edits to the answer's text: {off, len, rep}. A mutation is a list of edits.
+   Groups: binary signs flipped, numbers changed, sin and cos swapped, and (for vectors) an entry negated or two swapped. */
+function exprEdits(a, at) {
+  var sg = [], nm = [], fn = [];
+  for (var i = 1; i < a.length; i++) {
+    var c = a.charAt(i), prev = a.slice(0, i).replace(/\s+$/, '').slice(-1);
+    if ((c === '+' || c === '-') && /[A-Za-z0-9)]/.test(prev)) sg.push([{ off: at + i, len: 1, rep: c === '+' ? '-' : '+' }]);
+  }
+  a.replace(/\d+(\.\d+)?/g, function (m, d, off) {
+    if (/[A-Za-z]$/.test(a.slice(0, off))) return m;          /* part of a name like log2 */
+    var v = parseFloat(m), alt = [v + 1], pow = a.charAt(off - 1) === '^' || a.charAt(off + m.length) === '^';
+    if (v >= 2) alt.push(v - 1); if (v !== 0 && v !== 1) alt.push(v * 2);
+    alt.forEach(function (w) { if (pow && w <= 1) return; nm.push([{ off: at + off, len: m.length, rep: String(+w.toFixed(4)) }]); });
+    return m;
+  });
+  a.replace(/(arc)?(sin|cos)\(/g, function (m, arc, f, off) { if (!arc) fn.push([{ off: at + off + (arc ? 3 : 0), len: 3, rep: f === 'sin' ? 'cos' : 'sin' }]); return m; });
+  return [sg, nm, fn];
+}
+function applyEdits(a, eds) { eds.slice().sort(function (x, y) { return y.off - x.off; }).forEach(function (e) { a = a.slice(0, e.off) + e.rep + a.slice(e.off + e.len); }); return a; }
+function editsClash(m1, m2) { return m1.some(function (e) { return m2.some(function (f) { return e.off < f.off + Math.max(f.len, 1) && f.off < e.off + Math.max(e.len, 1); }); }); }
+function choicesOf(p) {
+  if (p._ch !== undefined) return p._ch;
+  var a = ansOf(p), r = chRand(a), pts = p.kind === 'expr' ? p.pts : null;
+  function sig(str) {   /* the values that identify an option, or null if it does not evaluate */
+    try {
+      if (pts) { var v = [], good = 0; pts.forEach(function (x) { var e = evalExpr(str, x); v.push(isFinite(e) ? e : NaN); if (isFinite(e)) good++; }); return good >= 3 ? v : null; }
+      var S = structOf(str); return [].concat.apply([], S.rows).map(function (c) { var e = evalExpr(c); if (!isFinite(e)) throw 0; return e; });
+    } catch (e) { return null; }
+  }
+  function same(u, w) { if (!u || !w || u.length !== w.length) return false; for (var i = 0; i < u.length; i++) { if (isNaN(u[i]) || isNaN(w[i])) continue; if (Math.abs(u[i] - w[i]) > 1e-4 * Math.max(1, Math.abs(u[i]))) return false; } return true; }
+  var base = sig(a); if (!base) return (p._ch = null);
+  var groups;
+  if (pts || structOf(a).kind !== 'v') groups = exprEdits(a, 0);
+  else {
+    /* entries of a vector, with where each sits in the text */
+    var cells = [], depth = 0, st = a.indexOf('(') + 1;
+    for (var i = st; i < a.length; i++) {
+      var c = a.charAt(i);
+      if (c === '(') depth++;
+      else if (c === ')' && depth) depth--;
+      else if ((c === ',' || c === ')') && !depth) { var t = a.slice(st, i), lead = t.length - t.replace(/^\s+/, '').length; cells.push({ off: st + lead, txt: t.trim() }); st = i + 1; if (c === ')') break; }
+    }
+    var neg = [], sg = [], num = [], swp = [];
+    cells.forEach(function (cl, i) {
+      neg.push([/^-/.test(cl.txt) ? { off: cl.off, len: 1, rep: '' } : { off: cl.off, len: 0, rep: '-' }]);
+      var g = exprEdits(cl.txt, cl.off); sg = sg.concat(g[0]); num = num.concat(g[1], g[2]);
+      for (var j = i + 1; j < cells.length; j++) if (cl.txt !== cells[j].txt) swp.push([{ off: cl.off, len: cl.txt.length, rep: cells[j].txt }, { off: cells[j].off, len: cells[j].txt.length, rep: cl.txt }]);
+    });
+    groups = [neg, num, swp, sg];
+  }
+  groups = groups.map(function (g) { return chShuffle(g, r); }).filter(function (g) { return g.length; });
+  /* Two changes A and B give the options: answer, A, B, A and B. Every changed spot is then shared by two options and
+     missing from two, so the answer is not the one that agrees with the others. */
+  var pairs = [];
+  groups.forEach(function (g1, i) { groups.forEach(function (g2, j) { if (j < i) return; g1.slice(0, 6).forEach(function (m1, x) { g2.slice(0, 6).forEach(function (m2, y) { if (i === j && y <= x) return; pairs.push([m1, m2, i === j ? 1 : 0]); }); }); }); });
+  pairs = chShuffle(pairs, r).sort(function (u, w) { return u[2] - w[2]; });   /* changes of two different kinds first */
+  for (var k = 0; k < pairs.length && k < 300; k++) {
+    var m1 = pairs[k][0], m2 = pairs[k][1]; if (editsClash(m1, m2)) continue;
+    var opts = [applyEdits(a, m1), applyEdits(a, m2), applyEdits(a, m1.concat(m2))], sv = opts.map(sig);
+    if (sv.some(function (x) { return !x; })) continue;
+    var all = [base].concat(sv), clash = false;
+    for (var u = 0; u < 4 && !clash; u++) for (var w = u + 1; w < 4; w++) if (same(all[u], all[w])) { clash = true; break; }
+    if (!clash) return (p._ch = { opts: [a].concat(opts) });
+  }
+  return (p._ch = null);
+}
+/* when every answer is a choice, typing instructions in the question no longer apply */
+function choiceStem(t) {
+  return String(t).replace(/\s*Enter y′ as an expression in x[^.]*\./g, '').replace(/\s*\(Type the cube root as[\s\S]*?\.\)/g, '')
+    .replace(/\s*Exact forms like \S+ are fine\./g, '').replace(/\((Type|Write) /g, '(The choices write ');
+}
+/* what a chosen option puts in the response, exactly as typing it would */
+function choiceResp(p, opt) { return p.kind === 'expr' ? [opt] : [].concat.apply([], structOf(opt).rows); }
+function sameResp(u, w) { return !!u && !!w && u.length === w.length && u.every(function (x, i) { return String(x) === String(w[i]); }); }
+/* readable maths for an option: x^2 → x², sqrt(...) → √(...), abs(...) → |...|, * → ·, pi → π */
+function exprHTML(src) {
+  var s = String(src).replace(/\s+/g, ''), i = 0;
+  function word(t) { return t.replace(/pi/g, 'π'); }
+  function run(close) {
+    var out = '';
+    while (i < s.length) {
+      var c = s.charAt(i), rest = s.slice(i), m;
+      if (c === ')') { i++; if (close) return out; out += ')'; continue; }
+      if (c === '(') { i++; out += '(' + run(true) + ')'; continue; }
+      if (c === '^') {
+        i++;
+        if (s.charAt(i) === '(') { i++; out += '<sup>' + run(true) + '</sup>'; }
+        else { m = /^-?(\d+(\.\d+)?|pi|[A-Za-z])/.exec(s.slice(i)); var t = m ? m[0] : ''; i += t.length; out += '<sup>' + word(t).replace(/^-/, '−') + '</sup>'; }
+        continue;
+      }
+      if ((m = /^(sqrt|abs)\(/.exec(rest))) { i += m[0].length; var inner = run(true); out += m[1] === 'sqrt' ? '√(' + inner + ')' : '|' + inner + '|'; continue; }
+      if ((m = /^[A-Za-z]+/.exec(rest))) { i += m[0].length; out += word(m[0]); continue; }
+      if (c === '*') { i++; out += '·'; continue; }
+      if (c === '+' || c === '-') {
+        var prev = s.slice(0, i).slice(-1); i++;
+        out += /[A-Za-z0-9)]/.test(prev) ? (c === '+' ? ' + ' : ' − ') : (c === '+' ? '+' : '−');
+        continue;
+      }
+      i++; out += c;
+    }
+    return out;
+  }
+  return '<span class="xm">' + run(false) + '</span>';
+}
+function choiceHTML(p, opt) {
+  if (p.kind === 'expr') return exprHTML(opt);
+  var S = structOf(opt);
+  if (S.kind === 'v') return '(' + S.rows.map(function (rw) { return exprHTML(rw[0]); }).join(', ') + ')';
+  return exprHTML(S.rows[0][0]) + (p.unit ? ' ' + p.unit : '');
+}
 function normOut(s) { return String(s == null ? '' : s).replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim(); }
 function ansHTML(p) {
   var a = String(p.ans);
   if (LIMV[normLim(a)] !== undefined) return '<span class="nowrap">' + ({ inf: '∞', '-inf': '−∞', dne: 'does not exist' })[normLim(a)] + '</span>';
-  if (p.kind === 'expr') return '<code class="ic">' + esc(a) + '</code>';
+  if (p.kind === 'expr') return '<code class="ic">' + esc(ansOf(p)) + '</code>';
   var S = structOf(a);
   if (S.kind === 's') return '<span class="nowrap">' + minus(S.rows[0][0]).replace(/pi/g, 'π').replace(/sqrt\(([^)]*)\)/g, '√$1') + (p.unit ? ' ' + p.unit : '') + '</span>';
   if (S.kind === 'v') return vecHTML(S.rows.map(function (r) { return r[0]; }).join(','));
@@ -537,12 +689,38 @@ function qCard(q, o) {
       slot.appendChild(fbBox(res.ok, head, html));
     };
   } else {
-    var parts = partsOf(q);
-    body.appendChild(h('div', 'qtext', fmt(q.q)));
+    var parts = partsOf(q), allCh = parts.every(function (p) { return longAns(p) && choicesOf(p); });
+    body.appendChild(h('div', 'qtext', fmt(allCh ? choiceStem(q.q) : q.q)));
     st.resp = st.resp || parts.map(function () { return []; });
     var grids = parts.map(function (p, pi) {
       var blk2 = h('div', 'part');
       if (p.ask) blk2.appendChild(h('div', 'pask', fmt(p.ask)));
+      var chs = longAns(p) ? choicesOf(p) : null;
+      if (chs) {
+        var list2 = h('div', 'opts chs'); blk2.appendChild(list2);
+        /* a fresh order each time the question is shown, so a letter cannot be memorized */
+        if (!st.cord) st.cord = {}; if (!st.cord[pi]) st.cord[pi] = shuffle([0, 1, 2, 3]);
+        var cb = st.cord[pi].map(function (oi, k) {
+          var opt = chs.opts[oi], b = h('button', 'opt', '<span class="ltr">' + 'abcd'.charAt(k) + '</span><span class="otxt">' + choiceHTML(p, opt) + '</span>');
+          b.type = 'button'; b._r = choiceResp(p, opt); b._ok = oi === 0; list2.appendChild(b);
+          b.addEventListener('click', function () {
+            if (api.locked) return;
+            Snd.tap(); st.resp[pi] = b._r.slice(); paintC();
+            if (mode === 'practice' && parts.length === 1 && o.onAuto) o.onAuto(); else if (api.onChange) api.onChange();
+          });
+          return b;
+        });
+        var paintC = function () { cb.forEach(function (b) { var on = sameResp(st.resp[pi], b._r); b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); }); };
+        paintC();
+        var cslot = h('div', 'pfb'); blk2.appendChild(cslot);
+        if (mode === 'practice' && p.hint) {
+          var hbc = h('button', 'link hint-btn', 'Need a hint?'); hbc.type = 'button';
+          hbc.addEventListener('click', function () { api.hinted = true; hbc.replaceWith(h('div', 'hint-box', fmt(p.hint))); });
+          blk2.appendChild(hbc);
+        }
+        body.appendChild(blk2);
+        return { ch: cb, slot: cslot, p: p, pi: pi, g: { inputs: [] } };
+      }
       var g = buildGrid(q, p, pi, st.resp[pi], uid);
       var row = h('div', 'inrow'); row.appendChild(g.el);
       if (p.unit) row.appendChild(h('span', 'unit', p.unit));
@@ -564,14 +742,19 @@ function qCard(q, o) {
         });
       });
       body.appendChild(blk2);
-      return { g: g, slot: slot2, p: p };
+      return { g: g, slot: slot2, p: p, pi: pi };
     });
-    api.canSubmit = function () { return grids.every(function (x) { return x.g.inputs.every(function (i) { return i.value.trim() !== ''; }); }); };
-    api.focus = function () { if (grids[0] && grids[0].g.inputs[0]) grids[0].g.inputs[0].focus(); };
+    api.canSubmit = function () { return grids.every(function (x) { return x.ch ? !!(st.resp[x.pi] && st.resp[x.pi].length) : x.g.inputs.every(function (i) { return i.value.trim() !== ''; }); }); };
+    api.focus = function () { var f = grids.filter(function (x) { return x.g.inputs[0]; })[0]; if (f) f.g.inputs[0].focus(); };
     api.reveal = function (res, giveUp) {
       api.locked = true;
       grids.forEach(function (x, pi) {
         var sc = res.parts[pi];
+        if (x.ch) {
+          x.ch.forEach(function (b) { var on = sameResp(st.resp[pi], b._r); b.disabled = true; b.classList.remove('sel'); b.classList.toggle('right', b._ok); b.classList.toggle('wrong', on && !b._ok && !giveUp); });
+          x.slot.appendChild(fbBox(sc, sc === 1 ? PRAISE[(pi + 2) % PRAISE.length] : (giveUp ? 'Answer revealed.' : 'Not quite.'), fmt(x.p.why)));
+          return;
+        }
         if (giveUp) x.g.inputs.forEach(function (i) { i.value = ''; });
         x.g.inputs.forEach(function (i) { i.disabled = true; i.classList.add(sc === 1 ? 'ok' : sc === 0.5 ? 'half' : 'no'); });
         var head = sc === 1 ? PRAISE[(pi + 2) % PRAISE.length] : sc === 0.5 ? 'Right value, but not in the requested form (sig figs or E notation). Half credit.' : (giveUp ? 'Answer revealed.' : 'Not quite.');
@@ -652,7 +835,8 @@ document.addEventListener('keydown', function (e) {
 function practiceKeys(card, main) {
   return function (e, onBtn) {
     if (!main.isConnected) return;
-    var k = e.key.toLowerCase(), opts = card.el.querySelectorAll('.opt'), idx = '12345'.indexOf(k);
+    var k = e.key.toLowerCase(), idx = '12345'.indexOf(k);
+    var opts = card.el.querySelectorAll('.opts').length > 1 ? [] : card.el.querySelectorAll('.opt');   /* several choice lists: letter keys would be ambiguous */
     if (idx < 0) idx = 'abcde'.indexOf(k);
     if (idx >= 0 && opts[idx] && !opts[idx].disabled) { e.preventDefault(); opts[idx].click(); return; }
     if (k === 'h') { var hb = card.el.querySelector('.hint-btn'); if (hb) { e.preventDefault(); hb.click(); } return; }
@@ -1030,7 +1214,7 @@ function showGym() {
       '<div class="hl-li"><span>Study with me on Latent<small>An invite to my study group on the Latent app.</small></span><button class="hl-link" type="button" id="lt-open">Invite</button></div>' +
       songRowHTML() +
     '</div>' +
-    '<details class="how"><summary>How this works</summary><ul><li>You answer before you see anything. Pulling the answer out of your head is what builds memory.</li><li>Missed questions come back in the same run, then again after 8 hours, 1 day, 2 days and 4 days.</li><li>When a calculation question you have already seen comes back, it usually comes back with new numbers (tagged New numbers), and that counts toward the original. So a question is mastered by solving it again, not by remembering its answer.</li><li>Each ring is one course. It fills with the XP you earn in that course today, and closes at your daily XP goal (change it in Settings). A ring streak counts the days in a row you closed it.</li><li>Smart runs mix topics, like the exam does. Tap a topic on a course page to drill just that topic.</li><li>Infinite mode never runs out. It asks questions you haven\'t done first, then ones you missed, then the ones you know least, and mastered questions last. Once everything is mastered, generators write new versions of the calculation questions with fresh numbers. Turn on Let Infinite mode create new questions in Settings to mix them in from the start.</li><li>The formula sheet button sits at the top of every question for courses that have one.</li><li>On a keyboard: 1 to 5 picks an option, Enter checks or moves on, H opens a hint, F opens the formula sheet.</li></ul></details>' +
+    '<details class="how"><summary>How this works</summary><ul><li>You answer before you see anything. Pulling the answer out of your head is what builds memory.</li><li>Missed questions come back in the same run, then again after 8 hours, 1 day, 2 days and 4 days.</li><li>When a calculation question you have already seen comes back, it usually comes back with new numbers (tagged New numbers), and that counts toward the original. So a question is mastered by solving it again, not by remembering its answer.</li><li>Answers too long to type comfortably (big derivatives and antiderivatives, long exact vectors) are four choices instead of a box. The wrong ones are near misses (a flipped sign, a changed number, sin for cos), so you still have to work it out.</li><li>Each ring is one course. It fills with the XP you earn in that course today, and closes at your daily XP goal (change it in Settings). A ring streak counts the days in a row you closed it.</li><li>Smart runs mix topics, like the exam does. Tap a topic on a course page to drill just that topic.</li><li>Infinite mode never runs out. It asks questions you haven\'t done first, then ones you missed, then the ones you know least, and mastered questions last. Once everything is mastered, generators write new versions of the calculation questions with fresh numbers. Turn on Let Infinite mode create new questions in Settings to mix them in from the start.</li><li>The formula sheet button sits at the top of every question for courses that have one.</li><li>On a keyboard: 1 to 5 picks an option, Enter checks or moves on, H opens a hint, F opens the formula sheet.</li></ul></details>' +
     '<div class="foot"><span>1A-Tron Finals Gym · Updated as new course material is posted. Progress saves in this browser. <button class="lt-foot" type="button" id="lt-foot">Study with me on Latent</button></span></div>';
   animateRings(app);
   bindToggles();
@@ -2156,7 +2340,8 @@ function renderExam() {
   bindFs();
   keyFn = function (e, onBtn) {
     if (!next.isConnected) return;
-    var k = e.key.toLowerCase(), opts = card.el.querySelectorAll('.opt'), idx = '12345'.indexOf(k);
+    var k = e.key.toLowerCase(), idx = '12345'.indexOf(k);
+    var opts = card.el.querySelectorAll('.opts').length > 1 ? [] : card.el.querySelectorAll('.opt');   /* several choice lists: letter keys would be ambiguous */
     if (idx < 0) idx = 'abcde'.indexOf(k);
     if (idx >= 0 && opts[idx]) { e.preventDefault(); opts[idx].click(); }
     else if (k === 'f' && CUR.formula) { e.preventDefault(); toggleDock(); }
