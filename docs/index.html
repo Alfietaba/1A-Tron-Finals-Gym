@@ -13963,7 +13963,7 @@ function showGym() {
       '<div class="hl-li"><span>Study with me on Latent<small>An invite to my study group on the Latent app.</small></span><button class="hl-link" type="button" id="lt-open">Invite</button></div>' +
       songRowHTML() +
     '</div>' +
-    '<details class="how"><summary>How this works</summary><ul><li>You answer before you see anything. Pulling the answer out of your head is what builds memory.</li><li>Missed questions come back in the same run, then again after 8 hours, 1 day, 2 days and 4 days.</li><li>Each ring is one course. It fills with the XP you earn in that course today, and closes at your daily XP goal (change it in Settings). A ring streak counts the days in a row you closed it.</li><li>Smart runs mix topics, like the exam does. Tap a topic on a course page to drill just that topic.</li><li>Infinite mode never runs out. It asks questions you haven\'t done first, then ones you missed, then the ones you know least, and mastered questions last. Once everything is mastered, generators write new versions of the calculation questions with fresh numbers. Turn on Let Infinite mode create new questions in Settings to mix them in from the start.</li><li>The formula sheet button sits at the top of every question for courses that have one.</li><li>On a keyboard: 1 to 5 picks an option, Enter checks or moves on, H opens a hint, F opens the formula sheet.</li></ul></details>' +
+    '<details class="how"><summary>How this works</summary><ul><li>You answer before you see anything. Pulling the answer out of your head is what builds memory.</li><li>Missed questions come back in the same run, then again after 8 hours, 1 day, 2 days and 4 days.</li><li>When a calculation question you have already seen comes back, it usually comes back with new numbers (tagged New numbers), and that counts toward the original. So a question is mastered by solving it again, not by remembering its answer.</li><li>Each ring is one course. It fills with the XP you earn in that course today, and closes at your daily XP goal (change it in Settings). A ring streak counts the days in a row you closed it.</li><li>Smart runs mix topics, like the exam does. Tap a topic on a course page to drill just that topic.</li><li>Infinite mode never runs out. It asks questions you haven\'t done first, then ones you missed, then the ones you know least, and mastered questions last. Once everything is mastered, generators write new versions of the calculation questions with fresh numbers. Turn on Let Infinite mode create new questions in Settings to mix them in from the start.</li><li>The formula sheet button sits at the top of every question for courses that have one.</li><li>On a keyboard: 1 to 5 picks an option, Enter checks or moves on, H opens a hint, F opens the formula sheet.</li></ul></details>' +
     '<div class="foot"><span>1A-Tron Finals Gym · Updated as new course material is posted. Progress saves in this browser. <button class="lt-foot" type="button" id="lt-foot">Study with me on Latent</button></span></div>';
   animateRings(app);
   bindToggles();
@@ -14518,7 +14518,7 @@ function pvBtn() { return '<button class="x pvb" type="button" id="pv" aria-labe
 function bindPv(start) { var b = document.getElementById('pv'); if (b) b.addEventListener('click', function () { Snd.tap(); openPrev(start - 1); }); }
 function pvOn() { var b = document.getElementById('pv'); if (b) b.disabled = !run.res.length; }
 function pvEntry(r) {
-  if (r.q) return { q: r.q, c: COURSES.filter(function (c) { return c.id === r.c; })[0] || CUR, state: r.state, ok: r.ok, frac: r.frac, again: r.second };
+  if (r.q) return { q: r.q, c: COURSES.filter(function (c) { return c.id === r.c; })[0] || CUR, state: r.state, ok: r.ok, frac: r.frac, again: r.second || r.retry };
   return { q: CUR.QBY[r.id], c: CUR, state: r.state, ok: r.ok, frac: r.frac, again: r.retry };
 }
 function openPrev(start) {
@@ -14553,15 +14553,17 @@ function openPrev(start) {
 function bindFs() { var b = document.getElementById('fs'); if (b) b.addEventListener('click', toggleDock); syncDock(); }
 function runNext() {
   if (run.i >= run.ids.length) return finishRun();
-  var q = CUR.QBY[run.ids[run.i]], st = {}, answered = false;
+  var orig = CUR.QBY[run.ids[run.i]], st = {}, answered = false;
   run.seenOnce = run.seenOnce || {};
-  var isRetry = !!run.seenOnce[q.id];
-  run.seenOnce[q.id] = true;
+  var isRetry = !!run.seenOnce[orig.id];
+  run.seenOnce[orig.id] = true;
+  var vq = repeatVariant(CUR, orig, isRetry), q = vq || orig;
   app.removeAttribute('data-v');
   app.innerHTML = runHud() + '<div class="stage" id="stage"></div>';
   var card = qCard(q, { mode: 'practice', state: st, uid: 'r' + run.i, onAuto: function () { submit(false); } });
   document.getElementById('stage').appendChild(card.el);
   if (isRetry) card.el.querySelector('.qmeta').insertAdjacentHTML('beforeend', '<span class="tag" style="background:var(--gold-soft);color:var(--ink)">Second chance</span>');
+  if (vq) card.el.querySelector('.qmeta').insertAdjacentHTML('beforeend', NEWNUM_TAG);
   var bar = h('div', 'bar'), inner = h('div', 'in');
   var stuck = h('button', 'link', 'Stuck? Show answer'); stuck.type = 'button';
   var main = h('button', 'btn wide', q.type === 'mc' ? 'Pick an answer' : 'Check'); main.type = 'button'; main.disabled = true;
@@ -14579,7 +14581,7 @@ function runNext() {
   main.addEventListener('click', function () { if (!answered) submit(false); else { cleanup(); run.i++; runNext(); } });
   keyFn = practiceKeys(card, main);
   bindFs();
-  sideShow(q, false);
+  sideShow(orig, false);
   if (card.focus && !('ontouchstart' in window)) card.focus();
   window.scrollTo(0, 0);
 
@@ -14595,13 +14597,13 @@ function runNext() {
       else { st.resp = partsOf(q).map(function () { return []; }); res = { ok: false, frac: 0, parts: partsOf(q).map(function () { return 0; }) }; }
     } else res = gradeQ(q, st.resp);
     card.reveal(res, giveUp);
-    if (!isRetry) run.firstTry[q.id] = res.ok;
+    if (!isRetry) run.firstTry[orig.id] = res.ok;
     if (res.ok) { run.combo++; run.best = Math.max(run.best, run.combo); } else run.combo = 0;
     var gain = Math.round(xpBase(q) * res.frac * multOf(Math.max(0, run.combo - 1)) * (card.hinted ? 0.5 : 1) * (isRetry ? 0.5 : 1));
-    run.xp += gain; addXP(gain); record(q.id, res.ok, isRetry); bumpToday(1); save();
-    sideAfter(q, res, gain, false);
-    run.res.push({ id: q.id, ok: res.ok, frac: res.frac, retry: isRetry, state: JSON.parse(JSON.stringify(st)) }); pvOn();
-    if (!res.ok && !run.requeued[q.id]) { run.requeued[q.id] = true; run.ids.splice(Math.min(run.i + 4, run.ids.length), 0, q.id); }
+    run.xp += gain; addXP(gain); record(orig.id, res.ok, isRetry); bumpToday(1); save();
+    sideAfter(orig, res, gain, false);
+    run.res.push({ id: orig.id, q: vq || undefined, ok: res.ok, frac: res.frac, retry: isRetry, state: JSON.parse(JSON.stringify(st)) }); pvOn();
+    if (!res.ok && !run.requeued[orig.id]) { run.requeued[orig.id] = true; run.ids.splice(Math.min(run.i + 4, run.ids.length), 0, orig.id); }
     if (res.ok) {
       Snd.good(run.combo - 1); buzz(run.combo % 5 === 0 ? [20, 40, 20, 40, 30] : 18); birdCheer();
       if (!reduced) card.el.classList.add('pop');
@@ -14649,7 +14651,7 @@ function finishRun() {
   document.getElementById('again').addEventListener('click', function () { Snd.tap(); startRun(pickSmart(10), 'smart'); });
   if (tname) document.getElementById('drill').addEventListener('click', function () { Snd.tap(); startRun(pickSmart(10, wk), 'drill'); });
   document.getElementById('home').addEventListener('click', function () { showHome(); });
-  bindReviews(app, function (id) { var r = run.res.filter(function (x) { return x.id === id && !x.retry; })[0]; return { q: CUR.QBY[id], state: r && r.state }; });
+  bindReviews(app, function (id) { var r = run.res.filter(function (x) { return x.id === id && !x.retry; })[0]; return { q: (r && r.q) || CUR.QBY[id], state: r && r.state }; });
   window.scrollTo(0, 0);
 }
 /* lookup(key) returns { q, state, c? }; c switches the course for mixed infinite runs */
@@ -14755,6 +14757,52 @@ function startInf(cfg) {
 /* generated questions: always if the setting is on, otherwise only once every written question in the topic is mastered */
 function topicDone(c, t) { var qs = c.Q.filter(function (q) { return q.t === t; }); return qs.every(function (q) { var r = c.S.q[q.id]; return r && r.b >= 5; }); }
 function infGenOK(c, t) { return !!G.infGen || topicDone(c, t); }
+/* ---------- new numbers on repeats ----------
+   The first time you see a calculation question you get the original. Every time after that (when it is due again,
+   or as a second chance after a miss) you get a fresh version from the generator that writes the same kind of problem,
+   and the result counts toward the original. That way a question is only mastered by solving it, not by remembering it.
+   A generator matches when its output reads like the question with the numbers ignored (word and word-pair overlap
+   of at least VAR_MIN, checked against a few samples). Questions with no close generator keep their original. */
+var VAR_MIN = 0.3, VMATCH = {};
+function varToks(s) {
+  var w = String(s || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').toLowerCase().replace(/[−-]?\d+([.,]\d+)?/g, ' # ').match(/[a-z#]+|[^\sa-z#]/g) || [];
+  var set = {}, n = 0;
+  for (var i = 0; i < w.length; i++) { if (!set[w[i]]) { set[w[i]] = 1; n++; } if (i) { var b = w[i - 1] + ' ' + w[i]; if (!set[b]) { set[b] = 1; n++; } } }
+  return { s: set, n: n };
+}
+function varText(q) { return (q.q || '') + ' ' + (q.parts ? q.parts.map(function (p) { return p.ask; }).join(' ') : ''); }
+function varSim(a, b) { var k = 0; for (var x in a.s) if (b.s[x]) k++; return k / ((a.n + b.n - k) || 1); }
+function variantable(q) {
+  if (q.type === 'num' || q.type === 'multi' || q.type === 'txt') return true;
+  return q.type === 'mc' && (q.k ? q.k !== 'c' : mathOpts(q.opts));   /* multiple choice whose choices are worked results */
+}
+function genFor(c, q) {
+  var key = c.id + '|' + q.id;
+  if (key in VMATCH) return VMATCH[key];
+  var best = -1, bs = VAR_MIN - 1e-9, gens = c.gens || [];
+  if (variantable(q)) {
+    var tq = varToks(varText(q));
+    c._gtok = c._gtok || [];
+    gens.forEach(function (g, i) {
+      if (g.t !== q.t) return;
+      if (!c._gtok[i]) { c._gtok[i] = []; for (var k = 0; k < 5; k++) { try { var z = g.make(Rand(9001 + 37 * k + i)); if (z) c._gtok[i].push(varToks(varText(z))); } catch (e) { /* skip a failed sample */ } } }
+      c._gtok[i].forEach(function (tg) { var sim = varSim(tq, tg); if (sim > bs) { bs = sim; best = i; } });
+    });
+  }
+  return (VMATCH[key] = best);
+}
+/* a fresh version of q, or null to show the original (first sighting, or no matching generator) */
+function repeatVariant(c, q, again) {
+  var r = c.S.q[q.id];
+  if (!again && !(r && r.seen > 0)) return null;
+  var gi = genFor(c, q); if (gi < 0) return null;
+  for (var k = 0; k < 6; k++) {
+    var v; try { v = c.gens[gi].make(Rand()); } catch (e) { continue; }
+    if (v && v.t === q.t) { v.d = q.d; v.vof = q.id; return v; }
+  }
+  return null;
+}
+var NEWNUM_TAG = '<span class="tag" style="background:var(--part-soft);color:var(--ink)">New numbers</span>';
 function genItem(c, gens, fresh) {
   for (var k = 0; k < 8; k++) {
     var g = gens[Math.floor(Math.random() * gens.length)], q;
@@ -14821,8 +14869,9 @@ function infNext() {
   var it = infPick();
   if (!it) return finishInf();
   CUR = it.c;
-  var q = it.q, st = {}, answered = false;
-  if (!it.gen && !it.retry) { run.recent.push(q.id); if (run.recent.length > 14) run.recent.shift(); }
+  var orig = it.gen ? null : it.q, st = {}, answered = false;
+  if (orig && !it.retry) { run.recent.push(orig.id); if (run.recent.length > 14) run.recent.shift(); }
+  var vq = orig ? repeatVariant(CUR, orig, !!it.retry) : null, q = vq || it.q;
   run.lastT = q.t;
   app.removeAttribute('data-v');
   app.innerHTML = infHud() + '<div class="stage" id="stage"></div>';
@@ -14832,6 +14881,7 @@ function infNext() {
   if (run.cfg.mix) meta.insertAdjacentHTML('afterbegin', '<span class="tag crs" style="--hue:var(--' + CUR.hue + ')">' + CUR.code + '</span>');
   if (it.retry) meta.insertAdjacentHTML('beforeend', '<span class="tag" style="background:var(--gold-soft);color:var(--ink)">Second chance</span>');
   if (it.fresh) meta.insertAdjacentHTML('beforeend', '<span class="tag" style="background:var(--gold-soft);color:var(--ink)">Same kind, new numbers</span>');
+  if (vq) meta.insertAdjacentHTML('beforeend', NEWNUM_TAG);
   var bar = h('div', 'bar'), inner = h('div', 'in');
   var stuck = h('button', 'link', 'Stuck? Show answer'); stuck.type = 'button';
   var main = h('button', 'btn wide', q.type === 'mc' ? 'Pick an answer' : 'Check'); main.type = 'button'; main.disabled = true;
@@ -14849,7 +14899,7 @@ function infNext() {
   main.addEventListener('click', function () { if (!answered) submit(false); else { dropBars(); infNext(); } });
   keyFn = practiceKeys(card, main);
   bindFs();
-  sideShow(q, !!it.gen);
+  sideShow(orig || q, !!it.gen);
   if (card.focus && !('ontouchstart' in window)) card.focus();
   window.scrollTo(0, 0);
 
@@ -14870,10 +14920,10 @@ function infNext() {
     if (res.ok) { run.ok++; run.combo++; run.best = Math.max(run.best, run.combo); } else run.combo = 0;
     var gain = Math.round(xpBase(q) * res.frac * multOf(Math.max(0, run.combo - 1)) * (card.hinted ? 0.5 : 1) * (second ? 0.5 : 1));
     run.xp += gain; addXP(gain);
-    if (!it.gen) record(q.id, res.ok, it.retry);
+    if (orig) record(orig.id, res.ok, it.retry);
     bumpToday(1);
     run.res.push({ c: CUR.id, q: q, ok: res.ok, frac: res.frac, second: second, state: JSON.parse(JSON.stringify(st)) }); pvOn();
-    if (!res.ok && !second) run.queue.push({ at: run.n + 3 + Math.floor(Math.random() * 3), c: CUR, q: it.gen ? null : q, gen: it.gen || null });
+    if (!res.ok && !second) run.queue.push({ at: run.n + 3 + Math.floor(Math.random() * 3), c: CUR, q: orig, gen: it.gen || null });
     var lost = false, gained = false;
     if (run.cfg.lives) {
       if (!res.ok) { run.hearts--; lost = true; if (run.hearts <= 0) run.over = true; }
@@ -14883,7 +14933,7 @@ function infNext() {
     if (run.combo > R.st) { R.st = run.combo; if (!run.flags.st && run.rec0.st >= 3) { run.flags.st = true; toast('New best streak'); } }
     if (run.cfg.lives && run.ok > R.lv) { R.lv = run.ok; if (!run.flags.lv && run.rec0.lv >= 3) { run.flags.lv = true; toast('New 3-lives record'); } }
     save();
-    sideAfter(q, res, gain, !!it.gen);
+    sideAfter(orig || q, res, gain, !!it.gen);
     /* feedback */
     if (res.ok) {
       Snd.good(run.combo - 1); buzz(run.combo % 5 === 0 ? [20, 40, 20, 40, 30] : 18); birdCheer();
