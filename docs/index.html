@@ -1445,57 +1445,16 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 }
 
 /* ---------- difficulty tag on question cards: five bars and a word ---------- */
-:root { --d1: #248a3d; --d2: #0a8f80; --d3: #c27a00; --d4: #d4501a; --d5: #c41e5b; }
-:root[data-theme="dark"] { --d1: #30d158; --d2: #3dd6c6; --d3: #ffc040; --d4: #ff8a4c; --d5: #ff5c8a; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --d1: #30d158; --d2: #3dd6c6; --d3: #ffc040; --d4: #ff8a4c; --d5: #ff5c8a; } }
+:root { --d1: #248a3d; --d2: #0a8f80; --d3: #c27a00; --d4: #d4501a; }
+:root[data-theme="dark"] { --d1: #30d158; --d2: #3dd6c6; --d3: #ffc040; --d4: #ff8a4c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --d1: #30d158; --d2: #3dd6c6; --d3: #ffc040; --d4: #ff8a4c; } }
 .dif { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; font-weight: 600; color: var(--dc); white-space: nowrap; }
 .dif i { display: inline-flex; align-items: flex-end; gap: 2px; height: .75rem; }
 .dif b { width: 3px; border-radius: 1px; background: var(--rule); }
-.dif b:nth-child(1) { height: 30%; } .dif b:nth-child(2) { height: 47%; } .dif b:nth-child(3) { height: 64%; } .dif b:nth-child(4) { height: 82%; } .dif b:nth-child(5) { height: 100%; }
+.dif b:nth-child(1) { height: 34%; } .dif b:nth-child(2) { height: 56%; } .dif b:nth-child(3) { height: 78%; } .dif b:nth-child(4) { height: 100%; }
 .dif b.on { background: var(--dc); }
-.dif.d1 { --dc: var(--d1); } .dif.d2 { --dc: var(--d2); } .dif.d3 { --dc: var(--d3); } .dif.d4 { --dc: var(--d4); } .dif.d5 { --dc: var(--d5); }
-.dif.d5 { background: color-mix(in srgb, var(--d5) 12%, transparent); padding: .1rem .45rem; border-radius: .45rem; }
-/* ---------- red lightning bolt after a unit's name: its extreme question ---------- */
-:root { --bolt: #e5261f; } :root[data-theme="dark"] { --bolt: #ff453a; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bolt: #ff453a; } }
-.xt-bolt { display: inline-flex; vertical-align: -.12em; margin-left: .3rem; padding: .15rem; border-radius: .4rem; color: var(--bolt); cursor: pointer; transition: transform .15s ease; }
-.xt-bolt svg { width: 1em; height: 1em; fill: currentColor; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--bolt) 45%, transparent)); }
-.xt-bolt:hover { transform: scale(1.18); background: color-mix(in srgb, var(--bolt) 12%, transparent); }
-.xt-bolt.locked { color: var(--muted); opacity: .45; }
-.xt-bolt.locked svg { filter: none; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dif.d1 { --dc: var(--d1); } .dif.d2 { --dc: var(--d2); } .dif.d3 { --dc: var(--d3); } .dif.d4 { --dc: var(--d4); }
 
-/* ---------- volcano mode: an extreme question cracks the card's border with lava, and the duck turns evil and catches fire ---------- */
-.qcard.lava { border-color: #5a2a14; }
-.lava-fx { position: absolute; inset: -1px; pointer-events: none; border-radius: inherit; z-index: 1; overflow: hidden; }
-.lava-fx svg { position: absolute; left: 0; top: 0; overflow: visible; }
-.lava-fx path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.lv-rock { stroke: #2a1007; opacity: .9; }
-.lv-glow { stroke: #ff4d00; opacity: .5; filter: blur(2.5px); animation: lv-pulse 2.1s ease-in-out infinite; }
-.lv-core { stroke: #ffd36a; }
-.lava-fx.fresh .lv-rock, .lava-fx.fresh .lv-core { animation: lv-in .32s ease-out var(--d) both; }
-.lava-fx.fresh .lv-glow { animation: lv-in .32s ease-out var(--d) both, lv-pulse 2.1s ease-in-out 1.1s infinite; }
-@keyframes lv-in { from { opacity: 0; } }
-@keyframes lv-pulse { 0%, 100% { opacity: .35; } 50% { opacity: .75; } }
-.ember { position: absolute; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: #ffb238; box-shadow: 0 0 6px 2px rgba(255, 98, 0, .75); opacity: 0; animation: ember 2.6s ease-out infinite; }
-@keyframes ember { 0% { transform: translate(0, 0) scale(1); opacity: 0; } 12% { opacity: 1; } 100% { transform: translate(var(--ex), -60px) scale(.3); opacity: 0; } }
-.qcard.lava .qbody, .qcard.lava .qmeta { position: relative; z-index: 2; }
-.bd .bd-fire, .bd .bd-evil { display: none; }
-.bird-dock.evil .bd .bd-fire, .bird-dock.evil .bd .bd-evil { display: inline; }
-.bird-dock.evil { animation: bd-evil-in .75s cubic-bezier(.3, 1.4, .5, 1) both; }
-@keyframes bd-evil-in { 0% { transform: translateY(0); } 38% { transform: translateY(-3.4rem) scale(1.08); } 100% { transform: translateY(-1.1rem); } }
-.bird-dock.evil .bd { overflow: visible; filter: drop-shadow(0 0 7px rgba(255, 80, 0, .75)); }
-.bird-dock.evil .bd .bd-tilt { filter: sepia(.55) saturate(2.4) hue-rotate(-32deg) brightness(.72) contrast(1.15); }
-.bird-dock.evil:not(.flap) .bd .bd-all { animation: bd-hover 2.2s ease-in-out infinite; }
-@keyframes bd-hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-.bd-flame { animation: bd-flick .42s ease-in-out infinite alternate; }
-.bd-flame.f1 { animation-duration: .36s; animation-delay: -.12s; }
-.bd-flame.f2 { animation-duration: .5s; animation-delay: -.25s; }
-@keyframes bd-flick { 0% { transform: scale(1, .9) skewX(-3deg); } 100% { transform: scale(.94, 1.12) skewX(4deg); } }
-@media (max-width: 47.99rem) { .bird-dock.evil { width: 3.7rem; } }
-@media (prefers-reduced-motion: reduce) {
-  .lava-fx path, .lv-glow, .ember, .bird-dock.evil, .bird-dock.evil .bd .bd-all, .bd-flame { animation: none !important; }
-  .bird-dock.evil { transform: translateY(-1.1rem); }
 }
 </style>
 
@@ -10265,657 +10224,6 @@ TUT_NEXT('math115', 8, ['t17', 't18']);        /* Tutorial 8 covers 6.1 to 7.2: 
 TUT_NEXT('math116', 9, ['k17', 'k18', 'k19']); /* matches Practice Set 9: linear approximation, Riemann sums, FTC */
 TUT_NEXT('che102', 9, ['h20', 'h21', 'h22']);  /* after Tutorial 8 (colligative properties, K): Le Chatelier, then Unit 6 */
 
-/* ================= EXTREME QUESTIONS =================
-   One or more very hard questions per unit, written for the gym (not from the course).
-   They live in c.XQ, not c.Q, so they never count toward mastery, question totals or mock exams.
-   A unit's extreme questions join its runs, drills and Infinite mode once that unit is 50% mastered.
-   XT(courseId, questions): each question already names its unit topic. Ids must be unique in the course. */
-function XT(courseId, questions) {
-  var c = COURSES.filter(function (x) { return x.id === courseId; })[0];
-  if (!c) return;
-  c.XQ = c.XQ || [];
-  questions.forEach(function (q) { q.x = true; q.d = 5; c.XQ.push(q); });
-}
-
-/* CHE 102 extreme questions: one per unit, locked until that unit is 50% mastered. Every number was recomputed in Python.
-   Nothing here uses osmotic pressure or Ksp, which the Fall 2026 final leaves out. */
-(function () {
-/* $C6H12O6$ marks a formula, as in data/che102.js: digits after an element or bracket become subscripts */
-function chemX(s) { return typeof s === 'string' ? s.replace(/\$([^$]+)\$/g, function (m, f) { return f.replace(/([A-Za-z\)\]])(\d+)/g, '$1<sub>$2</sub>'); }) : s; }
-function chemAll(qs) {
-  qs.forEach(function (q) {
-    q.q = chemX(q.q); q.why = chemX(q.why); q.hint = chemX(q.hint);
-    if (q.opts) q.opts = q.opts.map(chemX);
-    if (q.parts) q.parts.forEach(function (p) { p.ask = chemX(p.ask); p.why = chemX(p.why); p.hint = chemX(p.hint); });
-  });
-  return qs;
-}
-XT('che102', chemAll([
-multi('x-h1', 'h1', 'Gallium has two stable isotopes: Ga-69 (68.9256 u) and Ga-71 (70.9247 u). Its average atomic mass is 69.723 u.', [
-  { ask: 'What percent of gallium atoms are Ga-69? Give 4 significant figures.', ans: '60.11', sf: 4, unit: '%', hint: 'Let f be the fraction of Ga-69: 68.9256f + 70.9247(1 − f) = 69.723.', why: 'f = (70.9247 − 69.723)/(70.9247 − 68.9256) = 1.2017/1.9991 = 0.6011, so 60.11% of the atoms are Ga-69.' },
-  { ask: 'How many Ga-71 atoms are in 5.00 g of gallium? Give 3 significant figures.', ans: '1.72E22', sf: 3, unit: 'atoms', hint: 'Find the moles of Ga, then the share that is Ga-71.', why: 'n = 5.00/69.723 = 0.07171 mol of Ga. The Ga-71 share is 1 − 0.6011 = 0.3989, so 0.02861 mol × 6.022 × 10²³ = 1.72 × 10²² atoms.' }
-]),
-multi('x-h2', 'h2', 'Unit conversions with derived units. Use 1 J = 1 kPa·L, 1 atm = 101.325 kPa, 1 BTU = 1055 J, 1 lb = 453.6 g and 1 ft = 30.48 cm.', [
-  { ask: 'Convert R = 8.314 J/(mol·K) into L·atm/(mol·K). Give 4 significant figures.', ans: '0.08205', sf: 4, unit: 'L·atm/(mol·K)', hint: 'J → kPa·L → atm·L.', why: '8.314 J = 8.314 kPa·L, and 8.314/101.325 = 0.08205 atm·L.' },
-  { ask: 'How many BTU are in 1.00 kWh? Give 3 significant figures.', ans: '3.41E3', sf: 3, unit: 'BTU', hint: '1 kWh = 1000 W × 3600 s.', why: '1.00 kWh = 3.60 × 10⁶ J, and 3.60 × 10⁶/1055 = 3412 BTU, or 3.41 × 10³ to 3 significant figures.' },
-  { ask: 'Mercury has a density of 13.6 g/cm³. What is that in lb/ft³? Give 3 significant figures.', ans: '849', sf: 3, unit: 'lb/ft³', hint: 'Cube the length conversion: 1 ft³ = 30.48³ cm³.', why: '1 ft³ = 28 317 cm³, so 13.6 × 28 317 = 3.851 × 10⁵ g, and 3.851 × 10⁵/453.6 = 849 lb/ft³.' }
-], 'C'),
-multi('x-h3', 'h3', 'The Ostwald process makes nitric acid in three steps: 4 $NH3$ + 5 $O2$ → 4 NO + 6 $H2O$, then 2 NO + $O2$ → 2 $NO2$, then 3 $NO2$ + $H2O$ → 2 $HNO3$ + NO. Every step goes to completion. Start with 1.00 kg of $NH3$.', [
-  { ask: 'If the NO made in the last step is thrown away, what mass of $HNO3$ forms, in kg? Give 3 significant figures.', ans: '2.47', sf: 3, unit: 'kg', hint: '1 mol $NH3$ gives 1 mol NO, then 1 mol $NO2$, then 2/3 mol $HNO3$.', why: 'n($NH3$) = 1000/17.031 = 58.72 mol, which becomes 58.72 mol of $NO2$. Then n($HNO3$) = (2/3)(58.72) = 39.14 mol × 63.012 g/mol = 2.47 kg.' },
-  { ask: 'If all the NO is recycled until every N atom ends up in $HNO3$, what mass of $HNO3$ forms, in kg? Give 3 significant figures.', ans: '3.70', sf: 3, unit: 'kg', hint: 'Follow the nitrogen atoms: one N in each $NH3$ and in each $HNO3$.', why: 'Each mole of $NH3$ ends up as one mole of $HNO3$: 58.72 mol × 63.012 g/mol = 3.70 kg.' }
-], 'C'),
-multi('x-h4', 'h4', 'A 30.0 g thermite mixture is 25.0% Al by mass; the rest is $Fe2O3$. It reacts completely: 2 Al + $Fe2O3$ → $Al2O3$ + 2 Fe.', [
-  { ask: 'What mass of Fe forms, in g? Give 3 significant figures.', ans: '15.5', sf: 3, unit: 'g', hint: 'Find both mole amounts and check which one runs out: Al is needed 2 to 1.', why: 'n(Al) = 7.50/26.98 = 0.2780 mol and n($Fe2O3$) = 22.5/159.69 = 0.1409 mol, which would need 0.2818 mol Al. So Al runs out first. Fe = 0.2780 mol × 55.845 = 15.5 g.' },
-  { ask: 'What mass of the excess reactant is left over, in g? Give 3 significant figures.', ans: '0.304', sf: 3, unit: 'g', hint: 'The Al uses half its mole amount of $Fe2O3$.', why: '$Fe2O3$ used = 0.2780/2 = 0.1390 mol, so 0.1409 − 0.1390 = 0.00191 mol is left: 0.00191 × 159.69 = 0.304 g.' },
-  { ask: 'What mass percent of Al would make an exact 2 : 1 mole mixture? Give 3 significant figures.', ans: '25.3', sf: 3, unit: '%', hint: 'Take 2 mol Al with 1 mol $Fe2O3$.', why: '2(26.98) = 53.96 g of Al with 159.69 g of $Fe2O3$, so 53.96/213.65 = 25.3% Al. The 25.0% mixture is a little short of Al, which is why Al ran out.' }
-], 'C'),
-multi('x-h5', 'h5', 'Aspirin is made from salicylic acid: $C7H6O3$ (138.12 g/mol) + $C4H6O3$ (102.09 g/mol) → $C9H8O4$ (180.16 g/mol) + $C2H4O2$. In one run, 2.00 g of salicylic acid with excess acetic anhydride gave 1.89 g of aspirin.', [
-  { ask: 'What is the atom economy for aspirin, in percent? Give 3 significant figures.', ans: '75.0', sf: 3, unit: '%', hint: 'Atom economy = molar mass of the wanted product / total molar mass of the reactants.', why: '180.16/(138.12 + 102.09) = 180.16/240.21 = 75.0%. The other quarter leaves as acetic acid.' },
-  { ask: 'What is the percent yield? Give 3 significant figures.', ans: '72.4', sf: 3, unit: '%', hint: 'Theoretical yield: 2.00 g ÷ 138.12 × 180.16.', why: 'Theoretical = 0.01448 mol × 180.16 = 2.609 g, so the yield is 1.89/2.609 = 72.4%.' },
-  { ask: 'At the same percent yield, what mass of salicylic acid do you need to get 5.00 g of aspirin, in g? Give 3 significant figures.', ans: '5.29', sf: 3, unit: 'g', hint: 'Divide by the yield first to get the theoretical mass needed.', why: '5.00/0.7245 = 6.901 g theoretical = 0.03831 mol of aspirin, which needs 0.03831 mol × 138.12 = 5.29 g of salicylic acid.' }
-], 'C'),
-multi('x-h6', 'h6', 'Concentrated hydrochloric acid is 37.0% HCl by mass and has a density of 1.18 g/mL. HCl is 36.46 g/mol.', [
-  { ask: 'What is its molarity? Give 3 significant figures.', ans: '12.0', sf: 3, unit: 'M', hint: 'Take 1.000 L: find its mass, then the mass of HCl in it.', why: '1000 mL × 1.18 = 1180 g of solution, of which 37.0% is 436.6 g HCl = 11.97 mol. That is 12.0 M.' },
-  { ask: 'What volume of it makes 250. mL of 0.500 M HCl, in mL? Give 3 significant figures.', ans: '10.4', sf: 3, unit: 'mL', hint: 'M₁V₁ = M₂V₂, using the unrounded molarity.', why: 'You need 0.250 × 0.500 = 0.125 mol. 0.125/11.97 = 0.01044 L = 10.4 mL.' },
-  { ask: 'What is its molality? Give 3 significant figures.', ans: '16.1', sf: 3, unit: 'mol/kg', hint: 'Molality uses kg of water, not litres of solution.', why: 'In 1180 g of solution, 436.6 g is HCl and 743.4 g is water. 11.97 mol/0.7434 kg = 16.1 mol/kg.' }
-], 'C'),
-multi('x-h7', 'h7', 'A compound contains only C, H, N and O. Burning 0.1500 g of it gives 0.2223 g of $CO2$ and 0.1062 g of $H2O$. In a separate test, 0.2000 g of it gives 0.03144 g of N. Its molar mass is about 89 g/mol.', [
-  { ask: 'What is its mass percent of carbon? Give 3 significant figures.', ans: '40.4', sf: 3, unit: '%', hint: 'Mass of C = mass of $CO2$ × 12.011/44.009.', why: 'C = 0.2223 × 12.011/44.009 = 0.06067 g, and 0.06067/0.1500 = 40.4%.' },
-  { ask: 'What is the molecular formula? Enter the subscripts of C, H, N and O.', ans: '(3,7,1,2)', labels: ['C', 'H', 'N', 'O'], hint: 'Scale the N result to 0.1500 g, get O by difference, then divide every mole amount by the smallest.', why: 'In 0.1500 g: C 0.06067 g (5.051 mmol), H = 0.1062 × 2.016/18.015 = 0.01188 g (11.79 mmol), N = 0.1500 × 0.03144/0.2000 = 0.02358 g (1.684 mmol), and O = 0.1500 − 0.06067 − 0.01188 − 0.02358 = 0.05387 g (3.367 mmol). Dividing by 1.684 gives 3 : 7 : 1 : 2, so the empirical formula is $C3H7NO2$ (89.09 g/mol), which matches the molar mass. It is alanine.' }
-], 'C'),
-multi('x-h8', 'h8', 'A weather balloon holds 50.0 L of helium at 1.00 atm and 20.0 °C. It rises to where the pressure is 0.300 atm and the temperature is −40.0 °C. Use R = 0.08206 L·atm/(mol·K).', [
-  { ask: 'What is its volume up there, in L? Give 3 significant figures.', ans: '133', sf: 3, unit: 'L', hint: 'P₁V₁/T₁ = P₂V₂/T₂ with temperatures in K.', why: 'V₂ = 50.0 × (1.00/0.300) × (233.15/293.15) = 133 L.' },
-  { ask: 'What mass of helium is in the balloon, in g? Give 3 significant figures.', ans: '8.32', sf: 3, unit: 'g', hint: 'n = PV/RT at the starting conditions; He is 4.003 g/mol.', why: 'n = (1.00)(50.0)/(0.08206 × 293.15) = 2.079 mol, and 2.079 × 4.003 = 8.32 g.' },
-  { ask: 'The balloon bursts when it reaches 150. L. If that happens at −50.0 °C, what is the outside pressure, in atm? Give 3 significant figures.', ans: '0.254', sf: 3, unit: 'atm', hint: 'Same moles of gas; P = nRT/V.', why: 'P = (2.079)(0.08206)(223.15)/150. = 0.254 atm.' }
-], 'C'),
-multi('x-h9', 'h9', 'A 2.00 L flask of NO at 1.20 atm is joined to a 1.00 L flask of $O2$ at 0.900 atm, both at the same temperature. The gases mix and react completely: 2 NO + $O2$ → 2 $NO2$. The temperature does not change.', [
-  { ask: 'What is the partial pressure of $NO2$ afterwards, in atm? Give 3 significant figures.', ans: '0.600', sf: 3, unit: 'atm', hint: 'First find each partial pressure in the full 3.00 L, then react them: at fixed V and T, pressure counts moles.', why: 'In 3.00 L: P(NO) = 1.20 × 2.00/3.00 = 0.800 atm and P($O2$) = 0.900 × 1.00/3.00 = 0.300 atm. 0.300 atm of $O2$ needs 0.600 atm of NO, so $O2$ runs out and P($NO2$) = 0.600 atm.' },
-  { ask: 'What is the total pressure afterwards, in atm? Give 3 significant figures.', ans: '0.800', sf: 3, unit: 'atm', hint: 'Add what is left: NO, $O2$ and $NO2$.', why: 'NO left = 0.800 − 0.600 = 0.200 atm, $O2$ = 0, $NO2$ = 0.600 atm. Total = 0.800 atm, down from 1.100 atm because 3 moles of gas become 2.' },
-  { ask: 'What is the mole fraction of NO afterwards? Give 3 significant figures.', ans: '0.250', sf: 3, hint: 'Mole fraction = partial pressure / total pressure.', why: '0.200/0.800 = 0.250.' }
-], 'C'),
-multi('x-h10', 'h10', '1.00 mol of $CO2$ is held in 0.500 L at 300. K. For $CO2$, a = 3.640 L²·bar/mol² and b = 0.04267 L/mol. Use R = 8.314 J/(mol·K) = 0.08314 L·bar/(mol·K).', [
-  { ask: 'What is the root-mean-square speed of the molecules, in m/s? Give 3 significant figures.', ans: '412', sf: 3, unit: 'm/s', hint: 'u<sub>rms</sub> = √(3RT/M), with M in kg/mol (0.04401).', why: '√(3 × 8.314 × 300/0.04401) = √(1.700 × 10⁵) = 412 m/s.' },
-  { ask: 'What pressure does the van der Waals equation give, in bar? Give 3 significant figures.', ans: '40.0', sf: 3, unit: 'bar', hint: 'P = nRT/(V − nb) − an²/V².', why: 'P = 24.94/(0.500 − 0.04267) − 3.640/0.500² = 54.54 − 14.56 = 40.0 bar. The ideal gas law would give 49.9 bar.' },
-  { ask: 'What is the compressibility factor Z = PV/(nRT), using the van der Waals pressure? Give 3 significant figures.', ans: '0.801', sf: 3, hint: 'Z &lt; 1 means attractions win.', why: 'Z = (39.98)(0.500)/24.94 = 0.801. Attractions between $CO2$ molecules pull the pressure well below ideal.' }
-], 'C'),
-multi('x-h11', 'h11', '2 $N2O5$(g) → 4 $NO2$(g) + $O2$(g) runs in a 2.00 L flask at 45.0 °C. In the first 120. s, 0.0360 mol of $O2$ forms. Use R = 0.08314 L·bar/(mol·K).', [
-  { ask: 'What is the average rate of reaction over that time, in M/s? Give 3 significant figures.', ans: '1.50E-4', sf: 3, unit: 'M/s', hint: 'Rate of reaction = (1/coefficient) × rate of change of any species. $O2$ has coefficient 1.', why: 'Δ[$O2$] = 0.0360/2.00 = 0.0180 M, and 0.0180/120. = 1.50 × 10⁻⁴ M/s.' },
-  { ask: 'What is the average rate at which $N2O5$ is used up, in M/s? Give 3 significant figures.', ans: '3.00E-4', sf: 3, unit: 'M/s', hint: '$N2O5$ has coefficient 2.', why: '2 × 1.50 × 10⁻⁴ = 3.00 × 10⁻⁴ M/s.' },
-  { ask: 'What partial pressure of $NO2$ has built up after 120. s, in bar? Give 3 significant figures.', ans: '1.90', sf: 3, unit: 'bar', hint: '4 mol of $NO2$ form for each mol of $O2$.', why: 'n($NO2$) = 4 × 0.0360 = 0.144 mol. P = (0.144)(0.08314)(318.15)/2.00 = 1.90 bar.' }
-], 'C'),
-multi('x-h12', 'h12', 'For A + B → products: with [A] = 0.100 M and [B] = 0.100 M the initial rate is 2.00 × 10⁻⁴ M/s. Doubling [A] (B unchanged) makes it 8.00 × 10⁻⁴ M/s. Tripling [B] (A back to 0.100 M) makes it 6.00 × 10⁻⁴ M/s.', [
-  { ask: 'What is the overall order of the reaction?', ans: '3', hint: 'Find each order from the ratio of rates.', why: 'Doubling [A] multiplies the rate by 4 = 2², so it is second order in A. Tripling [B] multiplies it by 3, so it is first order in B. Overall order = 3.' },
-  { ask: 'What is k, in M⁻²·s⁻¹? Give 3 significant figures.', ans: '0.200', sf: 3, unit: 'M⁻²·s⁻¹', hint: 'Rate = k[A]²[B]. Use any run.', why: 'k = 2.00 × 10⁻⁴/((0.100)²(0.100)) = 0.200 M⁻²·s⁻¹.' },
-  { ask: 'Now [B] is kept at 1.00 M (a huge excess) and [A]₀ = 0.0500 M. What is the first half-life of A, in s? Give 3 significant figures.', ans: '100.', sf: 3, unit: 's', hint: 'With B nearly constant, rate = k′[A]² with k′ = k[B]. Use the second-order half-life.', why: 'k′ = 0.200 × 1.00 = 0.200 M⁻¹·s⁻¹. t½ = 1/(k′[A]₀) = 1/(0.200 × 0.0500) = 100. s.' }
-], 'C'),
-multi('x-h13', 'h13', 'A rate constant doubles when the temperature rises from 25.0 °C to 35.0 °C. Use R = 8.314 J/(mol·K).', [
-  { ask: 'What is the activation energy, in kJ/mol? Give 3 significant figures.', ans: '52.9', sf: 3, unit: 'kJ/mol', hint: 'ln(k₂/k₁) = (E<sub>a</sub>/R)(1/T₁ − 1/T₂).', why: 'E<sub>a</sub> = 8.314 ln 2/(1/298.15 − 1/308.15) = 5.763/(1.0884 × 10⁻⁴) = 5.29 × 10⁴ J/mol = 52.9 kJ/mol.' },
-  { ask: 'At what temperature is k ten times its value at 25.0 °C, in °C? Give 3 significant figures.', ans: '61.0', sf: 3, unit: '°C', hint: 'Same equation with k₂/k₁ = 10; solve for T₂.', why: '1/T₂ = 1/298.15 − 8.314 ln 10/52 946 = 3.0006 × 10⁻³, so T₂ = 334.2 K = 61.0 °C.' },
-  { ask: 'A catalyst lowers this E<sub>a</sub> by 10.0 kJ/mol without changing A. By what factor does it speed up the reaction at 25.0 °C? Give 3 significant figures.', ans: '56.5', sf: 3, hint: 'k = A e<sup>−Ea/RT</sup>, so the ratio is e<sup>ΔEa/RT</sup>.', why: 'e<sup>10 000/(8.314 × 298.15)</sup> = e<sup>4.034</sup> = 56.5.' }
-], 'C'),
-multi('x-h14', 'h14', 'For water, ΔH<sub>vap</sub> = 40.7 kJ/mol and the normal boiling point is 100.0 °C. Treat ΔH<sub>vap</sub> as constant and use R = 8.314 J/(mol·K).', [
-  { ask: 'Estimate the vapour pressure of water at 25.0 °C, in atm. Give 3 significant figures.', ans: '0.0369', sf: 3, unit: 'atm', hint: 'Clausius-Clapeyron from (373.15 K, 1 atm): ln(P/1 atm) = −(ΔH/R)(1/T − 1/373.15).', why: 'ln P = −(40 700/8.314)(1/298.15 − 1/373.15) = −3.300, so P = 0.0369 atm (28.0 mmHg; the measured value is 23.8 mmHg because ΔH<sub>vap</sub> is not really constant).' },
-  { ask: 'A 25.0 °C room has water vapour at a partial pressure of 0.0200 atm. Using your estimate, what is the relative humidity, in percent? Give 3 significant figures.', ans: '54.2', sf: 3, unit: '%', hint: 'RH = partial pressure / vapour pressure × 100%.', why: '0.0200/0.03688 × 100% = 54.2%.' },
-  { ask: 'If that air cools, at what temperature does dew start to form, in °C? Give 3 significant figures.', ans: '14.3', sf: 3, unit: '°C', hint: 'Dew forms when the vapour pressure falls to 0.0200 atm.', why: '1/T = 1/373.15 − (8.314/40 700) ln(0.0200) = 3.4790 × 10⁻³, so T = 287.4 K = 14.3 °C.' }
-], 'C'),
-multi('x-h15', 'h15', 'Dry ice ($CO2$) sublimes at −78.5 °C under 1.00 atm. The triple point of $CO2$ is at −56.6 °C and 5.11 atm, so the line between these two points on the phase diagram is the solid-gas boundary. Use R = 8.314 J/(mol·K).', [
-  { ask: 'Estimate the enthalpy of sublimation from these two points, in kJ/mol. Give 3 significant figures.', ans: '26.1', sf: 3, unit: 'kJ/mol', hint: 'Clausius-Clapeyron works for any phase boundary with a gas: ln(P₂/P₁) = (ΔH/R)(1/T₁ − 1/T₂).', why: 'ΔH = 8.314 ln(5.11)/(1/194.65 − 1/216.55) = 13.56/5.196 × 10⁻⁴ = 2.61 × 10⁴ J/mol = 26.1 kJ/mol.' },
-  { ask: 'Under 2.00 atm, at what temperature does dry ice sublime, in °C? Give 3 significant figures.', ans: '-69.8', sf: 3, unit: '°C', hint: 'Same line, now with P = 2.00 atm. It is between the two points you were given.', why: '1/T = 1/194.65 − (8.314/26 103) ln 2.00 = 4.9166 × 10⁻³, so T = 203.4 K = −69.8 °C.' }
-], 'C'),
-multi('x-h16', 'h16', 'At 25 °C, pure benzene has a vapour pressure of 95.1 mmHg and pure toluene 28.4 mmHg. They form an ideal solution with a benzene mole fraction of 0.400.', [
-  { ask: 'What is the total vapour pressure, in mmHg? Give 3 significant figures.', ans: '55.1', sf: 3, unit: 'mmHg', hint: 'Raoult\'s law for each, then add.', why: '0.400(95.1) + 0.600(28.4) = 38.04 + 17.04 = 55.1 mmHg.' },
-  { ask: 'What is the mole fraction of benzene in the vapour? Give 3 significant figures.', ans: '0.691', sf: 3, hint: 'Dalton: y = partial pressure / total pressure.', why: '38.04/55.08 = 0.691. The vapour is richer in the more volatile liquid.' },
-  { ask: 'That vapour is condensed and allowed to come to equilibrium with its own vapour at 25 °C. What is the benzene mole fraction in the new vapour? Give 3 significant figures.', ans: '0.882', sf: 3, hint: 'The condensed liquid has x = 0.691. Repeat both steps.', why: 'Benzene: 0.6906 × 95.1 = 65.68 mmHg; toluene: 0.3094 × 28.4 = 8.79 mmHg. y = 65.68/74.47 = 0.882. Repeating this is how distillation separates the two.' }
-], 'C'),
-multi('x-h17', 'h17', 'For water, K<sub>f</sub> = 1.86 K·kg/mol. A 0.100 mol/kg solution of a weak acid HA freezes at −0.208 °C.', [
-  { ask: 'What is the van \'t Hoff factor i? Give 3 significant figures.', ans: '1.12', sf: 3, hint: 'ΔT<sub>f</sub> = i K<sub>f</sub> m.', why: 'i = 0.208/(1.86 × 0.100) = 1.12.' },
-  { ask: 'What percent of HA is dissociated? Give 3 significant figures.', ans: '11.8', sf: 3, unit: '%', hint: 'If a fraction α splits into H⁺ and A⁻, the particle count is (1 − α) + 2α = 1 + α.', why: 'i = 1 + α, so α = 0.1183, or 11.8%.' },
-  { ask: 'What mass of ethylene glycol (62.07 g/mol, does not dissociate) must be added to 1.00 kg of water to lower its freezing point to −10.0 °C, in g? Give 3 significant figures.', ans: '334', sf: 3, unit: 'g', hint: 'm = ΔT<sub>f</sub>/K<sub>f</sub> with i = 1.', why: 'm = 10.0/1.86 = 5.376 mol/kg, so 5.376 mol × 62.07 = 334 g.' }
-], 'C'),
-multi('x-h18', 'h18', 'N₂(g) + 3 H₂(g) ⇌ 2 $NH3$(g) has K<sub>c</sub> = 0.500 at 400. °C. Use R = 0.08314 L·bar/(mol·K).', [
-  { ask: 'What is K<sub>p</sub> at 400. °C? Give 3 significant figures.', ans: '1.60E-4', sf: 3, hint: 'K<sub>p</sub> = K<sub>c</sub>(RT)<sup>Δn</sup> with Δn = moles of gas products − reactants.', why: 'Δn = 2 − 4 = −2. RT = 0.08314 × 673.15 = 55.97, so K<sub>p</sub> = 0.500/55.97² = 1.60 × 10⁻⁴.' },
-  { ask: 'What is K<sub>c</sub> for $NH3$(g) ⇌ ½ N₂(g) + 3/2 H₂(g)? Give 3 significant figures.', ans: '1.41', sf: 3, hint: 'Reversing inverts K; halving the coefficients takes the square root.', why: '(1/0.500)<sup>1/2</sup> = √2 = 1.41.' },
-  { ask: 'What is K<sub>c</sub> for 4 $NH3$(g) ⇌ 2 N₂(g) + 6 H₂(g)? Give 3 significant figures.', ans: '4.00', sf: 3, hint: 'Reverse, then double.', why: '(1/0.500)² = 4.00.' }
-], 'C'),
-multi('x-h19', 'h19', 'H₂(g) + I₂(g) ⇌ 2 HI(g) has K<sub>c</sub> = 50.5 at 448 °C. A 2.00 L vessel starts with 0.500 mol H₂, 0.300 mol I₂ and 0.200 mol HI.', [
-  { ask: 'What is [HI] at equilibrium, in M? Give 3 significant figures.', ans: '0.358', sf: 3, unit: 'M', hint: 'Q = 0.100²/(0.250 × 0.150) = 0.267 &lt; K, so it goes forward. Solve (0.100 + 2x)² = 50.5(0.250 − x)(0.150 − x).', why: 'Expanding: 46.5x² − 20.6x + 1.884 = 0, so x = 0.1290 M (the other root is larger than 0.150). [HI] = 0.100 + 2(0.1290) = 0.358 M.' },
-  { ask: 'What is [I₂] at equilibrium, in M? Give 3 significant figures.', ans: '0.0210', sf: 3, unit: 'M', hint: 'Same x.', why: '0.150 − 0.1290 = 0.0210 M. Check: 0.358²/((0.121)(0.0210)) = 50.5.' },
-  { ask: 'What percent of the starting I₂ has reacted? Give 3 significant figures.', ans: '86.0', sf: 3, unit: '%', hint: 'x out of 0.150 M.', why: '0.1290/0.150 = 86.0%.' }
-], 'C'),
-multi('x-h20', 'h20', 'For a gas-phase reaction, K = 4.50 at 300. K and K = 1.20 at 400. K. Treat ΔH° as constant and use R = 8.314 J/(mol·K).', [
-  { ask: 'What is ΔH°, in kJ/mol? Give 3 significant figures.', ans: '-13.2', sf: 3, unit: 'kJ/mol', hint: 'van \'t Hoff: ln(K₂/K₁) = −(ΔH°/R)(1/T₂ − 1/T₁).', why: 'ln(1.20/4.50) = −1.322 and 1/400 − 1/300 = −8.333 × 10⁻⁴, so ΔH° = −8.314(−1.322)/(−8.333 × 10⁻⁴) = −1.32 × 10⁴ J/mol = −13.2 kJ/mol. K falls as T rises, so the reaction is exothermic.' },
-  { ask: 'What is K at 350. K? Give 3 significant figures.', ans: '2.11', sf: 3, hint: 'Use the same equation from 300. K.', why: 'ln K = ln 4.50 − (13 187/8.314)(1/300 − 1/350) = 1.504 − 0.755 = 0.749, so K = 2.11.' },
-  { ask: 'At what temperature is K = 1.00, in K? Give 3 significant figures.', ans: '419', sf: 3, unit: 'K', hint: 'ln 1 = 0. Solve for T.', why: '1/T = 1/300 − (8.314/13 187) ln 4.50 = 2.385 × 10⁻³, so T = 419 K, a little above 400 K as expected.' }
-], 'C'),
-multi('x-h21', 'h21', 'In acid, dichromate oxidizes ethanol to carbon dioxide: $Cr2O7$²⁻ + $C2H5OH$ → Cr³⁺ + $CO2$.', [
-  { ask: 'Balance it with the smallest whole numbers. What is the coefficient of H⁺?', ans: '16', hint: 'Reduction: $Cr2O7$²⁻ + 14 H⁺ + 6 e⁻ → 2 Cr³⁺ + 7 $H2O$. Oxidation: $C2H5OH$ + 3 $H2O$ → 2 $CO2$ + 12 H⁺ + 12 e⁻.', why: 'Double the reduction to match 12 e⁻, add, and cancel: 2 $Cr2O7$²⁻ + $C2H5OH$ + 16 H⁺ → 4 Cr³⁺ + 2 $CO2$ + 11 $H2O$. Charge: −4 + 16 = +12 on both sides.' },
-  { ask: 'How many electrons move per ethanol molecule?', ans: '12', hint: 'Look at the oxidation half-reaction.', why: 'Each C goes from −2 to +4, a change of 6, and there are two C atoms: 12 electrons.' },
-  { ask: 'A sample needs 12.40 mL of 0.01500 M $K2Cr2O7$ to react with all its ethanol. What mass of ethanol was in the sample, in mg? Give 3 significant figures.', ans: '4.28', sf: 3, unit: 'mg', hint: '1 mol ethanol reacts with 2 mol dichromate.', why: 'n($Cr2O7$²⁻) = 0.01240 × 0.01500 = 1.860 × 10⁻⁴ mol, so n(ethanol) = 9.30 × 10⁻⁵ mol × 46.07 g/mol = 4.28 mg.' }
-], 'C'),
-multi('x-h22', 'h22', 'The cell Zn | Zn²⁺(0.0100 M) || Cu²⁺(1.50 M) | Cu runs at 25 °C. E°<sub>cell</sub> = 1.10 V.', [
-  { ask: 'What is E<sub>cell</sub>, in V? Give 3 significant figures.', ans: '1.16', sf: 3, unit: 'V', hint: 'Nernst: E = E° − (0.05916/n) log Q with Q = [Zn²⁺]/[Cu²⁺] and n = 2.', why: 'Q = 0.0100/1.50 = 6.67 × 10⁻³, log Q = −2.176. E = 1.10 + (0.02958)(2.176) = 1.16 V.' },
-  { ask: 'What is the equilibrium constant for Zn + Cu²⁺ ⇌ Zn²⁺ + Cu at 25 °C? Give 3 significant figures.', ans: '1.54E37', sf: 3, hint: 'At equilibrium E = 0, so log K = nE°/0.05916.', why: 'log K = 2(1.10)/0.05916 = 37.19, so K = 1.54 × 10³⁷.' },
-  { ask: 'How long does a current of 2.50 A take to plate 5.00 g of Cu from Cu²⁺, in s? Give 3 significant figures.', ans: '6.07E3', sf: 3, unit: 's', hint: 'Moles of electrons = 2 × moles of Cu. Charge = n × F, and t = Q/I.', why: 'n(e⁻) = 2 × 5.00/63.55 = 0.1574 mol, Q = 0.1574 × 96 485 = 1.518 × 10⁴ C, and t = 1.518 × 10⁴/2.50 = 6.07 × 10³ s (about 1 h 41 min).' }
-], 'C')
-]));
-})();
-
-/* MATH 115 extreme questions: one per unit, locked until that unit is 50% mastered. Every answer was checked with sympy. */
-XT('math115', [
-multi('x-t1', 't1', 'Linear combinations in ℝ³.', [
-  { ask: 'Find a, b, c with a{{1,2,-1}} + b{{2,-1,3}} + c{{0,1,1}} = {{5,1,6}}.', ans: '(1,2,1)', labels: ['a', 'b', 'c'], hint: 'Write the three component equations and solve the system.', why: 'a + 2b = 5, 2a − b + c = 1, −a + 3b + c = 6. Subtracting the second from the third gives −3a + 4b = 5; with a = 5 − 2b this gives b = 2, a = 1, c = 1 − 2 + 2 = 1.' },
-  { ask: 'For which k is {{1,k,3}} a linear combination of {{1,1,1}} and {{1,2,4}}?', ans: '5/3', hint: 'Use the first and third components to find the two scalars, then the second component gives k.', why: 's + t = 1 and s + 4t = 3 give t = 2/3, s = 1/3. Then k = s + 2t = 1/3 + 4/3 = 5/3.' }
-]),
-multi('x-t2', 't2', '~u~ and ~v~ are vectors with ‖~u~‖ = 3, ‖~v~‖ = 4 and ‖~u~ + ~v~‖ = 6.', [
-  { ask: 'What is ~u~ · ~v~?', ans: '11/2', hint: 'Expand ‖~u~ + ~v~‖² = (~u~ + ~v~) · (~u~ + ~v~).', why: '36 = 9 + 2~u~·~v~ + 16, so ~u~ · ~v~ = 11/2.' },
-  { ask: 'What is ‖~u~ − ~v~‖?', ans: 'sqrt(14)', hint: 'Expand ‖~u~ − ~v~‖² the same way.', why: '‖~u~ − ~v~‖² = 9 − 2(11/2) + 16 = 14, so ‖~u~ − ~v~‖ = √14.' },
-  { ask: 'What is ‖2~u~ − 3~v~‖?', ans: 'sqrt(114)', hint: '‖2~u~ − 3~v~‖² = 4‖~u~‖² − 12 ~u~·~v~ + 9‖~v~‖².', why: '4(9) − 12(11/2) + 9(16) = 36 − 66 + 144 = 114, so the length is √114.' }
-]),
-multi('x-t3', 't3', 'L₁: ~x~ = {{1,2,3}} + t{{1,-1,2}} and L₂: ~x~ = {{-1,-2,9}} + s{{2,1,-1}}.', [
-  { ask: 'The lines meet at one point. Find it.', ans: '(3,0,7)', hint: 'Set the two vector forms equal and solve for t and s from two components; check the third.', why: '1 + t = −1 + 2s and 2 − t = −2 + s give t = 2, s = 2. Both give (3, 0, 7), and the third components agree: 3 + 4 = 9 − 2 = 7.' },
-  { ask: 'Enter the parameters (t, s) at that point.', ans: '(2,2)', labels: ['t', 's'], hint: 'Same system.', why: 't = 2 on L₁ and s = 2 on L₂.' },
-  { ask: 'The line through that point perpendicular to both L₁ and L₂ meets the plane x₃ = 0 where?', ans: '(16/3,-35/3,0)', hint: 'Its direction is {{1,-1,2}} × {{2,1,-1}}.', why: 'The cross product is {{-1,5,3}}. (3, 0, 7) + w(−1, 5, 3) has x₃ = 7 + 3w = 0 at w = −7/3, giving (3 + 7/3, −35/3, 0) = (16/3, −35/3, 0).' }
-]),
-multi('x-t4', 't4', 'A = (1, 0, 2), B = (3, 1, 1), C = (0, 2, 3) and D = (2, 3, 5).', [
-  { ask: 'What is the area of triangle ABC?', ans: 'sqrt(35)/2', hint: 'Half the length of AB × AC.', why: 'AB = {{2,1,-1}} and AC = {{-1,2,1}}, so AB × AC = {{3,-1,5}}, with length √35. Area = √35/2.' },
-  { ask: 'The plane through A, B and C is 3x₁ − x₂ + 5x₃ = d. What is d?', ans: '13', hint: 'The normal is AB × AC; put A into the equation.', why: '3(1) − 0 + 5(2) = 13. Check B: 9 − 1 + 5 = 13.' },
-  { ask: 'What is the volume of the tetrahedron ABCD? (It is one sixth of the box spanned by AB, AC and AD.)', ans: '5/2', hint: 'Volume = |AD · (AB × AC)|/6.', why: 'AD = {{1,3,3}}, and {{1,3,3}} · {{3,-1,5}} = 3 − 3 + 15 = 15. Volume = 15/6 = 5/2.' }
-]),
-multi('x-t5', 't5', 'Projections and distances.', [
-  { ask: 'L₁: ~x~ = {{1,0,0}} + t{{1,1,0}} and L₂: ~x~ = {{0,1,3}} + s{{0,1,1}} are skew. What is the distance between them?', ans: '1/sqrt(3)', hint: 'Project the vector between their base points onto ~n~ = {{1,1,0}} × {{0,1,1}}.', why: '~n~ = {{1,-1,1}}. The vector from (1, 0, 0) to (0, 1, 3) is {{-1,1,3}}, and |{{-1,1,3}} · ~n~|/‖~n~‖ = |−1 − 1 + 3|/√3 = 1/√3.' },
-  { ask: 'Compute proj of {{2,3,4}} onto {{1,-1,1}}.', ans: '(1,-1,1)', hint: '(~u~ · ~v~/‖~v~‖²)~v~.', why: '(2 − 3 + 4)/3 = 1, so the projection is {{1,-1,1}}.' },
-  { ask: 'What is the distance from (2, 3, 4) to the plane x₁ − x₂ + x₃ = 6?', ans: 'sqrt(3)', hint: 'Distance = |~n~ · P − d|/‖~n~‖.', why: '|2 − 3 + 4 − 6|/√3 = 3/√3 = √3.' }
-]),
-multi('x-t6', 't6', 'x₁ + x₂ + x₃ = 1, x₁ + 2x₂ + 3x₃ = 2 and x₁ + 3x₂ + kx₃ = m.', [
-  { ask: 'For one value of k the system never has a unique solution. What is it?', ans: '5', hint: 'Row reduce: subtract row 1, then twice the new row 2.', why: 'R₂ − R₁: x₂ + 2x₃ = 1. R₃ − R₁ − 2(R₂ − R₁): (k − 5)x₃ = m − 3. There is a unique solution exactly when k ≠ 5.' },
-  { ask: 'With that k, which m gives infinitely many solutions?', ans: '3', hint: 'Look at the last row: 0 = m − 3.', why: 'If k = 5 the last row reads 0 = m − 3, so m = 3 gives a free variable (infinitely many solutions) and any other m gives none.' },
-  { ask: 'Solve the system for k = 7 and m = 7.', ans: '(2,-3,2)', hint: 'Back substitute from (k − 5)x₃ = m − 3.', why: '2x₃ = 4 gives x₃ = 2. x₂ = 1 − 2(2) = −3, and x₁ = 1 + 3 − 2 = 2.' }
-]),
-multi('x-t7', 't7', 'Rank and homogeneous systems.', [
-  { ask: 'What is the rank of [[1,2,1,3;2,4,3,7;1,2,2,4]]?', ans: '2', hint: 'Subtract multiples of row 1 from rows 2 and 3.', why: 'R₂ − 2R₁ = (0, 0, 1, 1) and R₃ − R₁ = (0, 0, 1, 1), so after one more step there are two non-zero rows.' },
-  { ask: 'How many parameters does the solution of A~x~ = ~0~ have, for that matrix A?', ans: '2', hint: 'Number of variables minus the rank.', why: '4 − 2 = 2 free variables.' },
-  { ask: '[[1,1,t;1,t,1;t,1,1]]~x~ = ~0~ has non-trivial solutions for exactly two values of t. What is their sum?', ans: '-1', hint: 'Non-trivial solutions exist exactly when the rank is less than 3. Row reduce and look for the values of t that kill a row.', why: 'The determinant factors as −(t − 1)²(t + 2), so the rank drops below 3 exactly at t = 1 and t = −2. Their sum is −1.' }
-]),
-multi('x-t8', 't8', 'Matrix algebra and A~x~.', [
-  { ask: 'A = [[1,2;3,4]] and B = [[0,1;1,0]]. Compute (A + B)² − A² − 2AB − B².', ans: '1,3;-3,-1', hint: '(A + B)² = A² + AB + BA + B², because AB need not equal BA.', why: 'The expression is BA − AB. BA = [[3,4;1,2]] and AB = [[2,1;4,3]], so the answer is [[1,3;-3,-1]].' },
-  { ask: 'A is 3 × 3 with A{{1,0,0}} = {{2,1,0}}, A{{0,1,0}} = {{1,1,1}} and A{{1,1,1}} = {{4,3,2}}. What is A{{0,0,1}}?', ans: '(1,1,1)', hint: '{{0,0,1}} = {{1,1,1}} − {{1,0,0}} − {{0,1,0}}, and A(~x~ + ~y~) = A~x~ + A~y~.', why: '{{4,3,2}} − {{2,1,0}} − {{1,1,1}} = {{1,1,1}}.' },
-  { ask: 'What is A{{2,-1,3}}?', ans: '(6,4,2)', hint: 'Use the three columns you now know.', why: '2{{2,1,0}} − {{1,1,1}} + 3{{1,1,1}} = {{6,4,2}}.' }
-]),
-multi('x-t9', 't9', 'Matrix multiplication.', [
-  { ask: 'Compute [[2,1;0,2]]⁵.', ans: '32,80;0,32', hint: 'Work out the square and the cube and look for the pattern: [[2,1;0,2]]ⁿ = [[2ⁿ, n·2ⁿ⁻¹;0, 2ⁿ]].', why: 'The pattern holds by induction. For n = 5: 2⁵ = 32 and 5 · 2⁴ = 80.' },
-  { ask: 'X = [[3,5;c,d]] commutes with A = [[1,1;0,1]] (AX = XA). Enter (c, d).', ans: '(0,3)', labels: ['c', 'd'], hint: 'Multiply both ways with a general X and match entries.', why: 'AX = [[a + c, b + d;c, d]] and XA = [[a, a + b;c, c + d]]. Matching gives c = 0 and d = a = 3.' }
-]),
-multi('x-t10', 't10', 'A = [[1,2,3;0,1,4;5,6,0]].', [
-  { ask: 'Find A⁻¹.', ans: '-24,18,5;20,-15,-4;-5,4,1', hint: 'Row reduce [A | I].', why: 'Row reducing [A | I] gives A⁻¹ = [[-24,18,5;20,-15,-4;-5,4,1]]. Check: the first row of A times the first column of A⁻¹ is −24 + 40 − 15 = 1.' },
-  { ask: 'Solve A~x~ = {{1,2,3}}.', ans: '(27,-22,6)', hint: '~x~ = A⁻¹~b~.', why: 'A⁻¹{{1,2,3}} = {{-24+36+15,20-30-12,-5+8+3}} = {{27,-22,6}}.' },
-  { ask: 'What is the (1, 3) entry of (Aᵀ)⁻¹?', ans: '-5', hint: '(Aᵀ)⁻¹ = (A⁻¹)ᵀ.', why: 'The (1, 3) entry of (A⁻¹)ᵀ is the (3, 1) entry of A⁻¹, which is −5.' }
-]),
-multi('x-t11', 't11', 'Spanning sets and linear independence.', [
-  { ask: '{ {{1,2,1}}, {{2,k,3}}, {{1,1,k}} } is linearly dependent for exactly two values of k. What is their sum?', ans: '5', hint: 'Put the vectors in the columns of a matrix and row reduce. The set is dependent when there is a zero row.', why: 'Reducing gives a last pivot proportional to k² − 5k + 5. It is zero at k = (5 ± √5)/2, and the two values add to 5.' },
-  { ask: 'Does span{ {{1,2,1}}, {{2,4,3}}, {{1,2,2}} } equal ℝ³? Enter 1 for yes and 0 for no.', ans: '0', hint: 'Row reduce and count pivots.', why: 'Every vector has second entry equal to twice the first, so all of them lie in the plane x₂ = 2x₁. The span is a plane, not ℝ³.' }
-]),
-multi('x-t12', 't12', 'Subspaces of ℝⁿ.', [
-  { ask: 'What is the dimension of S = {~x~ ∈ ℝ⁴ : x₁ + x₂ = x₃ + x₄ and x₁ − x₂ = 2x₄}?', ans: '2', hint: 'S is the solution space of a homogeneous system. Find its rank.', why: 'The coefficient rows (1, 1, −1, −1) and (1, −1, 0, −2) are independent, so S has dimension 4 − 2 = 2.' },
-  { ask: 'S = {~x~ ∈ ℝ³ : x₁ + 2x₂ + kx₃ = k² − 1} is a subspace for exactly two values of k. What is their product?', ans: '-1', hint: 'A subspace must contain ~0~.', why: '~0~ is in S only when k² − 1 = 0, that is k = ±1, and then S is a plane through the origin. The product is −1.' },
-  { ask: 'What is the dimension of span{ {{1,1,0,0}}, {{0,1,1,0}}, {{1,2,1,0}}, {{0,0,0,1}} }?', ans: '3', hint: 'Look for a vector that is a combination of the others.', why: '{{1,2,1,0}} is the sum of the first two, and the other three are independent. The dimension is 3.' }
-]),
-multi('x-t13', 't13', 'Bases and coordinates.', [
-  { ask: 'B = { {{1,1,0}}, {{0,1,1}}, {{1,0,1}} } is a basis of ℝ³. Find the coordinates of {{2,3,5}} with respect to B.', ans: '(0,3,2)', hint: 'Solve a{{1,1,0}} + b{{0,1,1}} + c{{1,0,1}} = {{2,3,5}}.', why: 'a + c = 2, a + b = 3 and b + c = 5. Adding all three: a + b + c = 5, so a = 0, b = 3, c = 2.' },
-  { ask: '{ {{1,2,3}}, {{0,1,k}}, {{1,3,7}} } fails to be a basis of ℝ³ for one value of k. What is it?', ans: '4', hint: 'Row reduce with the vectors as columns.', why: 'The third vector minus the first is {{0,1,4}}, which equals the second vector exactly when k = 4. Then the set is dependent.' }
-]),
-multi('x-t14', 't14', 'A = [[1,2,0,1;2,4,1,4;3,6,1,5]].', [
-  { ask: 'What is the dimension of Null(A)?', ans: '2', hint: 'Rank first: R₂ − 2R₁ and R₃ − 3R₁.', why: 'Both new rows are (0, 0, 1, 2), so rank A = 2 and dim Null(A) = 4 − 2 = 2.' },
-  { ask: 'What is the dimension of Null(Aᵀ)?', ans: '1', hint: 'Aᵀ has 3 columns and the same rank.', why: '3 − 2 = 1.' },
-  { ask: 'For which k is {{1,3,k}} in Col(A)?', ans: '4', hint: 'Col(A) is spanned by the pivot columns {{1,2,3}} and {{0,1,1}}.', why: '{{1,3,k}} = {{1,2,3}} + {{0,1,1}} = {{1,3,4}}, so k = 4.' }
-]),
-multi('x-t15', 't15', 'Standard matrices of linear transformations of ℝ².', [
-  { ask: 'T rotates by 90° counter-clockwise, then reflects in the line x₂ = x₁. Find [T].', ans: '1,0;0,-1', hint: 'The second map goes on the left: [T] = [reflection][rotation].', why: '[[0,1;1,0]][[0,-1;1,0]] = [[1,0;0,-1]]. The combination is just a reflection in the x₁-axis.' },
-  { ask: 'T is linear with T{{1,2}} = {{3,1}} and T{{2,3}} = {{5,4}}. Find [T].', ans: '1,1;5,-2', hint: '[T][[1,2;2,3]] = [[3,5;1,4]], so multiply on the right by the inverse.', why: '[[1,2;2,3]]⁻¹ = [[-3,2;2,-1]], and [[3,5;1,4]][[-3,2;2,-1]] = [[1,1;5,-2]]. Check: [T]{{1,2}} = {{3,1}}.' },
-  { ask: 'Find the standard matrix of the projection onto the line x₂ = 2x₁.', ans: '1/5,2/5;2/5,4/5', hint: 'proj onto ~d~ = {{1,2}} has matrix ~d~~d~ᵀ/‖~d~‖².', why: '{{1,2}}{{1,2}}ᵀ/5 = [[1/5,2/5;2/5,4/5]].' }
-]),
-multi('x-t16', 't16', 'T(~x~) = A~x~ with A = [[1,2,3;2,5,7;1,3,4]].', [
-  { ask: 'What is the dimension of Ker(T)?', ans: '1', hint: 'Row reduce A.', why: 'R₂ − 2R₁ = (0, 1, 1) and R₃ − R₁ = (0, 1, 1), so rank A = 2 and dim Ker(T) = 3 − 2 = 1.' },
-  { ask: 'Ker(T) is spanned by {{a,b,1}}. Enter (a, b).', ans: '(-1,-1)', labels: ['a', 'b'], hint: 'Solve x₁ + 2x₂ + 3x₃ = 0 and x₂ + x₃ = 0 with x₃ = 1.', why: 'x₂ = −1 and x₁ = −2(−1) − 3 = −1.' },
-  { ask: 'For which k is {{1,3,k}} in Range(T)?', ans: '2', hint: 'The range is spanned by {{1,2,1}} and {{0,1,1}}.', why: '{{1,3,k}} = {{1,2,1}} + {{0,1,1}} = {{1,3,2}}, so k = 2.' }
-]),
-multi('x-t17', 't17', 'Determinants.', [
-  { ask: 'A is 3 × 3 with det A = 4. What is det(2A⁻¹)?', ans: '2', hint: 'det(cB) = cⁿ det B and det(A⁻¹) = 1/det A.', why: '2³ · (1/4) = 2.' },
-  { ask: 'Compute det [[2,1,0,3;1,0,2,1;0,3,1,2;1,1,1,1]].', ans: '10', hint: 'Make zeros in a column with row operations, then expand.', why: 'Row reducing (or cofactor expansion) gives 10.' },
-  { ask: 'Compute det [[1,1,1;1,2,4;1,4,16]].', ans: '6', hint: 'It is a Vandermonde matrix in 1, 2, 4: det = (b − a)(c − a)(c − b).', why: '(2 − 1)(4 − 1)(4 − 2) = 6.' }
-]),
-multi('x-t18', 't18', 'Complex numbers. Enter a + bi as (a, b).', [
-  { ask: 'Write (1 + i)¹⁰ in standard form.', ans: '(0,32)', labels: ['a', 'b'], hint: '1 + i = √2 e<sup>iπ/4</sup>, then use de Moivre.', why: '(√2)¹⁰ e<sup>i10π/4</sup> = 32 e<sup>i5π/2</sup> = 32i.' },
-  { ask: 'z³ = −8 has one root in the first quadrant. Find it.', ans: '(1,sqrt(3))', labels: ['a', 'b'], hint: '−8 = 8e<sup>iπ</sup>, so z = 2e<sup>i(π + 2kπ)/3</sup>.', why: 'k = 0 gives 2e<sup>iπ/3</sup> = 1 + √3 i. The others are −2 and 1 − √3 i.' },
-  { ask: 'Solve z̄ + 2z = 6 − 3i.', ans: '(2,-3)', labels: ['a', 'b'], hint: 'Let z = a + bi and match real and imaginary parts.', why: '(a − bi) + 2(a + bi) = 3a + bi = 6 − 3i, so a = 2 and b = −3.' }
-]),
-multi('x-t19', 't19', 'A = [[4,1,1;1,4,1;1,1,4]].', [
-  { ask: 'What is the largest eigenvalue of A?', ans: '6', hint: 'Try A{{1,1,1}}.', why: 'A{{1,1,1}} = {{6,6,6}}, so 6 is an eigenvalue. A − 3I has every entry 1 (rank 1), so 3 is an eigenvalue twice. The eigenvalues are 6, 3, 3.' },
-  { ask: 'What is det A?', ans: '54', hint: 'The determinant is the product of the eigenvalues.', why: '6 · 3 · 3 = 54.' },
-  { ask: 'What is the geometric multiplicity of λ = 3?', ans: '2', hint: 'dim Null(A − 3I).', why: 'A − 3I has rank 1, so its null space has dimension 3 − 1 = 2.' }
-]),
-multi('x-t20', 't20', 'Diagonalization.', [
-  { ask: 'A = [[1,2;2,1]]. Use diagonalization to compute A¹⁰.', ans: '29525,29524;29524,29525', hint: 'The eigenvalues are 3 and −1, with eigenvectors {{1,1}} and {{1,-1}}.', why: 'A¹⁰ = P D¹⁰ P⁻¹ = ½[[3¹⁰ + 1, 3¹⁰ − 1;3¹⁰ − 1, 3¹⁰ + 1]] with 3¹⁰ = 59049.' },
-  { ask: '[[3,1;0,k]] is not diagonalizable for exactly one value of k. What is it?', ans: '3', hint: 'Distinct eigenvalues always give a diagonalizable 2 × 2 matrix.', why: 'The eigenvalues are 3 and k. If k ≠ 3 they are distinct, so the matrix is diagonalizable. If k = 3, then A − 3I = [[0,1;0,0]] has rank 1, so there is only one independent eigenvector.' }
-])
-]);
-
-/* MATH 116 extreme questions: one per unit, locked until that unit is 50% mastered. Every answer was checked with sympy. */
-XT('math116', [
-multi('x-k1', 'k1', 'Let f(x) = √(x − 1) + √(7 − x).', [
-  { ask: 'The range of f is [m, M]. What is m?', ans: 'sqrt(6)', hint: 'The domain is [1, 7]. Square f: f² = 6 + 2√((x − 1)(7 − x)).', why: 'f² = 6 + 2√((x − 1)(7 − x)). The square root is smallest (0) at the ends x = 1 and x = 7, so the smallest value of f is √6.' },
-  { ask: 'What is M?', ans: '2*sqrt(3)', hint: 'Make (x − 1)(7 − x) as large as possible.', why: '(x − 1)(7 − x) is a downward parabola with its vertex at x = 4, where it equals 9. Then f² = 6 + 2(3) = 12, so M = √12 = 2√3.' },
-  { ask: 'How many x satisfy f(x) = 3?', ans: '2', hint: '3 is between √6 and 2√3. Square both sides and solve the quadratic.', why: 'f² = 9 gives √((x − 1)(7 − x)) = 3/2, so x² − 8x + 9.25 = 0 and x = 4 ± 3√3/2 ≈ 1.40 and 6.60. Both are in [1, 7], so there are 2 solutions.' }
-]),
-multi('x-k2', 'k2', 'Let g(x) = e<sup>2x</sup> + 4e<sup>x</sup> − 1. It is one-to-one because g′(x) = 2e<sup>2x</sup> + 4e<sup>x</sup> &gt; 0.', [
-  { ask: 'What is g<sup>−1</sup>(11)?', ans: 'ln(2)', hint: 'Let u = e<sup>x</sup> and solve u² + 4u − 1 = 11.', why: 'u² + 4u − 12 = 0 gives (u + 6)(u − 2) = 0. u = e<sup>x</sup> &gt; 0, so u = 2 and x = ln 2.' },
-  { ask: 'Find g<sup>−1</sup>(x). Enter an expression in x.', ans: 'ln(sqrt(x+5)-2)', kind: 'expr', pts: [0, 1, 4, 11, 20, -0.5], hint: 'Solve u² + 4u − (1 + x) = 0 for u with the quadratic formula, keeping the positive root.', why: 'u = (−4 + √(16 + 4(1 + x))) / 2 = −2 + √(x + 5). Then g<sup>−1</sup>(x) = ln(√(x + 5) − 2).' },
-  { ask: 'The domain of g<sup>−1</sup> is (a, ∞). What is a?', ans: '-1', hint: 'The domain of the inverse is the range of g.', why: 'As x → −∞, e<sup>x</sup> → 0, so g → −1 from above, and g grows without bound. The range of g is (−1, ∞). Check: √(x + 5) − 2 &gt; 0 exactly when x &gt; −1.' }
-]),
-multi('x-k3', 'k3', 'f(x) = x³ − 3x. Its graph is shifted 2 units right, then reflected in the x-axis, then shifted 1 unit up, giving y = g(x).', [
-  { ask: 'What is g(4)?', ans: '-1', hint: 'Write g in terms of f first: the shift right replaces x with x − 2.', why: 'g(x) = −f(x − 2) + 1, so g(4) = −f(2) + 1 = −(8 − 6) + 1 = −1.' },
-  { ask: 'f is odd, so its graph is symmetric about the origin. The graph of g is symmetric about the point (h, k). Enter (h, k).', ans: '(2,1)', labels: ['h', 'k'], hint: 'Follow the origin through the same three moves.', why: 'The origin moves right to (2, 0), the reflection leaves it at (2, 0), and the shift up takes it to (2, 1). Check: g(2 + s) + g(2 − s) = 2 for every s, so the points pair up around (2, 1).' },
-  { ask: 'What is the local maximum value of g?', ans: '3', hint: 'Reflecting in the x-axis turns f\'s local minimum into a local maximum of g.', why: 'f′(x) = 3x² − 3, so f has a local minimum f(1) = −2. In g it sits at x = 3 with value −(−2) + 1 = 3.' }
-]),
-multi('x-k4', 'k4', 'Solve |x² − 5x + 4| ≤ x − 1.', [
-  { ask: 'How many integers satisfy the inequality?', ans: '4', hint: 'The right side must be ≥ 0, so x ≥ 1. Factor x² − 5x + 4 = (x − 1)(x − 4) and split at x = 4.', why: 'For 1 ≤ x ≤ 4: (x − 1)(4 − x) ≤ x − 1 gives (x − 1)(3 − x) ≤ 0, so x = 1 or 3 ≤ x ≤ 4. For x ≥ 4: (x − 1)(x − 4) ≤ x − 1 gives (x − 1)(x − 5) ≤ 0, so 4 ≤ x ≤ 5. The solution set is {1} ∪ [3, 5]: the integers 1, 3, 4 and 5.' },
-  { ask: 'What is the largest solution?', ans: '5', hint: 'Same case split.', why: 'The solution set is {1} ∪ [3, 5], so the largest solution is 5.' },
-  { ask: 'What is the total length of the solution set?', ans: '2', hint: 'An isolated point has length 0.', why: '{1} adds nothing and [3, 5] has length 2.' }
-]),
-multi('x-k5', 'k5', 'Three equations with logarithms and exponentials.', [
-  { ask: 'Solve log<sub>3</sub>(x) + log<sub>9</sub>(x + 6) = 2.', ans: '3', hint: 'log<sub>9</sub>(y) = ½ log<sub>3</sub>(y). Combine into one log, then you get a cubic.', why: 'log<sub>3</sub>(x√(x + 6)) = 2, so x√(x + 6) = 9 and x²(x + 6) = 81. x³ + 6x² − 81 = (x − 3)(x² + 9x + 27), and the quadratic has no real roots, so x = 3.' },
-  { ask: 'What is the sum of the solutions of e<sup>2x</sup> − 5e<sup>x</sup> + 6 = 0?', ans: 'ln(6)', hint: 'Let u = e<sup>x</sup>.', why: 'u² − 5u + 6 = 0 gives u = 2 or 3, so x = ln 2 or ln 3. Their sum is ln 2 + ln 3 = ln 6.' },
-  { ask: 'What is the product of the solutions of x<sup>ln x</sup> = e⁴?', ans: '1', hint: 'Take ln of both sides.', why: '(ln x)(ln x) = 4, so ln x = ±2 and x = e² or e<sup>−2</sup>. Their product is 1.' }
-]),
-multi('x-k6', 'k6', 'Exact values and a sinusoid.', [
-  { ask: 'What is sin(2 tan<sup>−1</sup>(3/4))?', ans: '24/25', hint: 'Draw the 3-4-5 triangle for θ = tan<sup>−1</sup>(3/4), then use sin 2θ = 2 sin θ cos θ.', why: 'sin θ = 3/5 and cos θ = 4/5, so sin 2θ = 2(3/5)(4/5) = 24/25.' },
-  { ask: 'What is cos(sin<sup>−1</sup>(−5/13) + cos<sup>−1</sup>(3/5))?', ans: '56/65', hint: 'sin<sup>−1</sup>(−5/13) is in [−π/2, 0], so its cosine is positive.', why: 'α = sin<sup>−1</sup>(−5/13): sin α = −5/13, cos α = 12/13. β = cos<sup>−1</sup>(3/5): sin β = 4/5. cos(α + β) = (12/13)(3/5) − (−5/13)(4/5) = 36/65 + 20/65 = 56/65.' },
-  { ask: 'y = 3 sin x − 4 cos x. What is the smallest positive x where y reaches its maximum?', ans: 'pi/2+atan(4/3)', hint: 'Write y = 5 sin(x − φ) with cos φ = 3/5 and sin φ = 4/5.', why: '3 sin x − 4 cos x = 5(sin x cos φ − cos x sin φ) = 5 sin(x − φ) with φ = tan<sup>−1</sup>(4/3). The maximum 5 comes when x − φ = π/2, so x = π/2 + tan<sup>−1</sup>(4/3) ≈ 2.498.' }
-]),
-multi('x-k7', 'k7', 'Hyperbolic functions and the Heaviside function H.', [
-  { ask: 'Solve sinh x = 3/4.', ans: 'ln(2)', hint: 'sinh<sup>−1</sup>(y) = ln(y + √(y² + 1)).', why: 'x = ln(3/4 + √(9/16 + 1)) = ln(3/4 + 5/4) = ln 2.' },
-  { ask: 'If tanh x = 1/3, what is cosh(2x)?', ans: '5/4', hint: 'Divide cosh 2x = cosh²x + sinh²x by cosh²x − sinh²x = 1.', why: 'cosh 2x = (cosh²x + sinh²x)/(cosh²x − sinh²x) = (1 + tanh²x)/(1 − tanh²x) = (10/9)/(8/9) = 5/4.' },
-  { ask: 'g(t) = t for 0 ≤ t &lt; 2, 4 − t for 2 ≤ t &lt; 4, and 0 for t ≥ 4. For t ≥ 0, g(t) = t + a(t − 2)H(t − 2) + b(t − 4)H(t − 4). Enter (a, b).', ans: '(-2,1)', labels: ['a', 'b'], hint: 'At t = 2 the slope changes from 1 to −1; at t = 4 it changes from −1 to 0.', why: 'Each term c(t − p)H(t − p) adds c to the slope from t = p on. The slope goes 1 → −1 at t = 2 (a = −2), then −1 → 0 at t = 4 (b = +1). Check: at t = 3, 3 − 2(1) = 1 = 4 − 3.' }
-]),
-multi('x-k8', 'k8', 'Evaluate each limit without L\'Hôpital\'s rule.', [
-  { ask: 'lim<sub>x→8</sub> (∛x − 2)/(x − 8)', ans: '1/12', lim: true, hint: 'a³ − b³ = (a − b)(a² + ab + b²) with a = ∛x and b = 2.', why: 'x − 8 = (∛x − 2)(∛x² + 2∛x + 4). Cancel to get 1/(∛x² + 2∛x + 4) → 1/(4 + 4 + 4) = 1/12.' },
-  { ask: 'lim<sub>x→−∞</sub> (√(4x² + x) + 2x)', ans: '-1/4', lim: true, hint: 'Multiply by the conjugate. For x &lt; 0, √(x²) = −x.', why: '(4x² + x − 4x²)/(√(4x² + x) − 2x) = x/(−x√(4 + 1/x) − 2x) = 1/(−√(4 + 1/x) − 2) → 1/(−4) = −1/4.' },
-  { ask: 'lim<sub>x→0</sub> (tan x − sin x)/x³', ans: '1/2', lim: true, hint: 'Factor out tan x: tan x − sin x = tan x(1 − cos x).', why: '(tan x − sin x)/x³ = (sin x/x)(1/cos x)((1 − cos x)/x²) → (1)(1)(1/2) = 1/2.' }
-]),
-multi('x-k9', 'k9', 'f(x) = (x² + ax + b)/(x − 1) for x ≠ 1, and f(1) = 5. f is continuous at x = 1.', [
-  { ask: 'What is a?', ans: '3', hint: 'For the limit to be finite, the top must be 0 at x = 1. Then it factors as (x − 1)(x − r).', why: 'The top is (x − 1)(x − r), so f(x) = x − r for x ≠ 1 and the limit is 1 − r = 5. So r = −4 and the top is (x − 1)(x + 4) = x² + 3x − 4: a = 3.' },
-  { ask: 'What is b?', ans: '-4', hint: 'Same factoring.', why: 'x² + 3x − 4, so b = −4. Check: 1 + 3 − 4 = 0.' },
-  { ask: 'h(x) = c²x − 2 for x &lt; 1 and cx + 4 for x ≥ 1. What is the sum of all values of c that make h continuous?', ans: '1', hint: 'Match the two pieces at x = 1.', why: 'c² − 2 = c + 4 gives c² − c − 6 = (c − 3)(c + 2) = 0, so c = 3 or −2. Their sum is 1.' }
-]),
-multi('x-k10', 'k10', 'The curve x² + xy + y² = 7 passes through (1, 2).', [
-  { ask: 'What is dy/dx at (1, 2)?', ans: '-4/5', hint: 'Differentiate implicitly: 2x + y + xy′ + 2yy′ = 0.', why: 'y′ = −(2x + y)/(x + 2y) = −(2 + 2)/(1 + 4) = −4/5.' },
-  { ask: 'What is d²y/dx² at (1, 2)?', ans: '-42/125', hint: 'Differentiate y′ = −(2x + y)/(x + 2y) with the quotient rule, then put in y′ = −4/5.', why: 'y″ = −[(2 + y′)(x + 2y) − (2x + y)(1 + 2y′)]/(x + 2y)². At (1, 2): (2 − 4/5)(5) − 4(1 − 8/5) = 6 + 12/5 = 42/5, so y″ = −(42/5)/25 = −42/125.' },
-  { ask: 'f(x) = (ln x)<sup>x</sup> for x &gt; 1. What is f′(e)?', ans: '1', hint: 'Logarithmic differentiation: ln f = x ln(ln x).', why: 'f′/f = ln(ln x) + x · 1/(x ln x) = ln(ln x) + 1/ln x. At x = e this is 0 + 1 = 1, and f(e) = 1¹ = 1, so f′(e) = 1.' }
-]),
-multi('x-k11', 'k11', 'Newton\'s method and the Mean Value Theorem.', [
-  { ask: 'Use Newton\'s method on x³ − 2x − 5 = 0 with x₀ = 2. What is x₂? Give 4 decimal places.', ans: '2.0946', tol: 6e-5, hint: 'x<sub>n+1</sub> = x<sub>n</sub> − f(x<sub>n</sub>)/f′(x<sub>n</sub>) with f′(x) = 3x² − 2.', why: 'x₁ = 2 − (−1)/10 = 2.1. f(2.1) = 0.061 and f′(2.1) = 11.23, so x₂ = 2.1 − 0.061/11.23 = 2.0946.' },
-  { ask: 'f(x) = x³ − 3x on [0, 3]. What value of c does the Mean Value Theorem give?', ans: 'sqrt(3)', hint: 'Solve f′(c) = (f(3) − f(0))/(3 − 0) with c in (0, 3).', why: '(18 − 0)/3 = 6, so 3c² − 3 = 6 and c = √3 (−√3 is outside the interval).' },
-  { ask: 'How many real solutions does 2x − 1 − sin x = 0 have?', ans: '1', hint: 'Use the IVT for at least one, then the sign of the derivative (Rolle) for at most one.', why: 'h(0) = −1 &lt; 0 and h(π) = 2π − 1 &gt; 0, so there is at least one root. h′(x) = 2 − cos x ≥ 1 &gt; 0, so h is increasing and there is exactly one (x ≈ 0.888).' }
-]),
-multi('x-k12', 'k12', 'f(x) = x<sup>2/3</sup>(x − 5).', [
-  { ask: 'What is the local maximum value of f?', ans: '0', hint: 'f′(x) = (5/3)x<sup>−1/3</sup>(x − 2). Look for points where f′ is 0 or undefined.', why: 'The critical points are x = 0 (f′ undefined) and x = 2. f′ &gt; 0 for x &lt; 0 and f′ &lt; 0 for 0 &lt; x &lt; 2, so x = 0 is a local maximum, with f(0) = 0.' },
-  { ask: 'What is the local minimum value of f?', ans: '-3*4^(1/3)', hint: 'Check the sign of f′ around x = 2.', why: 'f′ changes from − to + at x = 2, so f(2) = 2<sup>2/3</sup>(−3) = −3∛4 ≈ −4.76 is the local minimum.' },
-  { ask: 'f is decreasing exactly on one interval. What is its length?', ans: '2', hint: 'Where is f′ &lt; 0?', why: 'f′ &lt; 0 only on (0, 2), so the length is 2.' }
-]),
-multi('x-k13', 'k13', 'f(x) = x e<sup>−x²/2</sup>.', [
-  { ask: 'How many inflection points does f have?', ans: '3', hint: 'f″(x) = (x³ − 3x)e<sup>−x²/2</sup>. Check that the sign changes at each root.', why: 'f′ = (1 − x²)e<sup>−x²/2</sup> and f″ = (x³ − 3x)e<sup>−x²/2</sup> = x(x − √3)(x + √3)e<sup>−x²/2</sup>. f″ changes sign at all three roots, so there are 3 inflection points.' },
-  { ask: 'What is the largest x-coordinate of an inflection point?', ans: 'sqrt(3)', hint: 'Same factoring.', why: 'The roots are 0 and ±√3, so the largest is √3.' },
-  { ask: 'What is the absolute maximum value of f?', ans: 'e^(-1/2)', hint: 'f → 0 at both ends. Check the critical points.', why: 'f′ = 0 at x = ±1. f(1) = e<sup>−1/2</sup> &gt; 0 and f → 0 as x → ±∞, so the absolute maximum is e<sup>−1/2</sup> ≈ 0.607.' }
-]),
-multi('x-k14', 'k14', 'A fence 8 ft tall stands 1 ft from a tall wall. A ladder rests on the ground, touches the top of the fence and leans on the wall.', [
-  { ask: 'How far from the fence is the foot of the shortest such ladder, in ft?', ans: '4', hint: 'If the foot is x ft from the fence, similar triangles give the ladder length L(x) = (x + 1)√(1 + 64/x²).', why: 'Minimise L² = (x + 1)²(1 + 64/x²). Setting the derivative to 0 gives x³ = 64, so x = 4 ft.' },
-  { ask: 'How long is the shortest ladder, in ft?', ans: '5*sqrt(5)', hint: 'Put x = 4 into L(x).', why: 'L(4) = 5√(1 + 4) = 5√5 ≈ 11.18 ft. In general it is (8<sup>2/3</sup> + 1<sup>2/3</sup>)<sup>3/2</sup> = (4 + 1)<sup>3/2</sup>.' }
-]),
-multi('x-k15', 'k15', 'A spotlight on the ground shines on a wall 12 m away. A 2 m tall person walks from the light toward the wall at 1.6 m/s, casting a shadow on the wall.', [
-  { ask: 'How fast is the height of the shadow changing when the person is 4 m from the wall, in m/s?', ans: '-0.6', hint: 'If the person is x m from the light, similar triangles give S/12 = 2/x.', why: 'S = 24/x, so dS/dt = −(24/x²)(dx/dt). At x = 8: −(24/64)(1.6) = −0.6 m/s. The shadow shrinks.' },
-  { ask: 'At that moment, how fast is the angle of elevation from the light to the top of the shadow changing, in rad/s?', ans: '-4/85', hint: 'tan θ = 2/x (the ray passes over the person\'s head).', why: 'sec²θ · dθ/dt = −(2/x²)(dx/dt), so dθ/dt = −2(dx/dt)/(x² + 4) = −2(1.6)/68 = −4/85 ≈ −0.0471 rad/s.' }
-]),
-multi('x-k16', 'k16', 'Evaluate each limit.', [
-  { ask: 'lim<sub>x→∞</sub> (1 + 3/x)<sup>2x</sup>', ans: 'e^6', lim: true, hint: 'Take ln: 2x ln(1 + 3/x) is ∞ · 0. Rewrite it as 0/0.', why: 'ln L = lim 2 ln(1 + 3/x)/(1/x). L\'Hôpital: 2 · (−3/x²)/(1 + 3/x) ÷ (−1/x²) = 6/(1 + 3/x) → 6, so L = e⁶.' },
-  { ask: 'lim<sub>x→0</sub> (1/sin²x − 1/x²)', ans: '1/3', lim: true, hint: 'Combine: (x² − sin²x)/(x² sin²x). You need L\'Hôpital several times, or the series of sin x.', why: 'sin x = x − x³/6 + …, so sin²x = x² − x⁴/3 + … and x² − sin²x ≈ x⁴/3, while x² sin²x ≈ x⁴. The limit is 1/3.' },
-  { ask: 'lim<sub>x→0</sub> (e<sup>x</sup> − 1 − x − x²/2)/x³', ans: '1/6', lim: true, hint: 'Apply L\'Hôpital three times.', why: 'Each round knocks off one term: (e<sup>x</sup> − 1 − x)/(3x²), then (e<sup>x</sup> − 1)/(6x), then e<sup>x</sup>/6 → 1/6.' }
-]),
-multi('x-k17', 'k17', 'Linear approximation and differentials.', [
-  { ask: 'f(x) = √x + ∛(x + 4). Use the linearization of f at x = 4 to estimate f(4.3).', ans: '41/10', hint: 'f(4) = 4. Find f′(4).', why: 'f′(x) = 1/(2√x) + 1/(3(x + 4)<sup>2/3</sup>), so f′(4) = 1/4 + 1/12 = 1/3. L(4.3) = 4 + (0.3)(1/3) = 4.1. (The true value is about 4.098.)' },
-  { ask: 'A sphere\'s radius is measured as 10 cm with a possible error of 0.05 cm. Use differentials: what is the largest error in its surface area, in cm²?', ans: '4*pi', hint: 'A = 4πr², so dA = 8πr dr.', why: 'dA = 8π(10)(0.05) = 4π ≈ 12.6 cm².' },
-  { ask: 'What is the largest relative error in its volume? Enter a decimal.', ans: '0.015', hint: 'V = (4/3)πr³, so dV/V = 3 dr/r.', why: 'dV/V = 3(0.05/10) = 0.015, or 1.5%.' }
-]),
-multi('x-k18', 'k18', 'Riemann sums and definite integrals.', [
-  { ask: 'Evaluate lim<sub>n→∞</sub> Σ<sub>i=1</sub><sup>n</sup> (3/n)(1 + 3i/n)².', ans: '21', hint: 'Δx = 3/n and x<sub>i</sub> = 1 + 3i/n. Which interval and which function?', why: 'It is the right Riemann sum for ∫<sub>1</sub><sup>4</sup> x² dx = (64 − 1)/3 = 21.' },
-  { ask: 'Compute the right Riemann sum R₄ for ∫<sub>0</sub><sup>2</sup> (x³ − x) dx.', ans: '15/4', hint: 'Δx = 0.5, with right endpoints 0.5, 1, 1.5 and 2.', why: 'f(0.5) = −0.375, f(1) = 0, f(1.5) = 1.875, f(2) = 6. R₄ = 0.5(7.5) = 3.75. (The exact integral is 2.)' },
-  { ask: 'Evaluate ∫<sub>−2</sub><sup>2</sup> (x³ cos x + √(4 − x²)) dx.', ans: '2*pi', hint: 'One part is odd. The other is the top half of a circle.', why: 'x³ cos x is odd, so it integrates to 0 over [−2, 2]. √(4 − x²) is a semicircle of radius 2, with area π(2²)/2 = 2π.' }
-]),
-multi('x-k19', 'k19', 'The Fundamental Theorem of Calculus.', [
-  { ask: 'F(x) = ∫ from x² to x³ of √(1 + t⁴) dt. What is F′(1)?', ans: 'sqrt(2)', hint: 'F′(x) = √(1 + (x³)⁴) · 3x² − √(1 + (x²)⁴) · 2x.', why: 'At x = 1: √2 · 3 − √2 · 2 = √2.' },
-  { ask: 'G(x) = ∫<sub>0</sub><sup>x</sup> (t² − 4)e<sup>t</sup> dt. At which x does G have a local minimum?', ans: '2', hint: 'G′(x) = (x² − 4)e<sup>x</sup>.', why: 'G′ = 0 at x = ±2. G′ goes from − to + at x = 2, so that is the local minimum (x = −2 is a local maximum).' },
-  { ask: '∫<sub>0</sub><sup>x</sup> f(t) dt = x² sin(πx) for every x. What is f(1/2)?', ans: '1', hint: 'Differentiate both sides.', why: 'f(x) = 2x sin(πx) + πx² cos(πx), so f(1/2) = 1 · 1 + (π/4) · 0 = 1.' }
-]),
-multi('x-k20', 'k20', 'Evaluate each integral with a substitution.', [
-  { ask: '∫<sub>0</sub><sup>1</sup> x³√(1 + x²) dx', ans: '(2+2*sqrt(2))/15', hint: 'u = 1 + x², so x² = u − 1 and x dx = du/2.', why: '½∫<sub>1</sub><sup>2</sup> (u − 1)√u du = ½[(2/5)u<sup>5/2</sup> − (2/3)u<sup>3/2</sup>] from 1 to 2 = (2√2 + 2)/15 ≈ 0.322.' },
-  { ask: '∫ from 0 to ln √3 of e<sup>x</sup>/(e<sup>2x</sup> + 1) dx', ans: 'pi/12', hint: 'u = e<sup>x</sup>, and remember to change the limits.', why: 'u goes from 1 to √3: ∫ du/(u² + 1) = tan<sup>−1</sup>√3 − tan<sup>−1</sup>1 = π/3 − π/4 = π/12.' },
-  { ask: '∫<sub>0</sub><sup>1</sup> x/(1 + x⁴) dx', ans: 'pi/8', hint: 'u = x².', why: 'du = 2x dx, so ½∫<sub>0</sub><sup>1</sup> du/(1 + u²) = ½ tan<sup>−1</sup>(1) = π/8.' }
-]),
-multi('x-k21', 'k21', 'Evaluate each integral by parts.', [
-  { ask: '∫<sub>0</sub><sup>1</sup> x²e<sup>x</sup> dx', ans: 'e-2', hint: 'Use parts twice, taking u = x² and then u = x.', why: '∫x²e<sup>x</sup> = x²e<sup>x</sup> − 2(xe<sup>x</sup> − e<sup>x</sup>). From 0 to 1: (e − 2e + 2e) − (2) = e − 2.' },
-  { ask: '∫<sub>0</sub><sup>π</sup> e<sup>x</sup> sin x dx', ans: '(e^pi+1)/2', hint: 'Use parts twice; the original integral comes back. Solve for it.', why: '∫e<sup>x</sup> sin x dx = e<sup>x</sup>(sin x − cos x)/2. From 0 to π: e<sup>π</sup>(0 + 1)/2 − (0 − 1)/2 = (e<sup>π</sup> + 1)/2.' },
-  { ask: '∫<sub>0</sub><sup>1</sup> tan<sup>−1</sup>x dx', ans: 'pi/4-ln(2)/2', hint: 'u = tan<sup>−1</sup>x and dv = dx.', why: 'x tan<sup>−1</sup>x − ∫x/(1 + x²) dx = x tan<sup>−1</sup>x − ½ ln(1 + x²). From 0 to 1: π/4 − ½ ln 2.' }
-]),
-multi('x-k22', 'k22', 'Areas between curves.', [
-  { ask: 'Find the total area enclosed between y = x³ − 4x and y = x² − 4.', ans: '71/6', hint: 'They meet where x³ − x² − 4x + 4 = (x − 1)(x² − 4) = 0. Which curve is on top changes at x = 1.', why: 'On [−2, 1] the cubic is on top: ∫(x³ − x² − 4x + 4) dx = 45/4. On [1, 2] the parabola is on top: 7/12. Total 45/4 + 7/12 = 71/6.' },
-  { ask: 'Find the area between x = y² and x = y + 2.', ans: '9/2', hint: 'Integrate in y. They meet at y = −1 and y = 2.', why: '∫<sub>−1</sub><sup>2</sup> (y + 2 − y²) dy = [y²/2 + 2y − y³/3] from −1 to 2 = 10/3 + 7/6 = 9/2.' }
-]),
-multi('x-k23', 'k23', 'Volumes of revolution.', [
-  { ask: 'The region under y = √x for 0 ≤ x ≤ 4 is rotated about the line x = 6. Find the volume.', ans: '192*pi/5', hint: 'Shells: radius 6 − x, height √x.', why: 'V = 2π∫<sub>0</sub><sup>4</sup> (6 − x)√x dx = 2π[4x<sup>3/2</sup> − (2/5)x<sup>5/2</sup>] from 0 to 4 = 2π(32 − 12.8) = 192π/5 ≈ 120.6.' },
-  { ask: 'The region between y = x² and y = 2x is rotated about the line y = −1. Find the volume.', ans: '104*pi/15', hint: 'Washers on [0, 2]: outer radius 2x + 1, inner radius x² + 1.', why: 'V = π∫<sub>0</sub><sup>2</sup> ((2x + 1)² − (x² + 1)²) dx = π∫<sub>0</sub><sup>2</sup> (−x⁴ + 2x² + 4x) dx = π(−32/5 + 16/3 + 8) = 104π/15 ≈ 21.8.' }
-]),
-multi('x-k24', 'k24', 'Average value and work.', [
-  { ask: 'What is the average value of f(x) = x sin x on [0, π]?', ans: '1', hint: '∫x sin x dx by parts.', why: '∫<sub>0</sub><sup>π</sup> x sin x dx = [−x cos x + sin x] from 0 to π = π. Average = π/π = 1.' },
-  { ask: 'A cylindrical tank (radius 2 m, height 5 m) is full of water. How much work does it take to pump it all out through a spout 1 m above the top, in J? Use ρ = 1000 kg/m³ and g = 9.8 m/s².', ans: '686000*pi', hint: 'A slice at height y weighs ρg(4π)dy and is lifted 6 − y metres.', why: 'W = 1000(9.8)(4π)∫<sub>0</sub><sup>5</sup> (6 − y) dy = 39200π(30 − 12.5) = 686000π ≈ 2.16 × 10⁶ J.' },
-  { ask: 'A force of 30 N holds a spring 0.1 m past its natural length. How much work does it take to stretch it from 0.1 m to 0.3 m past natural length, in J?', ans: '12', hint: 'Hooke: F = kx, so k = 300 N/m.', why: 'W = ∫<sub>0.1</sub><sup>0.3</sup> 300x dx = 150(0.09 − 0.01) = 12 J.' }
-])
-]);
-
-/* MTE 100 extreme questions: one per unit, locked until that unit is 50% mastered.
-   Facts come from the EGAD and DCAP material already used in data/mte100.js; numbers were recomputed in Python. */
-XT('mte100', [
-mc('x-d1', 'd1', 'A self-balancing delivery robot has a chassis, wheels and a gearbox; two hub motors; an IMU; a microcontroller running a balance loop; a touchscreen for the customer; and a cellular modem that talks to the dispatch server. Which grouping matches lecture\'s Move, Interact, Control and Connect?',
-  ['Move: chassis, wheels, gearbox. Interact: hub motors, IMU. Control: microcontroller and its code. Connect: touchscreen, modem',
-   'Move: hub motors, wheels, gearbox. Interact: IMU, touchscreen. Control: microcontroller. Connect: modem',
-   'Move: chassis, wheels. Interact: IMU. Control: hub motors, microcontroller. Connect: touchscreen, modem',
-   'Move: chassis, wheels, hub motors. Interact: IMU, modem. Control: the balance code. Connect: touchscreen'], 0,
-  'Move is the mechanical side (chassis, wheels, gearbox). Interact is sensors and actuators, so the IMU and the hub motors (actuators change the world). Control is computers and logic. Connect is the human and machine interfaces: the touchscreen for people and the modem for the server.'),
-multi('x-d2', 'd2', 'A decision matrix uses raw weights cost 5, mass 3 and reliability 2, normalized so they add to 1. Out of 10, design A scores 6, 9, 7; design B scores 9, 5, 5; design C scores 7, 7, 8 (cost, mass, reliability).', [
-  { ask: 'What is the normalized weight of cost?', ans: '0.5', hint: 'Divide each raw weight by their total.', why: '5/(5 + 3 + 2) = 0.5. Mass gets 0.3 and reliability 0.2.' },
-  { ask: 'What is the weighted score of the winning design?', ans: '7.2', hint: 'Score = Σ weight × rating for each design.', why: 'A = 0.5(6) + 0.3(9) + 0.2(7) = 7.1, B = 4.5 + 1.5 + 1.0 = 7.0, C = 3.5 + 2.1 + 1.6 = 7.2. C wins.' },
-  { ask: 'Keep the other raw weights. What is the smallest whole-number raw weight for mass that makes A the winner?', ans: '4', hint: 'With mass weight m, compare 44 + 9m (A) against 51 + 7m (C) and 55 + 5m (B), all over 7 + m.', why: 'A beats C when 9m − 7m &gt; 51 − 44, so m &gt; 3.5, and beats B when m &gt; 2.75. At m = 3.5 A and C tie, so the smallest whole number is 4 (A 7.27 vs C 7.18). A close result like this is why you check how sensitive the choice is to the weights.' }
-]),
-mc('x-d3', 'd3', 'Your calculations show that a cheaper anchor bolt the client wants is under-strength for a public pedestrian bridge. Your manager backs the client to keep the contract, and a colleague offers to approve it for you. Which response follows the Code of Ethics hierarchy?',
-  ['Refuse to approve it, explain the safety risk in writing to your manager and the client, and if they go ahead anyway, report it to the proper authority',
-   'Approve it, since your employer and client outrank you and they both agree, but keep your calculations on file',
-   'Let your colleague approve it, since your own interests are at the bottom of the hierarchy',
-   'Approve it with a note of concern, because public welfare only outranks the employer once the bridge is open'], 0,
-  'Public welfare sits at the top, above the employer, the client, colleagues and yourself. Here the employer and client agree with each other, but both conflict with public safety, so safety wins. Raise it in writing first, and go to the authorities if it is not fixed. Passing the approval to someone else does not remove the danger.'),
-multi('x-d4', 'd4', 'A cube with 50 mm edges is sketched in isometric at full size along the axes, with one axis vertical.', [
-  { ask: 'What angle do the two receding axes make with the horizontal, in degrees?', ans: '30', hint: 'The three isometric axes are 120° apart and one is vertical.', why: 'The vertical axis is at 90°; the other two are 120° away from it, at 90° ± 120°, which is 30° above the horizontal on each side.' },
-  { ask: 'How wide is the sketch from its leftmost to its rightmost point, in mm? Give 3 significant figures.', ans: '86.6', tol: 6e-4, hint: 'Each receding edge reaches 50 cos 30° sideways.', why: '2 × 50 cos 30° = 50√3 = 86.6 mm.' },
-  { ask: 'How tall is the sketch from its lowest to its highest point, in mm?', ans: '100', hint: 'The vertical edge, plus how far the receding edges rise.', why: 'The lowest point is the bottom of the front vertical edge and the highest is the back top corner: 50 + 2 × 50 sin 30° = 50 + 50 = 100 mm.' }
-]),
-draw('x-d5', 'd5', 'grid', 'This block has a raised step on its left half and a pocket cut into the middle that runs partly under the step. Using the pictorial, front and top views, draw the <b>right side view</b> with hidden lines.',
-  { vox: [['####', '####', '####'], ['####', '#..#', '####'], ['##..', '##..', '##..']], view: 'right', show: ['iso', 'front', 'top'], hint: 'In the right side view the front is on the left. The step is behind the lower right half, and the pocket is inside the part, so its edges are hidden.' },
-  'From the right the outline is a full 3 by 3 square, because the step on the left runs the whole depth. The top of the lower block meets the step\'s right face one unit down from the top, which is a visible horizontal line. The pocket is the middle unit of depth at the middle height, entirely behind solid material, so its edges are hidden lines.'),
-mc('x-d6', 'd6', 'A checker marks up a drawing. Which list contains ONLY real errors?',
-  ['Hidden lines drawn at 0.60 mm; a hole size changed with no new entry in the revision column; the title block in the top-left corner',
-   'Centerlines drawn at 0.05 mm; the title block in the bottom-right corner; the cutting plane line drawn at 0.80 mm',
-   'Object lines drawn at 0.60 mm; a fillet that is tangent to both faces it joins; a bill of materials that lists quantities',
-   'Hidden lines drawn at 0.30 mm; a chamfer drawn as a rounded edge; a revision column that lists dates and approvals'], 0,
-  'Hidden lines should be 0.30 mm (0.60 mm is object-line weight), every change must be recorded in the revision column, and the title block goes bottom right. The second and third lists are all correct practice. The fourth mixes two correct items with one error (a rounded edge is a fillet, not a chamfer).'),
-multi('x-d7', 'd7', 'Four holes sit in a row. Hole 1 is 25 mm from the left edge and each next hole is 25 mm further on. Every dimension on the drawing has a tolerance of ±0.1 mm.', [
-  { ask: 'With chain dimensioning (edge to hole 1, then hole to hole), what is the largest possible distance from the left edge to hole 4, in mm?', ans: '100.4', hint: 'Four dimensions are stacked, and each can be 0.1 mm long.', why: '4 × 25.1 = 100.4 mm. The tolerances add up along the chain.' },
-  { ask: 'With baseline dimensioning (every hole from the left edge), what is the largest possible distance from hole 2 to hole 3, in mm?', ans: '25.2', hint: 'That spacing is the difference of two baseline dimensions: 75 ± 0.1 minus 50 ± 0.1.', why: '75.1 − 49.9 = 25.2 mm. Baseline dimensioning protects each hole\'s distance from the edge, but the spacing between two holes can vary twice as much.' },
-  { ask: 'With baseline dimensioning, what is the largest possible distance from the left edge to hole 4, in mm?', ans: '100.1', hint: 'Hole 4 now has its own dimension from the edge.', why: '100 + 0.1 = 100.1 mm, so no build-up. Pick chain dimensions when the hole-to-hole spacing matters most, and baseline when each hole\'s position from the datum matters.' }
-]),
-mc('x-d8', 'd8', 'You draw a half section of a symmetric hub. The cutting plane passes lengthwise through a 6 mm thick rib, and in the assembly the hub sits against a housing that is also cut. Which drawing follows every convention?',
-  ['The rib is left unhatched, the hub is hatched at 90° to the housing, neither half shows hidden lines, and a centerline splits the halves',
-   'The rib is hatched like the rest of the hub, the hub hatching matches the housing\'s direction, and the unsectioned half shows hidden lines',
-   'The rib is left unhatched, the hub and housing are hatched in the same direction so they look uniform, and a thick object line splits the halves',
-   'The rib is left unhatched, the hub is hatched opposite to the housing, the unsectioned half shows hidden lines, and a cutting plane line splits the halves'], 0,
-  'Thin ribs cut lengthwise are not hatched, so the part does not look solid. Adjacent parts are hatched in opposite directions, ideally at 90°. In a half section neither half shows hidden lines, because the cut half already shows the inside, and a centerline divides the two halves.'),
-multi('x-d9', 'd9', 'Threads and engagement.', [
-  { ask: 'How many full turns does an M12 × 1.75 screw need to advance 21 mm?', ans: '12', hint: 'Single-start metric thread: each turn advances one pitch.', why: '21/1.75 = 12 turns.' },
-  { ask: 'How far does a 1/4-20 UNC screw advance in 15 turns, in inches?', ans: '0.75', hint: '20 threads per inch, so each turn is 1/20 in.', why: '15/20 = 0.75 in.' },
-  { ask: 'A 5/16-18 UNC screw must engage at least 1.5 times its nominal diameter in an aluminium part. How many full turns does that take?', ans: '9', hint: 'Find the length first, then multiply by threads per inch, and round up to a whole turn.', why: '1.5 × 5/16 = 0.46875 in. 0.46875 × 18 = 8.44 turns, so 8 full turns are not enough and you need 9.' }
-]),
-multi('x-d11', 'd11', 'Fits and stack-up.', [
-  { ask: 'A hole is 25.000 to 25.021 mm and its shaft is 24.980 to 24.993 mm. What is the maximum clearance, in mm?', ans: '0.041', hint: 'Largest hole minus smallest shaft.', why: '25.021 − 24.980 = 0.041 mm. The minimum clearance is 25.000 − 24.993 = 0.007 mm, which is positive, so this is a clearance fit.' },
-  { ask: 'Three parts, 20.0 ± 0.1, 15.0 ± 0.05 and 10.0 ± 0.08 mm long, go end to end into a slot 45.5 +0.1/−0.0 mm long. What is the smallest worst-case gap left over, in mm?', ans: '0.27', hint: 'Smallest slot minus the largest possible stack.', why: 'Largest stack = 20.1 + 15.05 + 10.08 = 45.23 mm, and the smallest slot is 45.5 mm, so the gap is 0.27 mm. It is always positive, so the parts always fit.' },
-  { ask: 'What is the largest worst-case gap, in mm?', ans: '0.83', hint: 'Largest slot minus the smallest stack.', why: '45.6 − (19.9 + 14.95 + 9.92) = 45.6 − 44.77 = 0.83 mm.' }
-]),
-multi('x-d12', 'd12', 'A hole is toleranced Ø10.00 to Ø10.20 mm with a position tolerance of Ø0.15 at MMC. A mating pin is Ø9.70 to Ø9.80 mm with a position tolerance of Ø0.05 at MMC.', [
-  { ask: 'What is the hole\'s virtual condition, in mm?', ans: '9.85', hint: 'For an internal feature, virtual condition = MMC − the geometric tolerance at MMC. A hole is at MMC when it is smallest.', why: '10.00 − 0.15 = 9.85 mm. This is the smallest opening the hole can ever present.' },
-  { ask: 'What is the pin\'s virtual condition, in mm?', ans: '9.85', hint: 'For an external feature, virtual condition = MMC + the tolerance. A pin is at MMC when it is largest.', why: '9.80 + 0.05 = 9.85 mm. It equals the hole\'s, so in the worst case they just fit, with zero allowance, and they always assemble.' },
-  { ask: 'A hole is made at Ø10.12 mm. How large is its position tolerance zone now, in mm?', ans: '0.27', hint: 'Bonus tolerance = how far the hole has moved away from MMC.', why: '0.15 + (10.12 − 10.00) = 0.27 mm.' }
-]),
-mc('x-d13', 'd13', 'A motor shaft drives a helical gear. The gear slips on the shaft under torque, the shaft creeps sideways, and the nut holding the gear works loose from vibration. Which set of changes fixes all three?',
-  ['A key between gear and shaft, a bearing that carries axial as well as radial load (such as a tapered roller), and a lock washer or locknut',
-   'A flat washer under the nut, a deep groove ball bearing, and a tighter press fit instead of the key',
-   'A rigid coupling at the gear, a plain bushing, and a longer bolt with a flat washer',
-   'A key between gear and shaft, a deep groove ball bearing because helical gears load the shaft only radially, and a flat washer'], 0,
-  'A key makes the gear turn with its shaft so torque gets through. Helical gears push the shaft axially, so the bearing must take thrust as well as radial load. Flat washers only spread load; lock washers or locknuts are the ones that resist vibration loosening.'),
-multi('x-d14', 'd14', 'A motor at 3000 rpm and 0.20 N·m drives a 12-tooth pinion meshed with a 36-tooth gear. A 15-tooth gear on the same shaft as the 36 drives a 30-tooth idler, which drives a 45-tooth output gear. Assume no losses.', [
-  { ask: 'What is the output speed, in rpm? Give 4 significant figures.', ans: '333.3', tol: 3e-4, hint: 'Multiply the stage ratios. The idler\'s teeth cancel out.', why: 'Stage 1: 36/12 = 3. Stage 2: 45/15 = 3 (the 30-tooth idler drops out). Total 9, so 3000/9 = 333.3 rpm.' },
-  { ask: 'What is the output torque, in N·m?', ans: '1.8', hint: 'With no losses, power is the same, so torque goes up by the same ratio that speed goes down.', why: '0.20 × 9 = 1.80 N·m.' },
-  { ask: 'The first stage is replaced with a single-start worm and a 36-tooth worm wheel. What is the new output speed, in rpm? Give 4 significant figures.', ans: '27.78', tol: 4e-4, hint: 'A single-start worm advances the wheel one tooth per turn.', why: 'The worm stage is 36 : 1, so 3000/36 × 15/45 = 27.78 rpm.' }
-]),
-multi('x-d15', 'd15', 'A DC motor has a straight-line torque-speed curve: 0.80 N·m stall torque and 400 rad/s no-load speed at its full 12 V.', [
-  { ask: 'At full voltage, how fast does it turn while carrying a 0.30 N·m load, in rad/s?', ans: '250', hint: 'Speed falls in a straight line from no-load speed (zero torque) to zero at stall torque.', why: 'ω = 400(1 − 0.30/0.80) = 250 rad/s.' },
-  { ask: 'What mechanical power does it give at that point, in W?', ans: '75', hint: 'P = Tω.', why: '0.30 × 250 = 75 W.' },
-  { ask: 'Now it is driven with PWM at a 60% duty cycle. Both the stall torque and the no-load speed scale with the average voltage. How fast does it turn with the same 0.30 N·m load, in rad/s?', ans: '90', hint: 'Average voltage is 60% of 12 V, so the new curve runs from 0.48 N·m stall to 240 rad/s no-load.', why: 'ω = 240(1 − 0.30/0.48) = 240(0.375) = 90 rad/s. Speed drops much more than 60%, because the same load is now a larger fraction of the weaker stall torque.' }
-]),
-multi('x-d16', 'd16', 'A temperature sensor outputs 0.50 V at 0 °C and 4.50 V at 100 °C, in a straight line. A 10-bit analog-to-digital converter reads it over 0 to 5 V (1024 steps).', [
-  { ask: 'The sensor reads 2.30 V. What is the temperature, in °C?', ans: '45', hint: 'Sensitivity = (4.50 − 0.50)/100 = 0.040 V/°C.', why: '(2.30 − 0.50)/0.040 = 45 °C.' },
-  { ask: 'What is the smallest temperature change the converter can show, in °C? Give 3 significant figures.', ans: '0.122', tol: 1e-3, hint: 'One step is 5/1024 V. Convert that voltage to °C.', why: '5/1024 = 4.88 mV per step, and 4.88 mV ÷ 40 mV/°C = 0.122 °C. That is the resolution of the whole system.' },
-  { ask: 'The converter returns count 512. What temperature is that, in °C?', ans: '50', hint: 'Count 512 is 512 × 5/1024 V.', why: '512 × 5/1024 = 2.50 V, and (2.50 − 0.50)/0.040 = 50 °C.' }
-]),
-multi('x-d17', 'd17', 'A (3 days) starts the project. B (5 days) and C (2 days) both need A. D (4 days) needs C. E (3 days) needs both B and D. F (2 days) needs D. The project ends when every task is done.', [
-  { ask: 'What is the shortest time to finish the project, in days?', ans: '12', hint: 'Find the earliest finish of each task: the latest of its prerequisites, plus its own duration.', why: 'A ends at 3, B at 8, C at 5, D at 9, E at max(8, 9) + 3 = 12 and F at 11. The critical path is A–C–D–E: 12 days.' },
-  { ask: 'How many days of slack does task B have?', ans: '1', hint: 'B can finish as late as E\'s latest start without delaying the project.', why: 'E must start by day 9, and B can finish by day 8 at the earliest, so B has 1 day of slack. (F also has 1 day.)' },
-  { ask: 'B runs 3 days longer than planned. What is the new shortest time to finish, in days?', ans: '14', hint: 'B only had 1 day of slack.', why: 'B now ends at day 11, so E starts at 11 and ends at 14. B–E has become the critical path.' }
-]),
-multi('x-d18', 'd18', 'Degrees of freedom in a SolidWorks assembly. A free part has 6.', [
-  { ask: 'A shaft gets a concentric mate with a hole in a fixed housing. How many degrees of freedom does the shaft have left?', ans: '2', hint: 'Concentric keeps the axes together. What can the shaft still do along and about that axis?', why: 'It can still slide along the axis and spin about it: 2 degrees of freedom. The concentric mate removed the other 4.' },
-  { ask: 'A coincident mate now holds the shaft\'s shoulder face against the housing face. How many degrees of freedom are left?', ans: '1', hint: 'The shoulder stops sliding along the axis but does not stop spinning.', why: 'Only the spin about the axis is left, which is what you want for a shaft in a bearing.' },
-  { ask: 'Separately, a block has just one coincident mate holding its bottom face on a fixed plane. How many degrees of freedom does it have?', ans: '3', hint: 'It can slide in two directions in the plane and spin about one axis.', why: 'Face-to-face coincident removes one translation (lifting off) and two rotations (tipping), leaving 2 translations and 1 rotation: 3.' }
-]),
-mc('x-d19', 'd19', 'A kettle redesign team proposes four changes. Which one is universal design, rather than human factors, design for manufacturing or modular design?',
-  ['A large lever lid button, a high-contrast gauge with raised markings, and a base that works from any angle, so people with weak hands, low vision or either hand dominance use the same kettle',
-   'A handle sculpted to the median adult hand so the most typical users find it comfortable',
-   'Moulding the body and spout as one part with a snap-fit lid, cutting the part count from 14 to 6',
-   'A swappable heating base so one body can be sold for three different power standards'], 0,
-  'Universal design serves the widest range of people with one product, from the start, with no special version. Fitting the median hand is human factors (and leaves out many users), cutting part count is DFM, and swappable bases are modular design.')
-]);
-
-/* MTE 121 extreme questions: one per unit, locked until that unit is 50% mastered.
-   Every output below was compiled and run with g++ to confirm it. */
-(function () {
-var W = 'The code runs inside main(). Type the exact output.';
-var P = 'Assume ' + K`#include <iostream>` + ' and ' + K`using namespace std;` + ' Type the exact output.';
-XT('mte121', [
-txt('x-c1', 'c1', W + C`
-int a = 17, b = 5;
-double r = a / b * 2.0 + a % b;
-int n = (int) 2.99 + -7 / 2 + -7 % 3;
-char ch = 'A' + a % 6;
-cout << r << " " << n << " " << ch << " " << (a > b && b > 6 || !(a - 17));`,
-  '8 -2 F 1',
-  'a / b is integer division, done before the 2.0 is reached. Integer division and % round toward zero, even for negatives. && binds tighter than ||.',
-  'r: 17 / 5 = 3, 3 × 2.0 = 6.0, plus 17 % 5 = 2 gives 8, and cout prints 8. n: (int) 2.99 = 2, −7 / 2 = −3 (toward zero) and −7 % 3 = −1, so n = −2. ch: 17 % 6 = 5, and \'A\' + 5 = \'F\'. Last: (17 &gt; 5 && 5 &gt; 6) is false, but !(17 − 17) = !0 is true, so the whole thing is true and prints 1.'),
-txt('x-c2', 'c2', W + C`
-int a = 3, b = 0, c = 0;
-if (a > 2 || ++b > 0)
-    c += 1;
-if (a < 2 && ++b > 0)
-    c += 10;
-if (b = 0)
-    c += 100;
-else if (a % 2 == 1)
-    if (a > 5)
-        c += 1000;
-    else
-        c += 2;
-cout << a << b << c;`,
-  '303',
-  'Three traps: || and && stop early (so ++b may never run), = is assignment, and an else belongs to the nearest if.',
-  'First if: a &gt; 2 is true, so || never evaluates ++b; c = 1. Second if: a &lt; 2 is false, so && never evaluates ++b either. Third: b = 0 assigns 0, which is false, so it goes to the else if. a % 2 == 1 is true, and the inner if a &gt; 5 is false, so its else adds 2: c = 3. b is still 0. Output: 3, 0, 3.'),
-txt('x-c3', 'c3', 'numbers.txt contains ' + K`4 7 -2 9 0 5 3` + '. ' + P + C`
-int main()
-{
-    ifstream fin("numbers.txt");
-    int v, count = 0, best = -1000, run = 0, longest = 0;
-    while (fin >> v && v != 0)
-    {
-        count++;
-        if (v > best)
-            best = v;
-        if (v > 0)
-        {
-            run++;
-            if (run > longest)
-                longest = run;
-        }
-        else
-            run = 0;
-    }
-    cout << count << " " << best << " " << longest;
-    return 0;
-}`,
-  '4 9 2',
-  'The loop stops at the 0, so 5 and 3 are never read. run counts positive numbers in a row and resets on a non-positive one.',
-  'It reads 4, 7, −2 and 9, then reads 0 and stops: count = 4 and best = 9. run goes 1, 2, then −2 resets it to 0, then 9 makes it 1. The longest run was 2.'),
-txt('x-c4', 'c4', P + C`
-int f(int a, int & b)
-{
-    a = a * 2;
-    b = b + a;
-    return a + b;
-}
-int main()
-{
-    int x = 3, y = 4;
-    int z = f(x, y);
-    int w = f(y, x);
-    cout << x << " " << y << " " << z << " " << w;
-    return 0;
-}`,
-  '23 10 16 43',
-  'a is a copy; b is another name for whatever variable was passed in second. The second call swaps which variable is the reference.',
-  'f(x, y): a = 6, y becomes 4 + 6 = 10, return 6 + 10 = 16, so z = 16. f(y, x): a is a copy of y, so a = 20; x becomes 3 + 20 = 23; return 20 + 23 = 43. Final: x = 23, y = 10, z = 16, w = 43.'),
-multi('x-c5', 'c5', 'A VEX robot moves 200 mm per wheel turn. Its two drive wheels are 160 mm apart, and it turns in place by spinning the wheels in opposite directions. It drives a 0.8 m square: drive a side, turn 90° right in place, four times.', [
-  { ask: 'How many degrees does each drive motor turn for one 0.8 m side?', ans: '1440', hint: 'Turns = distance / 200 mm; degrees = turns × 360.', why: '800/200 = 4 turns = 1440°.' },
-  { ask: 'For one 90° in-place turn, how many degrees does each wheel turn? Give 1 decimal place.', ans: '226.2', tol: 3e-4, hint: 'Each wheel rolls along a circle of radius 80 mm (half the track). A 90° turn covers a quarter of that circle.', why: 'Arc = 80 × π/2 = 125.7 mm. 125.7/200 × 360 = 226.2°.' },
-  { ask: 'The left motor encoder starts at 0. During a right turn the left wheel goes forward. What does it read after the whole square? Give 1 decimal place.', ans: '6664.8', tol: 3e-4, hint: 'The left wheel goes forward on every side and every right turn.', why: '4 × 1440 + 4 × 226.19 = 5760 + 904.8 = 6664.8°. (The right encoder would read 5760 − 904.8 = 4855.2°.)' }
-]),
-txt('x-c6', 'c6', W + C`
-int a[6] = {3, 1, 4, 1, 5, 9};
-for (int i = 0; i < 5; i++)
-    if (a[i] > a[i + 1])
-    {
-        int t = a[i];
-        a[i] = a[i + 1];
-        a[i + 1] = t;
-    }
-for (int i = 5; i > 0; i -= 2)
-    a[i] += a[i - 1];
-for (int i = 0; i < 6; i++)
-    cout << a[i] << " ";`,
-  '1 4 1 5 5 14',
-  'The first loop is one pass of bubble sort, not a full sort. The second loop only touches indexes 5, 3 and 1.',
-  'Pass: swap 3 and 1 → {1, 3, 4, 1, 5, 9}; 3 &lt; 4 stays; swap 4 and 1 → {1, 3, 1, 4, 5, 9}; the rest stay. Then a[5] = 9 + 5 = 14, a[3] = 4 + 1 = 5 and a[1] = 3 + 1 = 4. Output: 1 4 1 5 5 14.'),
-txt('x-c7', 'c7', P + C`
-struct Pt
-{
-    int r;
-    int c;
-};
-int main()
-{
-    int g[3][4] = {{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}};
-    Pt best = {0, 0};
-    for (int r = 0; r < 3; r++)
-        for (int c = 0; c < 4; c++)
-            if ((r + c) % 2 == 0 && g[r][c] > g[best.r][best.c])
-            {
-                best.r = r;
-                best.c = c;
-            }
-    int diag = 0;
-    for (int k = 0; k < 3; k++)
-        diag += g[k][3 - k];
-    cout << best.r << best.c << " " << diag;
-    return 0;
-}`,
-  '22 21',
-  'Only cells where row + column is even are compared. The second loop walks the anti-diagonal from the top-right corner.',
-  'The even cells hold 1, 3, 6, 8, 9 and 11; the largest is 11 at row 2, column 2, so best prints as 22 (no space between). diag = g[0][3] + g[1][2] + g[2][1] = 4 + 7 + 10 = 21.'),
-txt('x-c8', 'c8', P + C`
-class Counter
-{
-private:
-    int count;
-    int step;
-public:
-    Counter(int s)
-    {
-        count = 0;
-        step = s;
-    }
-    void tick() { count += step; }
-    int get() const { return count; }
-    void setStep(int s) { step = s; }
-};
-int main()
-{
-    Counter a(3);
-    Counter b = a;
-    a.tick();
-    a.tick();
-    b.setStep(5);
-    b.tick();
-    a = b;
-    a.tick();
-    cout << a.get() << " " << b.get();
-    return 0;
-}`,
-  '10 5',
-  'Counter b = a; makes an independent copy. a = b; later copies every member of b into a, throwing away a\'s old count.',
-  'b starts as a copy of a (count 0, step 3). a ticks twice to 6. b switches to step 5 and ticks to 5. a = b copies count 5 and step 5 into a, so a\'s 6 is lost, and one more tick gives 10. b is untouched at 5.'),
-txt('x-c9', 'c9', P + C`
-class Vec
-{
-public:
-    int x, y;
-    Vec(int a = 0, int b = 0)
-    {
-        x = a;
-        y = b;
-    }
-    Vec operator+(const Vec & o) const { return Vec(x + o.x, y + o.y); }
-    Vec operator*(int k) const { return Vec(x * k, y * k); }
-    bool operator==(const Vec & o) const { return x == o.x && y == o.y; }
-};
-int main()
-{
-    Vec a(1, 2), b(3, -1);
-    Vec c = a + b * 2;
-    Vec d = (a + b) * 2;
-    cout << c.x << "," << c.y << " " << d.x << "," << d.y << " " << (c == Vec(7, 0));
-    return 0;
-}`,
-  '7,0 8,2 1',
-  'Overloaded operators keep their normal precedence: * happens before +.',
-  'c = a + (b * 2) = (1, 2) + (6, −2) = (7, 0). d = (a + b) * 2 = (4, 1) * 2 = (8, 2). c == Vec(7, 0) is true, which prints as 1.'),
-txt('x-c10', 'c10', W + C`
-int * p = new int[5];
-for (int i = 0; i < 5; i++)
-    p[i] = i * i;
-int * q = p + 1;
-*q += 10;
-q += 2;
-q[1] = *(p + 2) + q[-1];
-int sum = 0;
-for (int * r = p; r < p + 5; r++)
-    sum += *r;
-cout << *q << " " << p[1] << " " << sum;
-delete [] p;`,
-  '9 11 32',
-  'q is a pointer into the same array. q[k] means *(q + k), so it is counted from wherever q points now.',
-  'p holds {0, 1, 4, 9, 16}. q = p + 1, so *q += 10 makes p[1] = 11. q += 2 moves q to p[3]. q[1] is p[4], and q[−1] is p[2] = 4, so p[4] = 4 + 4 = 8. The array is {0, 11, 4, 9, 8}: *q = 9, p[1] = 11, and the sum is 32.')
-]);
-})();
-
 /* ================= PAST EXAMS =================
    Links to the past and sample exams each course has posted on LEARN. The exams themselves stay on
    LEARN (they open after signing in with WatIAM); the gym only links to them, so nothing is copied here.
@@ -12405,15 +11713,6 @@ function birdLaurel() {   /* a ring of gold leaves sitting on the crown of the h
   return out;
 }
 var birdUid = 0;
-/* Volcano mode (an extreme question is on screen): flames behind the duck. Hidden unless the dock has .evil. */
-function birdFire() {
-  function fl(cx, base, w, h, col, k) { return '<path class="bd-flame f' + k + '" style="transform-origin:' + cx + 'px ' + base + 'px" d="M' + (cx - w) + ' ' + base + 'Q' + (cx - w * 1.05) + ' ' + (base - h * 0.5) + ' ' + cx + ' ' + (base - h) + 'Q' + (cx + w * 1.05) + ' ' + (base - h * 0.5) + ' ' + (cx + w) + ' ' + base + 'Q' + cx + ' ' + (base + w * 0.35) + ' ' + (cx - w) + ' ' + base + 'Z" fill="' + col + '"/>'; }
-  var out = '<g class="bd-fire">', F = [[30, 104, 13, 62], [46, 102, 16, 98], [64, 100, 18, 118], [84, 103, 15, 86], [97, 106, 9, 50]];
-  F.forEach(function (f, i) { out += fl(f[0], f[1], f[2], f[3], '#e2330b', i % 3); });
-  F.forEach(function (f, i) { out += fl(f[0] + 1, f[1], f[2] * 0.68, f[3] * 0.74, '#ff8a00', (i + 1) % 3); });
-  F.forEach(function (f, i) { out += fl(f[0] + 1.5, f[1], f[2] * 0.38, f[3] * 0.46, '#ffd23f', (i + 2) % 3); });
-  return out + '</g>';
-}
 function birdSVG(b, cls) {
   var c = birdFind(BIRD_COLS, b.col), uid = 'bdg' + (++birdUid), fill = c.body, defs = '';
   if (c.grad) { fill = 'url(#' + uid + ')'; defs = '<defs><linearGradient id="' + uid + '" x1="0" y1="0" x2="1" y2="1">' + c.grad.map(function (g, i) { return '<stop offset="' + (i / (c.grad.length - 1)).toFixed(2) + '" stop-color="' + g + '"/>'; }).join('') + '</linearGradient></defs>'; }
@@ -12422,7 +11721,7 @@ function birdSVG(b, cls) {
     '<ellipse class="bd-sh" cx="58" cy="112" rx="29" ry="4.2" fill="rgba(0,0,0,.13)"/>' +
     '<g class="bd-fx" aria-hidden="true"><g class="bd-boom" stroke="#ff9500" stroke-width="2.2" stroke-linecap="round"><path d="M33 104l-4-7M39 103l1-8M27 107l-8-3M45 106l7-4"/></g>' +
       '<circle class="bd-puff" style="--dx:-7px" cx="27" cy="110" r="4.5" fill="#c9c2b8"/><circle class="bd-puff" style="--dx:6px" cx="44" cy="111" r="4" fill="#d6d0c7"/><circle class="bd-puff" style="--dx:-1px" cx="35" cy="112" r="5" fill="#d0c9bf"/></g>' +
-    '<g class="bd-all">' + birdFire() + '<g class="bd-tilt">' +
+    '<g class="bd-all"><g class="bd-tilt">' +
     '<g class="bd-fl"><path d="M47.5 96V104" stroke="#ff9a1f" stroke-width="2.6" stroke-linecap="round"/><path d="M41 111L47.5 102.5L54 111Q51 109 47.5 111.5Q44 109 41 111Z" fill="#ff9a1f"/></g>' +
     '<g class="bd-fr"><path d="M63.5 96V104" stroke="#f08a10" stroke-width="2.6" stroke-linecap="round"/><path d="M57 111L63.5 102.5L70 111Q67 109 63.5 111.5Q60 109 57 111Z" fill="#f08a10"/></g>' +
     birdBack(b.acc) +
@@ -12436,7 +11735,6 @@ function birdSVG(b, cls) {
     (c.shine ? '<path d="M38 74l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5Z" fill="#fff" opacity=".85"/>' : '') +
     '<ellipse cx="77.5" cy="57" rx="4.6" ry="3" fill="#ff6f8e" opacity=".45"/>' +
     eyeRing + '<g class="bd-eye"><circle cx="72" cy="43.5" r="6.7" fill="#1f2233"/><circle cx="74.4" cy="41.2" r="2.4" fill="#fff"/><circle cx="69.6" cy="46.3" r="1" fill="#fff" opacity=".7"/></g>' +
-    '<g class="bd-evil"><circle cx="72" cy="43.5" r="6.9" fill="#d0101e"/><circle cx="72" cy="43.5" r="4.6" fill="#ff5a1f"/><ellipse cx="72.6" cy="43.5" rx="1.5" ry="5" fill="#140608"/><path d="M59.5 30.5L84 38.5" stroke="#1b0d0a" stroke-width="4.4" stroke-linecap="round"/><path d="M86 58.5Q93 61 99 57" fill="none" stroke="#7a1e00" stroke-width="1.6" stroke-linecap="round"/></g>' +
     '<path d="M84 49Q98 46 103 51Q100.5 55.5 85 55Z" fill="#ff9a1f"/>' +
     '<g class="bd-jaw"><path d="M85 55Q98 55.5 101.5 55Q97.5 61 86 59.5Z" fill="#e3700f"/></g>' +
     '<g class="bd-scuff"><path d="M30 93C34 90 41 91 44 95C41 99 34 100 30 97Z" fill="#7a5a3c" opacity=".35"/><path d="M32 94.5l8 1.5M33 97l6 1" stroke="#7a5a3c" stroke-width="1.1" stroke-linecap="round" opacity=".55"/></g>' +
@@ -12539,14 +11837,8 @@ function birdDraw() {
 function birdPlace() {
   var w = document.getElementById('bird'); if (!w) return;
   var b = birdCfg(), answering = !!(run && app.querySelector('.qcard')), inExam = !!(exam && document.querySelector('.bar') && !app.querySelector('.sum-top'));
-  var evil = !!(run && !inExam && app.querySelector('.stage .qcard.lava'));
-  var hide = !(b.show || songWantsDuck()) || inExam || (answering && !w._peek && ((window.innerWidth < 760 && !evil) || document.documentElement.classList.contains('docked')));
+  var hide = !(b.show || songWantsDuck()) || inExam || (answering && !w._peek && (window.innerWidth < 760 || document.documentElement.classList.contains('docked')));
   w.hidden = hide;
-  if (evil !== !!w._evil) {
-    w._evil = evil; w.classList.toggle('evil', evil);
-    var bub = w.querySelector('.bird-bub');
-    if (evil && !hide && bub) { bub.textContent = 'Hehehe. Good luck.'; bub.classList.add('on'); clearTimeout(bub._t); bub._t = setTimeout(function () { bub.classList.remove('on'); }, 1700); }
-  }
   if (hide) return;
   var bar = document.querySelector('.bar'), bottom = (bar ? bar.offsetHeight : 0) + 10;
   var cd = document.querySelector('.candle'), left = false;
@@ -13645,17 +12937,16 @@ function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 var PRAISE = ['Correct.', 'Nailed it.', 'Clean.', 'Exactly.', 'Yes.', 'That is it.'];
 COURSES.forEach(function (c) {
   c.QBY = {};
-  c.XQ = c.XQ || [];
-  c.Q.concat(c.XQ).forEach(function (q) { c.QBY[q.id] = q; });
+  c.Q.forEach(function (q) { c.QBY[q.id] = q; });
   c.TBY = {};
   c.topics.forEach(function (t) { c.TBY[t.id] = t; });
   rankDiff(c);
 });
-/* ---------- difficulty: 1 very easy, 2 easy, 3 medium, 4 hard, 5 extreme ----------
+/* ---------- difficulty: 1 very easy, 2 easy, 3 medium, 4 hard ----------
    A question can set d itself. The rest are scored on how much work they take (kind of question,
    number of answers, length of the worked solution, exam-style source) and ranked inside their unit,
-   so every unit runs from very easy to hard. Extreme (5) is only the locked questions in c.XQ. */
-var DIFF = ['', 'Very easy', 'Easy', 'Medium', 'Hard', 'Extreme'];
+   so every unit runs from very easy to hard. */
+var DIFF = ['', 'Very easy', 'Easy', 'Medium', 'Hard'];
 function plainLen(s) { return String(s || '').replace(/<[^>]+>/g, '').replace(/[\u0001-\u0004]/g, '').length; }
 function diffScore(q) {
   var base = { mc: 1, txt: 1.6, order: 1.6, num: 2, proof: 2.2, multi: 2.4 }[q.type];
@@ -13688,58 +12979,7 @@ function rankDiff(c) {
     qs.forEach(function (q, r) { var f = (r + 0.5) / qs.length; q.d = f < 0.2 ? 1 : f < 0.55 ? 2 : f < 0.85 ? 3 : 4; delete q._ds; });
   });
 }
-/* the lava cracks of an extreme question: a handful of fractures break in from the card's edge, each a jagged,
-   tapering seam with a fork or two, drawn in real pixels (redrawn if the card changes size) */
-function lavaHTML(seed) { return '<div class="lava-fx fresh" aria-hidden="true" data-seed="' + esc(seed) + '"><svg></svg></div>'; }
-function lavaDraw(fx) {
-  var W = fx.clientWidth, H = fx.clientHeight; if (!W || !H) return;
-  if (fx._w === W && fx._h === H) return;
-  var first = fx._w == null; fx._w = W; fx._h = H;
-  var seed = fx.getAttribute('data-seed') || 'x', x = 7;
-  for (var i = 0; i < seed.length; i++) x = (x * 31 + seed.charCodeAt(i)) >>> 0;
-  function r() { x = (x * 1103515245 + 12345) >>> 0; return (x >>> 8) / 16777216; }
-  var P = 2 * (W + H), n = Math.max(4, Math.min(7, Math.round(P / 420))), scale = Math.min(1, Math.min(W, H) / 320);
-  var segs = [], embers = '';
-  function at(t) {   /* point on the edge at perimeter fraction t, with the inward direction */
-    var d = t * P;
-    if (d < W) return [d, 0, Math.PI / 2];
-    if ((d -= W) < H) return [W, d, Math.PI];
-    if ((d -= H) < W) return [W - d, H, -Math.PI / 2];
-    d -= W; return [0, H - d, 0];
-  }
-  function crack(x0, y0, dir, len, w0, delay0, depth) {
-    var px = x0, py = y0, a = dir, s = 0, forks = 0;
-    while (s < len) {
-      var step = 8 + r() * 8, nx, ny;
-      a = 0.65 * (a + (r() - 0.5) * 1.1) + 0.35 * dir;
-      nx = px + Math.cos(a) * step; ny = py + Math.sin(a) * step;
-      var w = w0 * (1 - 0.82 * s / len);
-      segs.push({ x1: px, y1: py, x2: nx, y2: ny, w: w, d: delay0 + 0.55 * s / len });
-      s += step; px = nx; py = ny;
-      if (depth < 1 && forks < 2 && s > len * 0.2 && s < len * 0.8 && r() < 0.3) {
-        forks++;
-        crack(px, py, a + (r() < 0.5 ? -1 : 1) * (0.5 + r() * 0.5), (len - s) * (0.45 + r() * 0.3), w * 0.75, delay0 + 0.55 * s / len, depth + 1);
-      }
-    }
-  }
-  for (var k = 0; k < n; k++) {
-    var e = at(((k + 0.5 + (r() - 0.5) * 0.7) / n + 1) % 1);
-    var len = (26 + r() * 48) * scale + 14;   /* short, and angled along the edge, so the cracks stay in the margin */
-    crack(e[0], e[1], e[2] + (r() < 0.5 ? -1 : 1) * (0.45 + r() * 0.55), len, 3 + r() * 1.2, k * 0.09, 0);
-    if (k % 2 === 0) embers += '<span class="ember" style="left:' + e[0].toFixed(0) + 'px;top:' + e[1].toFixed(0) + 'px;animation-delay:' + (r() * 2.4).toFixed(2) + 's;--ex:' + ((r() - 0.5) * 26).toFixed(0) + 'px"></span>';
-  }
-  function layer(cls, wm, wa) {
-    return segs.map(function (g) { return '<path class="' + cls + '" style="--d:' + g.d.toFixed(2) + 's" stroke-width="' + (g.w * wm + wa).toFixed(2) + '" d="M' + g.x1.toFixed(1) + ' ' + g.y1.toFixed(1) + 'L' + g.x2.toFixed(1) + ' ' + g.y2.toFixed(1) + '"/>'; }).join('');
-  }
-  fx.classList.toggle('fresh', first);
-  fx.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' + layer('lv-rock', 1.7, 1.6) + layer('lv-glow', 2.4, 3) + layer('lv-core', 0.75, 0.3) + '</svg>' + embers;
-}
-function diffTag(q) { var d = q.d || 3; return '<span class="dif d' + d + '" title="Difficulty: ' + DIFF[d] + '"><i aria-hidden="true">' + [1, 2, 3, 4, 5].map(function (k) { return '<b' + (k <= d ? ' class="on"' : '') + '></b>'; }).join('') + '</i>' + DIFF[d] + '</span>'; }
-/* ---------- extreme questions unlock per unit at 50% ---------- */
-var XT_AT = 0.5;
-function xqOf(c, tid) { return (c.XQ || []).filter(function (q) { return !tid || q.t === tid; }); }
-function xOpen(c, tid) { return mastery(tid, c) >= XT_AT; }
-function openXQ(c, tid) { return xqOf(c, tid).filter(function (q) { return xOpen(c, q.t); }); }
+function diffTag(q) { var d = q.d || 3; return '<span class="dif d' + d + '" title="Difficulty: ' + DIFF[d] + '"><i aria-hidden="true">' + [1, 2, 3, 4].map(function (k) { return '<b' + (k <= d ? ' class="on"' : '') + '></b>'; }).join('') + '</i>' + DIFF[d] + '</span>'; }
 var CBY = {};
 COURSES.forEach(function (c) { CBY[c.id] = c; });
 var CUR = null;
@@ -13977,7 +13217,7 @@ function spread(list) {
   return out;
 }
 function pickSmart(n, tid) {
-  var pool = (tid ? CUR.Q.filter(function (q) { return q.t === tid; }) : coreQ()).concat(openXQ(CUR, tid));
+  var pool = tid ? CUR.Q.filter(function (q) { return q.t === tid; }) : coreQ();
   var due = dueIds(pool).slice(0, tid ? n : Math.ceil(n * 0.6));
   var used = {}; due.forEach(function (q) { used[q.id] = 1; });
   var unseen = shuffle(pool.filter(function (q) { return !CUR.S.q[q.id] && !used[q.id]; }));
@@ -14033,7 +13273,6 @@ var Snd = {
     this.tone(f, 0, 0.14, 'triangle', 0.16); this.tone(f * 1.5, 0.07, 0.22, 'triangle', 0.13);
   },
   half: function () { this.init(); this.tone(440, 0, 0.16, 'triangle', 0.12); this.tone(415, 0.1, 0.2, 'triangle', 0.1); },
-  rumble: function () { this.init(); this.tone(78, 0, 0.7, 'sawtooth', 0.05, 38); this.tone(55, 0.12, 0.8, 'square', 0.025, 30); },
   bad: function () { this.init(); this.tone(210, 0, 0.3, 'sawtooth', 0.07, 105); },
   level: function () { var self = this; this.init(); [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { self.tone(f, i * 0.09, 0.3, 'triangle', 0.15); }); },
   done: function () { var self = this; this.init(); [659.25, 783.99, 987.77].forEach(function (f, i) { self.tone(f, i * 0.1, 0.35, 'sine', 0.14); }); },
@@ -14127,12 +13366,6 @@ function qCard(q, o) {
   root.appendChild(h('div', 'qmeta', '<span class="tag">' + T.sec + '</span><span>' + T.name + '</span>' + (mode === 'exam' ? '' : diffTag(q))));
   var body = h('div', 'qbody'); root.appendChild(body);
   var api = { el: root, locked: false, onChange: null, onEnter: null, hinted: false };
-  if (q.d === 5 && mode === 'practice') {
-    root.classList.add('lava'); root.insertAdjacentHTML('beforeend', lavaHTML(q.id)); Snd.rumble();
-    var lfx = root.querySelector('.lava-fx');
-    if (window.ResizeObserver) { var lro = new ResizeObserver(function () { if (!root.isConnected) { lro.disconnect(); return; } lavaDraw(lfx); }); lro.observe(root); }
-    else setTimeout(function () { lavaDraw(lfx); }, 0);
-  }
 
   if (q.type === 'draw') {
     drawCard(q, o, body, api, st, mode);
@@ -14758,19 +13991,6 @@ function calIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path f
 function boltIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>'; }
 
 /* ---------- COURSE HOME ---------- */
-/* a red lightning bolt after the unit's name opens its extreme question; grey until the unit is 50% mastered */
-function xtBolt(c, t) {
-  if (!xqOf(c, t.id).length) return '';
-  var open = xOpen(c, t.id), lab = open ? 'Extreme question' : 'Extreme question, unlocks at 50%';
-  return '<span class="xt-bolt' + (open ? '' : ' locked') + '" data-xtb="' + t.id + '" title="' + lab + '">' + xtIcon() + '<span class="sr">, ' + lab + '</span></span>';
-}
-function xtGo(tid) {
-  var T = CUR.TBY[tid];
-  Snd.tap();
-  if (!xOpen(CUR, tid)) { toast('Get ' + T.name + ' to 50% to unlock its extreme question' + (xqOf(CUR, tid).length > 1 ? 's' : '')); return; }
-  startRun(shuffle(xqOf(CUR, tid)).map(function (q) { return q.id; }), 'drill');
-}
-function xtIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z"/></svg>'; }
 function showHome(c) {
   if (c) CUR = c;
   dropBars(); leaveQuestions(); clearTimer(); run = null; exam = null;
@@ -14782,7 +14002,7 @@ function showHome(c) {
     var qs = CUR.Q.filter(function (q) { return q.t === t.id; });
     var pips = qs.map(function (q) { var r = CUR.S.q[q.id]; return '<i class="pip p' + (r ? r.b : 0) + '"></i>'; }).join('');
     var nx = CUR.nextTut && CUR.nextTut.topics.indexOf(t.id) >= 0;
-    return '<div class="topic-w' + (nx ? ' next' : '') + '"><button class="topic' + (t.extra ? ' extra' : '') + (nx ? ' next' : '') + '" type="button" data-topic="' + t.id + '"' + (nx ? ' aria-describedby="nx-note"' : '') + '>' + (nx ? '<span class="nx-tag">Next tutorial</span>' : '') + '<div class="row"><span class="sec">' + t.sec + '</span><span class="pct">' + Math.round(mastery(t.id) * 100) + '%</span></div><div class="tn">' + t.name + xtBolt(CUR, t) + '</div>' +
+    return '<div class="topic-w' + (nx ? ' next' : '') + '"><button class="topic' + (t.extra ? ' extra' : '') + (nx ? ' next' : '') + '" type="button" data-topic="' + t.id + '"' + (nx ? ' aria-describedby="nx-note"' : '') + '>' + (nx ? '<span class="nx-tag">Next tutorial</span>' : '') + '<div class="row"><span class="sec">' + t.sec + '</span><span class="pct">' + Math.round(mastery(t.id) * 100) + '%</span></div><div class="tn">' + t.name + '</div>' +
       (t.extra ? '<div class="xt">' + t.extra + '</div>' : '') + '<div class="pips" aria-hidden="true">' + pips + (genBy[t.id] ? '<span class="gen-n" title="Question generators">+' + infIcon() + '</span>' : '') + '</div></button>' + vidBtnHTML(CUR, t) + '</div>';
   }).join('');
   var mockSub = CUR.mock.sections.map(function (s) { return (s.n || s.lps.length) + ' ' + s.short; }).join(' + ') + ', timed';
@@ -14817,10 +14037,7 @@ function showHome(c) {
   bindToggles();
   document.getElementById('gym').addEventListener('click', function () { Snd.tap(); showGym(); });
   app.querySelectorAll('[data-topic]').forEach(function (b) {
-    b.addEventListener('click', function (e) {
-      if (e.target.closest && e.target.closest('[data-xtb]')) { xtGo(b.getAttribute('data-topic')); return; }
-      Snd.tap(); startRun(pickSmart(10, b.getAttribute('data-topic')), 'drill');
-    });
+    b.addEventListener('click', function () { Snd.tap(); startRun(pickSmart(10, b.getAttribute('data-topic')), 'drill'); });
   });
   app.querySelectorAll('[data-vids]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); showVideos(CUR, b.getAttribute('data-vids')); }); });
   app.querySelector('[data-act="smart"]').addEventListener('click', function () { Snd.tap(); startRun(pickSmart(10), 'smart'); });
@@ -15563,7 +14780,7 @@ function infPick() {
   var P = wpick(run.pools, function (p) { return p.w; }), c = P.c;
   CUR = c;
   var recent = {}; run.recent.forEach(function (id) { recent[id] = 1; });
-  var bank = c.Q.concat(openXQ(c)).filter(function (q) { return P.tops.indexOf(q.t) >= 0 && !recent[q.id]; });
+  var bank = c.Q.filter(function (q) { return P.tops.indexOf(q.t) >= 0 && !recent[q.id]; });
   var gens = (c.gens || []).filter(function (g) { return P.tops.indexOf(g.t) >= 0 && infGenOK(c, g.t); });
   /* with the setting on, generated questions mix in from the start, about one in three */
   if (G.infGen && gens.length && Math.random() < 1 / 3) { var g0 = genItem(c, gens, false); if (g0) return g0; }

@@ -11,7 +11,7 @@ let bad = 0, n = 0;
 COURSES.forEach(c => {
   CUR = c;
   const ids = {};
-  c.Q.concat(c.XQ || []).forEach(q => {
+  c.Q.forEach(q => {
     n++;
     if (ids[q.id]) { bad++; console.log('DUP id', q.id); } ids[q.id] = 1;
     if (!c.TBY[q.t]) { bad++; console.log('bad topic', q.id); }
@@ -53,15 +53,13 @@ COURSES.forEach(c => {
       let inter = 0; for (const x of A.g) if (B.g.has(x)) inter++;
       if (A.k === B.k || inter / (A.g.size + B.g.size - inter || 1) >= 0.8) { bad++; console.log('DUPLICATE', c.code, A.q.id, B.q.id, A.k.slice(0, 70)); }
     } }
-  if (c.id === 'che102') c.Q.concat(c.XQ || []).forEach(q => { const all = [q.q, q.why, q.hint].concat(q.opts || [], ...(q.parts || []).map(p => [p.ask, p.why, p.hint])).join(' '); if (all.indexOf('$') >= 0) { bad++; console.log('stray $', q.id); } });
-  // difficulty: every unit has very easy to hard among its questions, and at least one locked extreme question
+  if (c.id === 'che102') c.Q.forEach(q => { const all = [q.q, q.why, q.hint].concat(q.opts || [], ...(q.parts || []).map(p => [p.ask, p.why, p.hint])).join(' '); if (all.indexOf('$') >= 0) { bad++; console.log('stray $', q.id); } });
+  // difficulty: every unit has very easy to hard among its questions
   c.topics.filter(t => !t.extra).forEach(t => {
     const lv = new Set(c.Q.filter(q => q.t === t.id).map(q => q.d));
     [1, 2, 3, 4].forEach(d => { if (!lv.has(d)) { bad++; console.log('DIFF missing level', d, c.code, t.id); } });
-    if (!(c.XQ || []).some(q => q.t === t.id)) { bad++; console.log('EXTREME missing', c.code, t.id, t.name); }
   });
   c.Q.forEach(q => { if (!(q.d >= 1 && q.d <= 4)) { bad++; console.log('DIFF bad level', q.id, q.d); } });
-  (c.XQ || []).forEach(q => { if (q.d !== 5 || !c.TBY[q.t] || c.TBY[q.t].extra) { bad++; console.log('EXTREME bad', q.id); } if (c.Q.some(x => x.id === q.id)) { bad++; console.log('EXTREME id clash', q.id); } });
   console.log(c.code, c.Q.length, 'questions;', c.topics.map(t => t.id + ':' + c.Q.filter(q => q.t === t.id).length).join(' '));
   // mock feasibility
   c.mock.sections.forEach(s => { const k = s.lps ? s.lps.filter(lp => c.Q.some(q => q.lp === lp)).length : c.Q.filter(s.pick).length; const need = s.lps ? s.lps.length : s.n; if (k < need) { bad++; console.log('MOCK short', c.code, s.label, k, need); } else console.log('  mock', s.label, 'pool', k, 'need', need); });

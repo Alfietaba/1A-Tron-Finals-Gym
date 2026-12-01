@@ -184,15 +184,6 @@ function birdLaurel() {   /* a ring of gold leaves sitting on the crown of the h
   return out;
 }
 var birdUid = 0;
-/* Volcano mode (an extreme question is on screen): flames behind the duck. Hidden unless the dock has .evil. */
-function birdFire() {
-  function fl(cx, base, w, h, col, k) { return '<path class="bd-flame f' + k + '" style="transform-origin:' + cx + 'px ' + base + 'px" d="M' + (cx - w) + ' ' + base + 'Q' + (cx - w * 1.05) + ' ' + (base - h * 0.5) + ' ' + cx + ' ' + (base - h) + 'Q' + (cx + w * 1.05) + ' ' + (base - h * 0.5) + ' ' + (cx + w) + ' ' + base + 'Q' + cx + ' ' + (base + w * 0.35) + ' ' + (cx - w) + ' ' + base + 'Z" fill="' + col + '"/>'; }
-  var out = '<g class="bd-fire">', F = [[30, 104, 13, 62], [46, 102, 16, 98], [64, 100, 18, 118], [84, 103, 15, 86], [97, 106, 9, 50]];
-  F.forEach(function (f, i) { out += fl(f[0], f[1], f[2], f[3], '#e2330b', i % 3); });
-  F.forEach(function (f, i) { out += fl(f[0] + 1, f[1], f[2] * 0.68, f[3] * 0.74, '#ff8a00', (i + 1) % 3); });
-  F.forEach(function (f, i) { out += fl(f[0] + 1.5, f[1], f[2] * 0.38, f[3] * 0.46, '#ffd23f', (i + 2) % 3); });
-  return out + '</g>';
-}
 function birdSVG(b, cls) {
   var c = birdFind(BIRD_COLS, b.col), uid = 'bdg' + (++birdUid), fill = c.body, defs = '';
   if (c.grad) { fill = 'url(#' + uid + ')'; defs = '<defs><linearGradient id="' + uid + '" x1="0" y1="0" x2="1" y2="1">' + c.grad.map(function (g, i) { return '<stop offset="' + (i / (c.grad.length - 1)).toFixed(2) + '" stop-color="' + g + '"/>'; }).join('') + '</linearGradient></defs>'; }
@@ -201,7 +192,7 @@ function birdSVG(b, cls) {
     '<ellipse class="bd-sh" cx="58" cy="112" rx="29" ry="4.2" fill="rgba(0,0,0,.13)"/>' +
     '<g class="bd-fx" aria-hidden="true"><g class="bd-boom" stroke="#ff9500" stroke-width="2.2" stroke-linecap="round"><path d="M33 104l-4-7M39 103l1-8M27 107l-8-3M45 106l7-4"/></g>' +
       '<circle class="bd-puff" style="--dx:-7px" cx="27" cy="110" r="4.5" fill="#c9c2b8"/><circle class="bd-puff" style="--dx:6px" cx="44" cy="111" r="4" fill="#d6d0c7"/><circle class="bd-puff" style="--dx:-1px" cx="35" cy="112" r="5" fill="#d0c9bf"/></g>' +
-    '<g class="bd-all">' + birdFire() + '<g class="bd-tilt">' +
+    '<g class="bd-all"><g class="bd-tilt">' +
     '<g class="bd-fl"><path d="M47.5 96V104" stroke="#ff9a1f" stroke-width="2.6" stroke-linecap="round"/><path d="M41 111L47.5 102.5L54 111Q51 109 47.5 111.5Q44 109 41 111Z" fill="#ff9a1f"/></g>' +
     '<g class="bd-fr"><path d="M63.5 96V104" stroke="#f08a10" stroke-width="2.6" stroke-linecap="round"/><path d="M57 111L63.5 102.5L70 111Q67 109 63.5 111.5Q60 109 57 111Z" fill="#f08a10"/></g>' +
     birdBack(b.acc) +
@@ -215,7 +206,6 @@ function birdSVG(b, cls) {
     (c.shine ? '<path d="M38 74l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5Z" fill="#fff" opacity=".85"/>' : '') +
     '<ellipse cx="77.5" cy="57" rx="4.6" ry="3" fill="#ff6f8e" opacity=".45"/>' +
     eyeRing + '<g class="bd-eye"><circle cx="72" cy="43.5" r="6.7" fill="#1f2233"/><circle cx="74.4" cy="41.2" r="2.4" fill="#fff"/><circle cx="69.6" cy="46.3" r="1" fill="#fff" opacity=".7"/></g>' +
-    '<g class="bd-evil"><circle cx="72" cy="43.5" r="6.9" fill="#d0101e"/><circle cx="72" cy="43.5" r="4.6" fill="#ff5a1f"/><ellipse cx="72.6" cy="43.5" rx="1.5" ry="5" fill="#140608"/><path d="M59.5 30.5L84 38.5" stroke="#1b0d0a" stroke-width="4.4" stroke-linecap="round"/><path d="M86 58.5Q93 61 99 57" fill="none" stroke="#7a1e00" stroke-width="1.6" stroke-linecap="round"/></g>' +
     '<path d="M84 49Q98 46 103 51Q100.5 55.5 85 55Z" fill="#ff9a1f"/>' +
     '<g class="bd-jaw"><path d="M85 55Q98 55.5 101.5 55Q97.5 61 86 59.5Z" fill="#e3700f"/></g>' +
     '<g class="bd-scuff"><path d="M30 93C34 90 41 91 44 95C41 99 34 100 30 97Z" fill="#7a5a3c" opacity=".35"/><path d="M32 94.5l8 1.5M33 97l6 1" stroke="#7a5a3c" stroke-width="1.1" stroke-linecap="round" opacity=".55"/></g>' +
@@ -318,14 +308,8 @@ function birdDraw() {
 function birdPlace() {
   var w = document.getElementById('bird'); if (!w) return;
   var b = birdCfg(), answering = !!(run && app.querySelector('.qcard')), inExam = !!(exam && document.querySelector('.bar') && !app.querySelector('.sum-top'));
-  var evil = !!(run && !inExam && app.querySelector('.stage .qcard.lava'));
-  var hide = !(b.show || songWantsDuck()) || inExam || (answering && !w._peek && ((window.innerWidth < 760 && !evil) || document.documentElement.classList.contains('docked')));
+  var hide = !(b.show || songWantsDuck()) || inExam || (answering && !w._peek && (window.innerWidth < 760 || document.documentElement.classList.contains('docked')));
   w.hidden = hide;
-  if (evil !== !!w._evil) {
-    w._evil = evil; w.classList.toggle('evil', evil);
-    var bub = w.querySelector('.bird-bub');
-    if (evil && !hide && bub) { bub.textContent = 'Hehehe. Good luck.'; bub.classList.add('on'); clearTimeout(bub._t); bub._t = setTimeout(function () { bub.classList.remove('on'); }, 1700); }
-  }
   if (hide) return;
   var bar = document.querySelector('.bar'), bottom = (bar ? bar.offsetHeight : 0) + 10;
   var cd = document.querySelector('.candle'), left = false;

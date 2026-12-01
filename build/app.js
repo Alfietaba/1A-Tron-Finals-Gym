@@ -4,17 +4,16 @@
 var PRAISE = ['Correct.', 'Nailed it.', 'Clean.', 'Exactly.', 'Yes.', 'That is it.'];
 COURSES.forEach(function (c) {
   c.QBY = {};
-  c.XQ = c.XQ || [];
-  c.Q.concat(c.XQ).forEach(function (q) { c.QBY[q.id] = q; });
+  c.Q.forEach(function (q) { c.QBY[q.id] = q; });
   c.TBY = {};
   c.topics.forEach(function (t) { c.TBY[t.id] = t; });
   rankDiff(c);
 });
-/* ---------- difficulty: 1 very easy, 2 easy, 3 medium, 4 hard, 5 extreme ----------
+/* ---------- difficulty: 1 very easy, 2 easy, 3 medium, 4 hard ----------
    A question can set d itself. The rest are scored on how much work they take (kind of question,
    number of answers, length of the worked solution, exam-style source) and ranked inside their unit,
-   so every unit runs from very easy to hard. Extreme (5) is only the locked questions in c.XQ. */
-var DIFF = ['', 'Very easy', 'Easy', 'Medium', 'Hard', 'Extreme'];
+   so every unit runs from very easy to hard. */
+var DIFF = ['', 'Very easy', 'Easy', 'Medium', 'Hard'];
 function plainLen(s) { return String(s || '').replace(/<[^>]+>/g, '').replace(/[\u0001-\u0004]/g, '').length; }
 function diffScore(q) {
   var base = { mc: 1, txt: 1.6, order: 1.6, num: 2, proof: 2.2, multi: 2.4 }[q.type];
@@ -47,58 +46,7 @@ function rankDiff(c) {
     qs.forEach(function (q, r) { var f = (r + 0.5) / qs.length; q.d = f < 0.2 ? 1 : f < 0.55 ? 2 : f < 0.85 ? 3 : 4; delete q._ds; });
   });
 }
-/* the lava cracks of an extreme question: a handful of fractures break in from the card's edge, each a jagged,
-   tapering seam with a fork or two, drawn in real pixels (redrawn if the card changes size) */
-function lavaHTML(seed) { return '<div class="lava-fx fresh" aria-hidden="true" data-seed="' + esc(seed) + '"><svg></svg></div>'; }
-function lavaDraw(fx) {
-  var W = fx.clientWidth, H = fx.clientHeight; if (!W || !H) return;
-  if (fx._w === W && fx._h === H) return;
-  var first = fx._w == null; fx._w = W; fx._h = H;
-  var seed = fx.getAttribute('data-seed') || 'x', x = 7;
-  for (var i = 0; i < seed.length; i++) x = (x * 31 + seed.charCodeAt(i)) >>> 0;
-  function r() { x = (x * 1103515245 + 12345) >>> 0; return (x >>> 8) / 16777216; }
-  var P = 2 * (W + H), n = Math.max(4, Math.min(7, Math.round(P / 420))), scale = Math.min(1, Math.min(W, H) / 320);
-  var segs = [], embers = '';
-  function at(t) {   /* point on the edge at perimeter fraction t, with the inward direction */
-    var d = t * P;
-    if (d < W) return [d, 0, Math.PI / 2];
-    if ((d -= W) < H) return [W, d, Math.PI];
-    if ((d -= H) < W) return [W - d, H, -Math.PI / 2];
-    d -= W; return [0, H - d, 0];
-  }
-  function crack(x0, y0, dir, len, w0, delay0, depth) {
-    var px = x0, py = y0, a = dir, s = 0, forks = 0;
-    while (s < len) {
-      var step = 8 + r() * 8, nx, ny;
-      a = 0.65 * (a + (r() - 0.5) * 1.1) + 0.35 * dir;
-      nx = px + Math.cos(a) * step; ny = py + Math.sin(a) * step;
-      var w = w0 * (1 - 0.82 * s / len);
-      segs.push({ x1: px, y1: py, x2: nx, y2: ny, w: w, d: delay0 + 0.55 * s / len });
-      s += step; px = nx; py = ny;
-      if (depth < 1 && forks < 2 && s > len * 0.2 && s < len * 0.8 && r() < 0.3) {
-        forks++;
-        crack(px, py, a + (r() < 0.5 ? -1 : 1) * (0.5 + r() * 0.5), (len - s) * (0.45 + r() * 0.3), w * 0.75, delay0 + 0.55 * s / len, depth + 1);
-      }
-    }
-  }
-  for (var k = 0; k < n; k++) {
-    var e = at(((k + 0.5 + (r() - 0.5) * 0.7) / n + 1) % 1);
-    var len = (26 + r() * 48) * scale + 14;   /* short, and angled along the edge, so the cracks stay in the margin */
-    crack(e[0], e[1], e[2] + (r() < 0.5 ? -1 : 1) * (0.45 + r() * 0.55), len, 3 + r() * 1.2, k * 0.09, 0);
-    if (k % 2 === 0) embers += '<span class="ember" style="left:' + e[0].toFixed(0) + 'px;top:' + e[1].toFixed(0) + 'px;animation-delay:' + (r() * 2.4).toFixed(2) + 's;--ex:' + ((r() - 0.5) * 26).toFixed(0) + 'px"></span>';
-  }
-  function layer(cls, wm, wa) {
-    return segs.map(function (g) { return '<path class="' + cls + '" style="--d:' + g.d.toFixed(2) + 's" stroke-width="' + (g.w * wm + wa).toFixed(2) + '" d="M' + g.x1.toFixed(1) + ' ' + g.y1.toFixed(1) + 'L' + g.x2.toFixed(1) + ' ' + g.y2.toFixed(1) + '"/>'; }).join('');
-  }
-  fx.classList.toggle('fresh', first);
-  fx.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' + layer('lv-rock', 1.7, 1.6) + layer('lv-glow', 2.4, 3) + layer('lv-core', 0.75, 0.3) + '</svg>' + embers;
-}
-function diffTag(q) { var d = q.d || 3; return '<span class="dif d' + d + '" title="Difficulty: ' + DIFF[d] + '"><i aria-hidden="true">' + [1, 2, 3, 4, 5].map(function (k) { return '<b' + (k <= d ? ' class="on"' : '') + '></b>'; }).join('') + '</i>' + DIFF[d] + '</span>'; }
-/* ---------- extreme questions unlock per unit at 50% ---------- */
-var XT_AT = 0.5;
-function xqOf(c, tid) { return (c.XQ || []).filter(function (q) { return !tid || q.t === tid; }); }
-function xOpen(c, tid) { return mastery(tid, c) >= XT_AT; }
-function openXQ(c, tid) { return xqOf(c, tid).filter(function (q) { return xOpen(c, q.t); }); }
+function diffTag(q) { var d = q.d || 3; return '<span class="dif d' + d + '" title="Difficulty: ' + DIFF[d] + '"><i aria-hidden="true">' + [1, 2, 3, 4].map(function (k) { return '<b' + (k <= d ? ' class="on"' : '') + '></b>'; }).join('') + '</i>' + DIFF[d] + '</span>'; }
 var CBY = {};
 COURSES.forEach(function (c) { CBY[c.id] = c; });
 var CUR = null;
@@ -336,7 +284,7 @@ function spread(list) {
   return out;
 }
 function pickSmart(n, tid) {
-  var pool = (tid ? CUR.Q.filter(function (q) { return q.t === tid; }) : coreQ()).concat(openXQ(CUR, tid));
+  var pool = tid ? CUR.Q.filter(function (q) { return q.t === tid; }) : coreQ();
   var due = dueIds(pool).slice(0, tid ? n : Math.ceil(n * 0.6));
   var used = {}; due.forEach(function (q) { used[q.id] = 1; });
   var unseen = shuffle(pool.filter(function (q) { return !CUR.S.q[q.id] && !used[q.id]; }));
@@ -392,7 +340,6 @@ var Snd = {
     this.tone(f, 0, 0.14, 'triangle', 0.16); this.tone(f * 1.5, 0.07, 0.22, 'triangle', 0.13);
   },
   half: function () { this.init(); this.tone(440, 0, 0.16, 'triangle', 0.12); this.tone(415, 0.1, 0.2, 'triangle', 0.1); },
-  rumble: function () { this.init(); this.tone(78, 0, 0.7, 'sawtooth', 0.05, 38); this.tone(55, 0.12, 0.8, 'square', 0.025, 30); },
   bad: function () { this.init(); this.tone(210, 0, 0.3, 'sawtooth', 0.07, 105); },
   level: function () { var self = this; this.init(); [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { self.tone(f, i * 0.09, 0.3, 'triangle', 0.15); }); },
   done: function () { var self = this; this.init(); [659.25, 783.99, 987.77].forEach(function (f, i) { self.tone(f, i * 0.1, 0.35, 'sine', 0.14); }); },
@@ -486,12 +433,6 @@ function qCard(q, o) {
   root.appendChild(h('div', 'qmeta', '<span class="tag">' + T.sec + '</span><span>' + T.name + '</span>' + (mode === 'exam' ? '' : diffTag(q))));
   var body = h('div', 'qbody'); root.appendChild(body);
   var api = { el: root, locked: false, onChange: null, onEnter: null, hinted: false };
-  if (q.d === 5 && mode === 'practice') {
-    root.classList.add('lava'); root.insertAdjacentHTML('beforeend', lavaHTML(q.id)); Snd.rumble();
-    var lfx = root.querySelector('.lava-fx');
-    if (window.ResizeObserver) { var lro = new ResizeObserver(function () { if (!root.isConnected) { lro.disconnect(); return; } lavaDraw(lfx); }); lro.observe(root); }
-    else setTimeout(function () { lavaDraw(lfx); }, 0);
-  }
 
   if (q.type === 'draw') {
     drawCard(q, o, body, api, st, mode);
@@ -1117,19 +1058,6 @@ function calIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path f
 function boltIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>'; }
 
 /* ---------- COURSE HOME ---------- */
-/* a red lightning bolt after the unit's name opens its extreme question; grey until the unit is 50% mastered */
-function xtBolt(c, t) {
-  if (!xqOf(c, t.id).length) return '';
-  var open = xOpen(c, t.id), lab = open ? 'Extreme question' : 'Extreme question, unlocks at 50%';
-  return '<span class="xt-bolt' + (open ? '' : ' locked') + '" data-xtb="' + t.id + '" title="' + lab + '">' + xtIcon() + '<span class="sr">, ' + lab + '</span></span>';
-}
-function xtGo(tid) {
-  var T = CUR.TBY[tid];
-  Snd.tap();
-  if (!xOpen(CUR, tid)) { toast('Get ' + T.name + ' to 50% to unlock its extreme question' + (xqOf(CUR, tid).length > 1 ? 's' : '')); return; }
-  startRun(shuffle(xqOf(CUR, tid)).map(function (q) { return q.id; }), 'drill');
-}
-function xtIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z"/></svg>'; }
 function showHome(c) {
   if (c) CUR = c;
   dropBars(); leaveQuestions(); clearTimer(); run = null; exam = null;
@@ -1141,7 +1069,7 @@ function showHome(c) {
     var qs = CUR.Q.filter(function (q) { return q.t === t.id; });
     var pips = qs.map(function (q) { var r = CUR.S.q[q.id]; return '<i class="pip p' + (r ? r.b : 0) + '"></i>'; }).join('');
     var nx = CUR.nextTut && CUR.nextTut.topics.indexOf(t.id) >= 0;
-    return '<div class="topic-w' + (nx ? ' next' : '') + '"><button class="topic' + (t.extra ? ' extra' : '') + (nx ? ' next' : '') + '" type="button" data-topic="' + t.id + '"' + (nx ? ' aria-describedby="nx-note"' : '') + '>' + (nx ? '<span class="nx-tag">Next tutorial</span>' : '') + '<div class="row"><span class="sec">' + t.sec + '</span><span class="pct">' + Math.round(mastery(t.id) * 100) + '%</span></div><div class="tn">' + t.name + xtBolt(CUR, t) + '</div>' +
+    return '<div class="topic-w' + (nx ? ' next' : '') + '"><button class="topic' + (t.extra ? ' extra' : '') + (nx ? ' next' : '') + '" type="button" data-topic="' + t.id + '"' + (nx ? ' aria-describedby="nx-note"' : '') + '>' + (nx ? '<span class="nx-tag">Next tutorial</span>' : '') + '<div class="row"><span class="sec">' + t.sec + '</span><span class="pct">' + Math.round(mastery(t.id) * 100) + '%</span></div><div class="tn">' + t.name + '</div>' +
       (t.extra ? '<div class="xt">' + t.extra + '</div>' : '') + '<div class="pips" aria-hidden="true">' + pips + (genBy[t.id] ? '<span class="gen-n" title="Question generators">+' + infIcon() + '</span>' : '') + '</div></button>' + vidBtnHTML(CUR, t) + '</div>';
   }).join('');
   var mockSub = CUR.mock.sections.map(function (s) { return (s.n || s.lps.length) + ' ' + s.short; }).join(' + ') + ', timed';
@@ -1176,10 +1104,7 @@ function showHome(c) {
   bindToggles();
   document.getElementById('gym').addEventListener('click', function () { Snd.tap(); showGym(); });
   app.querySelectorAll('[data-topic]').forEach(function (b) {
-    b.addEventListener('click', function (e) {
-      if (e.target.closest && e.target.closest('[data-xtb]')) { xtGo(b.getAttribute('data-topic')); return; }
-      Snd.tap(); startRun(pickSmart(10, b.getAttribute('data-topic')), 'drill');
-    });
+    b.addEventListener('click', function () { Snd.tap(); startRun(pickSmart(10, b.getAttribute('data-topic')), 'drill'); });
   });
   app.querySelectorAll('[data-vids]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); showVideos(CUR, b.getAttribute('data-vids')); }); });
   app.querySelector('[data-act="smart"]').addEventListener('click', function () { Snd.tap(); startRun(pickSmart(10), 'smart'); });
@@ -1922,7 +1847,7 @@ function infPick() {
   var P = wpick(run.pools, function (p) { return p.w; }), c = P.c;
   CUR = c;
   var recent = {}; run.recent.forEach(function (id) { recent[id] = 1; });
-  var bank = c.Q.concat(openXQ(c)).filter(function (q) { return P.tops.indexOf(q.t) >= 0 && !recent[q.id]; });
+  var bank = c.Q.filter(function (q) { return P.tops.indexOf(q.t) >= 0 && !recent[q.id]; });
   var gens = (c.gens || []).filter(function (g) { return P.tops.indexOf(g.t) >= 0 && infGenOK(c, g.t); });
   /* with the setting on, generated questions mix in from the start, about one in three */
   if (G.infGen && gens.length && Math.random() < 1 / 3) { var g0 = genItem(c, gens, false); if (g0) return g0; }
