@@ -311,9 +311,136 @@ function drawCard(q, o, body, api, st, mode) {
 
   if (q.kind === 'label') {
     var pool = drawPool(q);
-    var reuse = !!q.palette;   /* palette chips stay in the bank after use and keep their order */
-    if (!st.order || st.order.length !== pool.length) st.order = reuse ? pool.map(function (_, i) { return i; }) : shuffle(pool.map(function (_, i) { return i; }));
+    var reuse = !!q.palette;   /* palette chips stay in the bank after use */
+    var ids = function (n) { var a = []; for (var k = 0; k < n; k++) a.push(k); return a; };
+    /* the word bank is shuffled, except a plain True / False pair */
+    if (!st.order || st.order.length !== pool.length) st.order = pool.join('|') === 'True|False' ? ids(pool.length) : shuffle(ids(pool.length));
     var armChip = null, armSlot = null, marks = null, hasFig = !!q.svg;
+    /* the rows are shuffled too, unless they are numbered (pins on a picture, "1." or "(1)" blanks) or must stay in order (q.inOrder: steps of one procedure) */
+    var numbered = hasFig || q.targets.every(function (t) { return /^\s*(\d+[.)]|\(\d+\)|blank \(\d+\)|step \d+)/i.test(String(t[0]).replace(/<[^>]+>/g, '')); });
+    if (!st.rows || st.rows.length !== q.targets.length) st.rows = numbered || q.inOrder ? ids(q.targets.length) : shuffle(ids(q.targets.length));
+
+    /* only two answers (True / False, Belts / Chains...): drag each item into one of two boxes instead of using a two-word bank */
+    if (!hasFig && pool.length === 2) {
+      var armI = null, smk = null, sdrag = null, sdragged = false, plainOf = function (i) { var t = String(q.targets[i][0]).replace(/<[^>]+>/g, ''); return t.length > 60 ? t.slice(0, 57) + '…' : t; };
+      body.appendChild(h('div', 'pf-lab sr-lab', 'Drag each one into the right box, or tap it and then the box'));
+      var tray = h('div', 'sr-tray'), bins = h('div', 'sr-bins'); tray.setAttribute('data-bin', 'tray');
+      body.appendChild(tray); body.appendChild(bins);
+      var itemH = function (i) {
+        var cls = 'sr-item' + (armI === i ? ' arm' : '') + (sdrag && sdrag.on && sdrag.i === i ? ' lift' : '') + (smk ? (smk[i] ? ' ok' : ' no') : '');
+        return '<button type="button" class="' + cls + '" data-item="' + i + '"' + (api.locked ? ' disabled' : '') + ' aria-pressed="' + (armI === i) + '">' + fmt(q.targets[i][0]) +
+          (smk && !smk[i] ? '<span class="sr-fix">' + fmt(q.targets[i][1]) + '</span>' : '') + '</button>';
+      };
+      var paintS = function () {
+        var left = st.rows.filter(function (i) { return R.map[i] == null; });
+        tray.innerHTML = left.map(itemH).join('') || (api.locked ? '' : '<span class="sr-ph">All sorted. Drag one back here to take it out.</span>');
+        tray.classList.toggle('empty', !left.length); tray.hidden = api.locked && !left.length;
+        bins.innerHTML = st.order.map(function (pi) {
+          var mine = st.rows.filter(function (i) { return R.map[i] === pi; });
+          return '<div class="sr-bin" data-bin="' + pi + '"><button type="button" class="sr-head" data-bin="' + pi + '"' + (api.locked ? ' disabled' : '') + '>' + fmt(pool[pi]) + '</button>' +
+            mine.map(itemH).join('') + (mine.length || api.locked ? '' : '<span class="sr-ph">' + (armI != null ? 'Tap to put it here' : 'Drop here') + '</span>') + '</div>';
+        }).join('');
+        bins.classList.toggle('ready', armI != null);
+      };
+      var place = function (i, bin) { R.map[i] = bin === 'tray' ? null : +bin; armI = null; Snd.tap(); fire(); paintS(); };
+      body.addEventListener('click', function (ev) {
+        if (sdragged) { sdragged = false; return; }
+        if (api.locked) return;
+        var it = ev.target.closest('[data-item]'), bn = ev.target.closest('[data-bin]');
+        if (it) { var i = +it.getAttribute('data-item'); armI = armI === i ? null : i; Snd.tap(); paintS(); return; }
+        if (bn && armI != null) place(armI, bn.getAttribute('data-bin'));
+      });
+      /* dragging: a mouse picks an item up as soon as it moves; a finger holds still for a moment first, so swiping over the items still scrolls the page */
+      var sAt = function (x, y) { var el = document.elementFromPoint(x, y); el = el && el.closest('[data-bin]'); return el && body.contains(el) ? el.getAttribute('data-bin') : null; };
+      var sMark = function (b) {
+        body.querySelectorAll('.sr-bin.drop, .sr-tray.drop').forEach(function (e) { e.classList.remove('drop'); });
+        var el = b == null ? null : b === 'tray' ? tray : bins.querySelector('.sr-bin[data-bin="' + b + '"]'); if (el) el.classList.add('drop');
+      };
+      var sScroll = function () {
+        if (!sdrag || !sdrag.on) return;
+        var y = sdrag.y, v = y < 70 ? -Math.ceil((70 - y) / 4) : y > innerHeight - 70 ? Math.ceil((y - innerHeight + 70) / 4) : 0;
+        if (v) { window.scrollBy(0, v); sMark(sAt(sdrag.x, y)); }
+        sdrag.raf = requestAnimationFrame(sScroll);
+      };
+      var sLift = function () {
+        if (!sdrag || sdrag.on) return;
+        sdrag.on = true; armI = null;
+        /* no repaint here: on a phone the touch keeps reporting to the item it started on, so it must stay in the page */
+        body.querySelectorAll('.sr-item.arm').forEach(function (e) { e.classList.remove('arm'); });
+        var el = body.querySelector('[data-item="' + sdrag.i + '"]'); if (el) el.classList.add('lift');
+        sdrag.ghost = h('div', 'dw-ghost sr-ghost', esc(plainOf(sdrag.i))); document.body.appendChild(sdrag.ghost);
+        sdrag.ghost.style.left = sdrag.x + 'px'; sdrag.ghost.style.top = sdrag.y + 'px';
+        if (sdrag.touch && typeof buzz === 'function') buzz(12);
+        sdrag.raf = requestAnimationFrame(sScroll);
+      };
+      var sStop = function () {
+        window.removeEventListener('pointermove', sMove); window.removeEventListener('pointerup', sUp); window.removeEventListener('pointercancel', sCancel);
+        var d = sdrag; sdrag = null; sMark(null); if (!d) return null;
+        clearTimeout(d.hold); if (d.raf) cancelAnimationFrame(d.raf); if (d.ghost) d.ghost.remove();
+        return d;
+      };
+      var sGo = function (x, y) { sdrag.x = x; sdrag.y = y; sdrag.ghost.style.left = x + 'px'; sdrag.ghost.style.top = y + 'px'; sMark(sAt(x, y)); };
+      var sDrop = function (d) {
+        sdragged = true; setTimeout(function () { sdragged = false; }, 0);
+        var to = sAt(d.x, d.y);
+        if (to != null && String(R.map[d.i] == null ? 'tray' : R.map[d.i]) !== to) place(d.i, to); else paintS();
+      };
+      /* mouse or pen: pointer events, picked up as soon as it moves */
+      var sMove = function (ev) {
+        if (!sdrag || ev.pointerId !== sdrag.id) return;
+        if (!sdrag.on) { if (Math.abs(ev.clientX - sdrag.x0) + Math.abs(ev.clientY - sdrag.y0) < 7) return; sdrag.x = ev.clientX; sdrag.y = ev.clientY; sLift(); }
+        ev.preventDefault(); sGo(ev.clientX, ev.clientY);
+      };
+      var sUp = function (ev) { if (!sdrag || ev.pointerId !== sdrag.id) return; var d = sStop(); if (d.on) { d.x = ev.clientX; d.y = ev.clientY; sDrop(d); } };
+      var sCancel = function (ev) { if (sdrag && ev.pointerId === sdrag.id) { var d = sStop(); if (d && d.on) paintS(); } };
+      body.addEventListener('pointerdown', function (ev) {
+        if (ev.pointerType === 'touch' || api.locked || sdrag || ev.button > 0) return;
+        var it = ev.target.closest('[data-item]'); if (!it) return;
+        sdrag = { i: +it.getAttribute('data-item'), x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, id: ev.pointerId, on: false, ghost: null, raf: 0, touch: false, hold: 0 };
+        window.addEventListener('pointermove', sMove, { passive: false }); window.addEventListener('pointerup', sUp); window.addEventListener('pointercancel', sCancel);
+      });
+      /* finger: touch events, picked up after holding still for a moment, so a swipe over the items still scrolls the page */
+      var tOf = function (ev) { if (!sdrag) return null; for (var k = 0; k < ev.changedTouches.length; k++) if (ev.changedTouches[k].identifier === sdrag.id) return ev.changedTouches[k]; return null; };
+      body.addEventListener('touchstart', function (ev) {
+        if (api.locked || sdrag || ev.touches.length !== 1) return;
+        var it = ev.target.closest('[data-item]'); if (!it) return;
+        var t = ev.touches[0];
+        sdrag = { i: +it.getAttribute('data-item'), x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, id: t.identifier, on: false, ghost: null, raf: 0, touch: true, hold: 0 };
+        sdrag.hold = setTimeout(sLift, 230);
+      }, { passive: true });
+      body.addEventListener('touchmove', function (ev) {
+        if (!sdrag || !sdrag.touch) return;
+        var t = tOf(ev); if (!t) return;
+        if (!sdrag.on) { if (Math.abs(t.clientX - sdrag.x0) + Math.abs(t.clientY - sdrag.y0) > 8) sStop(); return; }   /* moved before the hold: it is a scroll */
+        ev.preventDefault(); sGo(t.clientX, t.clientY);
+      }, { passive: false });
+      body.addEventListener('touchend', function (ev) {
+        if (!sdrag || !sdrag.touch || !tOf(ev)) return;
+        var d = sStop(); if (d && d.on) { ev.preventDefault(); sDrop(d); }
+      }, { passive: false });
+      body.addEventListener('touchcancel', function () { if (sdrag && sdrag.touch) { var d = sStop(); if (d && d.on) paintS(); } });
+      body.addEventListener('contextmenu', function (ev) { if (sdrag || ev.target.closest('[data-item]')) ev.preventDefault(); });
+      paintS();
+      hintSlot();
+      api.canSubmit = function () { return R.map.some(function (v) { return v != null; }); };
+      /* Enter before everything is sorted picks up the next unsorted item instead of checking */
+      api.nextEmpty = function () {
+        if (api.locked) return false;
+        var left = st.rows.filter(function (i) { return R.map[i] == null; });
+        if (!left.length) return false;
+        var k = armI != null && left.indexOf(armI) >= 0 ? (left.indexOf(armI) + 1) % left.length : 0;
+        armI = left[k]; paintS();
+        var el = body.querySelector('[data-item="' + armI + '"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        return true;
+      };
+      api.reveal = function (res, giveUp) {
+        api.locked = true; armI = null;
+        smk = res.hits || gradeDraw(q, R).hits;
+        paintS();
+        feedback(res, giveUp, res.ok ? '' : '<div class="muted" style="font-size:.88rem">' + (giveUp ? 'Each one is shown with the box it belongs in.' : smk.filter(Boolean).length + ' of ' + q.targets.length + ' right. The right box is under each red one.') + '</div>');
+      };
+      return;
+    }
     var fig = null;
     if (hasFig) {
       fig = h('div', 'dw-in'); fig.innerHTML = q.svg;
@@ -328,8 +455,8 @@ function drawCard(q, o, body, api, st, mode) {
     var rows = h('div', 'dw-rows'), bank = h('div', 'dw-bank');
     body.appendChild(rows); body.appendChild(h('div', 'pf-lab', q.bank || 'Labels')); body.appendChild(bank);
     var paintL = function () {
-      rows.innerHTML = q.targets.map(function (t, i) {
-        var v = R.map[i], cls = 'dw-slot' + (v != null ? ' full' : '') + (armSlot === i ? ' arm' : '') + (marks ? (marks[i] ? ' ok' : ' no') : '');
+      rows.innerHTML = st.rows.map(function (i) {
+        var t = q.targets[i], v = R.map[i], cls = 'dw-slot' + (v != null ? ' full' : '') + (armSlot === i ? ' arm' : '') + (marks ? (marks[i] ? ' ok' : ' no') : '');
         return '<div class="dw-row">' + (hasFig ? '<span class="dw-n">' + (i + 1) + '</span>' : '<span class="dw-desc">' + fmt(t[0]) + '</span>') +
           '<button type="button" class="' + cls + '" data-slot="' + i + '"' + (api.locked ? ' disabled' : '') + ' aria-label="' + (hasFig ? 'Spot ' + (i + 1) : 'Match') + ': ' + (v != null ? esc(pool[v]) : 'empty') + '">' + (v != null ? fmt(pool[v]) : '<span class="ph">' + (armChip != null ? 'Tap to place' : 'Drag a label here, or tap one then here') + '</span>') + '</button>' +
           (marks && !marks[i] ? '<span class="dw-fix">' + fmt(t[t.length - 1]) + '</span>' : '') + '</div>';
@@ -399,6 +526,16 @@ function drawCard(q, o, body, api, st, mode) {
     paintL();
     hintSlot();
     api.canSubmit = function () { return R.map.some(function (v) { return v != null; }); };
+    /* Enter before every slot is filled moves to the next empty one instead of checking */
+    api.nextEmpty = function () {
+      if (api.locked) return false;
+      var n = st.rows.length, cur = armSlot != null ? st.rows.indexOf(armSlot) : -1, nxt = null;
+      for (var k = 1; k <= n; k++) { var i = st.rows[((cur + k) % n + n) % n]; if (R.map[i] == null) { nxt = i; break; } }
+      if (nxt == null) return false;
+      armSlot = nxt; armChip = null; paintL();
+      var el = body.querySelector('[data-slot="' + nxt + '"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return true;
+    };
     api.reveal = function (res, giveUp) {
       api.locked = true; armChip = armSlot = null;
       marks = res.hits || gradeDraw(q, R).hits;
@@ -443,6 +580,12 @@ function drawCard(q, o, body, api, st, mode) {
     paintF();
     hintSlot();
     api.canSubmit = function () { return !!R.sym || !!String(R.tol || '').trim(); };
+    api.nextEmpty = function () {   /* Enter with the symbol or tolerance still missing goes there first */
+      if (api.locked) return false;
+      if (!R.sym) { var sy = ctl.querySelector('.dw-syms'); if (sy) { nudge(sy); return true; } }
+      if (!String(R.tol || '').trim() && document.activeElement !== tolI) { tolI.focus(); return true; }
+      return false;
+    };
     api.reveal = function (res, giveUp) {
       api.locked = true;
       marksF = giveUp ? null : (res.fields || fcfFields(q, R));

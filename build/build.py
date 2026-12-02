@@ -45,7 +45,7 @@ def main():
     # test build: exposes a few internals on window.__gym so the browser tests can drive the app
     hook = ("window.__gym = { COURSES: COURSES, qCard: qCard, setCur: function (c) { CUR = c; }, showHome: showHome, "
             "showFormula: showFormula, gradeQ: gradeQ, curRun: function () { return run; }, gradeDraw: gradeDraw, drawAnswer: drawAnswer, viewSegs: viewSegs, voxModel: voxModel, partsOf: partsOf, structOf: structOf, G: function () { return G; }, "
-            "candleTick: candleTick, birdSVG: birdSVG, Snd: Snd, quack: quackSound, SONG: SONG, showSong: showSong, songCookie: songCookie, infPick: infPick, infTier: infTier, startInf: startInf, Rand: Rand, genFor: genFor, repeatVariant: repeatVariant, longAns: longAns, choicesOf: choicesOf, exprHTML: exprHTML, gradePart: gradePart, choiceResp: choiceResp, choiceStem: choiceStem, tidyExpr: tidyExpr, pickMock: pickMock, birdReadyLine: birdReadyLine, showGym: showGym };\nshowGym();")
+            "candleTick: candleTick, birdSVG: birdSVG, Snd: Snd, quack: quackSound, SONG: SONG, showSong: showSong, songCookie: songCookie, infPick: infPick, infTier: infTier, startInf: startInf, Rand: Rand, genFor: genFor, repeatVariant: repeatVariant, longAns: longAns, choicesOf: choicesOf, exprHTML: exprHTML, gradePart: gradePart, choiceResp: choiceResp, choiceStem: choiceStem, tidyExpr: tidyExpr, pickMock: pickMock, birdReadyLine: birdReadyLine, showGym: showGym, startRun: startRun };\nshowGym();")
     test = page.replace('\nshowGym();\n', '\n' + hook + '\n')
     assert test != page, 'could not find the start-up call to hook into'
     shell = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1">'

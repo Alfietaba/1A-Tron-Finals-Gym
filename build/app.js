@@ -648,6 +648,11 @@ function qCard(q, o) {
       body.appendChild(hb);
     }
     api.canSubmit = function () { return st.resp.built.length > 0; };
+    api.nextEmpty = function () {   /* Enter before every step is placed points at the next tile instead of checking */
+      if (api.locked || st.resp.built.length >= steps.length) return false;
+      if (!pool.querySelector('.tile')) return false;
+      nudge(pool); return true;
+    };
     api.reveal = function (res, giveUp) {
       api.locked = true;
       if (giveUp) st.resp.built = [];
@@ -679,6 +684,7 @@ function qCard(q, o) {
     inp.addEventListener('input', function () { st.resp = inp.value; if (api.onChange) api.onChange(); });
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (api.onEnter) api.onEnter(); } });
     api.canSubmit = function () { return inp.value.trim() !== ''; };
+    api.nextEmpty = function () { if (api.locked || inp.value.trim() !== '') return false; inp.focus(); return true; };
     api.focus = function () { inp.focus(); };
     api.reveal = function (res, giveUp) {
       api.locked = true; inp.disabled = true;
@@ -737,8 +743,7 @@ function qCard(q, o) {
         inp2.addEventListener('keydown', function (e) {
           if (e.key !== 'Enter') return;
           e.preventDefault();
-          var all2 = [].slice.call(root.querySelectorAll('input.cell')), pos = all2.indexOf(inp2);
-          if (pos < all2.length - 1) all2[pos + 1].focus(); else if (api.onEnter) api.onEnter();
+          if (api.onEnter) api.onEnter();   /* goes to the next empty box, or checks once every box is filled */
         });
       });
       body.appendChild(blk2);
@@ -746,6 +751,22 @@ function qCard(q, o) {
     });
     api.canSubmit = function () { return grids.every(function (x) { return x.ch ? !!(st.resp[x.pi] && st.resp[x.pi].length) : x.g.inputs.every(function (i) { return i.value.trim() !== ''; }); }); };
     api.focus = function () { var f = grids.filter(function (x) { return x.g.inputs[0]; })[0]; if (f) f.g.inputs[0].focus(); };
+    /* Enter before every part is answered moves to the next empty box (or unanswered choice list) after the current one */
+    api.nextEmpty = function () {
+      if (api.locked) return false;
+      var F = [];
+      grids.forEach(function (x) {
+        if (x.ch) F.push({ el: x.ch[0].parentNode, all: x.ch.concat([x.ch[0].parentNode]), empty: !(st.resp[x.pi] && st.resp[x.pi].length), list: true });
+        else x.g.inputs.forEach(function (i) { F.push({ el: i, all: [i], empty: i.value.trim() === '' }); });
+      });
+      var a = document.activeElement, cur = -1;
+      F.forEach(function (f, k) { if (f.all.indexOf(a) >= 0) cur = k; });
+      for (var k = 1; k <= F.length; k++) {
+        var f = F[((cur + k) % F.length + F.length) % F.length];
+        if (f.empty) { if (f.list) nudge(f.el); else { f.el.focus(); if (f.el.scrollIntoView) f.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return true; }
+      }
+      return false;
+    };
     api.reveal = function (res, giveUp) {
       api.locked = true;
       grids.forEach(function (x, pi) {
@@ -832,6 +853,15 @@ document.addEventListener('keydown', function (e) {
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
   keyFn(e, tag === 'BUTTON' || tag === 'SUMMARY');
 });
+/* point at a part of the question that still needs an answer, without choosing anything in it (Enter on a focused button would pick it) */
+function nudge(el) {
+  if (!el) return;
+  if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+  try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+  if (el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge');
+  setTimeout(function () { el.classList.remove('nudge'); }, 1000);
+}
 function practiceKeys(card, main) {
   return function (e, onBtn) {
     if (!main.isConnected) return;
@@ -841,7 +871,10 @@ function practiceKeys(card, main) {
     if (idx >= 0 && opts[idx] && !opts[idx].disabled) { e.preventDefault(); opts[idx].click(); return; }
     if (k === 'h') { var hb = card.el.querySelector('.hint-btn'); if (hb) { e.preventDefault(); hb.click(); } return; }
     if (k === 'f' && CUR && CUR.formula) { e.preventDefault(); toggleDock(); return; }
-    if (k === 'enter' && !onBtn && !main.disabled) { e.preventDefault(); main.click(); }
+    if (k === 'enter' && !onBtn) {
+      if (card.nextEmpty && card.nextEmpty()) { e.preventDefault(); return; }   /* not finished: go to the next empty box first */
+      if (!main.disabled) { e.preventDefault(); main.click(); }
+    }
   };
 }
 
@@ -1827,7 +1860,7 @@ function runNext() {
     if (Date.now() - qArm < 2500) { cleanup(); showHome(); } else { qArm = Date.now(); q0.textContent = 'Tap to confirm'; setTimeout(function () { if (q0.isConnected) q0.textContent = 'Quit'; }, 2500); }
   });
   card.onChange = function () { if (!answered) main.disabled = !card.canSubmit(); };
-  card.onEnter = function () { if (!answered && card.canSubmit()) submit(false); };
+  card.onEnter = function () { if (answered) return; if (card.nextEmpty && card.nextEmpty()) return; if (card.canSubmit()) submit(false); };
   stuck.addEventListener('click', function () { if (!answered) submit(true); });
   main.addEventListener('click', function () { if (!answered) submit(false); else { cleanup(); run.i++; runNext(); } });
   keyFn = practiceKeys(card, main);
@@ -2145,7 +2178,7 @@ function infNext() {
     else { qArm = Date.now(); q0.textContent = 'Tap to end'; setTimeout(function () { if (q0.isConnected) q0.textContent = 'End'; }, 2500); }
   });
   card.onChange = function () { if (!answered) main.disabled = !card.canSubmit(); };
-  card.onEnter = function () { if (!answered && card.canSubmit()) submit(false); };
+  card.onEnter = function () { if (answered) return; if (card.nextEmpty && card.nextEmpty()) return; if (card.canSubmit()) submit(false); };
   stuck.addEventListener('click', function () { if (!answered) submit(true); });
   main.addEventListener('click', function () { if (!answered) submit(false); else { dropBars(); infNext(); } });
   keyFn = practiceKeys(card, main);

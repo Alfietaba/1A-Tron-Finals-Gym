@@ -10,7 +10,9 @@ ANSWER = """(right) => {
   if (q.type === 'mc') { const want = right ? q.a : (q.a + 1) % q.opts.length; [...card.querySelectorAll('.opt')].find(b => b._i === want).click(); return 'mc'; }
   if (q.type === 'draw') {
     if (!right || q.kind !== 'label') { document.querySelector('.bar .link').click(); return 'giveup'; }
-    q.targets.forEach((t, i) => { const lab = t[t.length - 1], chip = [...card.querySelectorAll('.dw-chip')].find(c => c.textContent.trim() === lab); if (chip) { chip.click(); card.querySelector('[data-slot="' + i + '"]').click(); } });
+    q.targets.forEach((t, i) => { const lab = t[t.length - 1];
+      if (card.querySelector('.sr-bins')) { const it = card.querySelector('[data-item="' + i + '"]'), bx = [...card.querySelectorAll('.sr-head')].find(c => c.textContent.trim() === lab); if (it && bx) { it.click(); bx.click(); } return; }   /* two answers: sort into boxes */
+      const chip = [...card.querySelectorAll('.dw-chip')].find(c => c.textContent.trim() === lab); if (chip) { chip.click(); card.querySelector('[data-slot="' + i + '"]').click(); } });
     document.querySelector('.bar .btn.wide').click(); return 'draw';
   }
   if (!right || q.type === 'proof' || q.type === 'order') { document.querySelector('.bar .link').click(); return 'giveup'; }

@@ -1360,6 +1360,30 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .dw-pin, .dw-spot { position: absolute; transform: translate(-50%, -50%); }
 .dw-pin { width: 1.65rem; height: 1.65rem; border-radius: 50%; border: 2px solid var(--brand); background: var(--surface); color: var(--brand); font: 700 .82rem/1 var(--font-ui); display: grid; place-items: center; cursor: pointer; padding: 0; box-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
 .dw-pin.full { background: var(--brand); color: var(--brand-ink); }
+.nudge { animation: nudge .9s ease-out; border-radius: .7rem; outline: none; }
+@keyframes nudge { 0% { box-shadow: 0 0 0 0 var(--brand-soft); } 30% { box-shadow: 0 0 0 6px var(--brand-soft); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .nudge { animation: none; box-shadow: 0 0 0 4px var(--brand-soft); } }
+/* sort into two boxes: used when a labelling question has only two answers */
+.sr-lab { margin-top: .55rem; }
+.sr-tray { display: grid; gap: .4rem; margin: .3rem 0 .65rem; border-radius: .8rem; }
+.sr-tray.empty { min-height: 2.6rem; border: 2px dashed var(--rule); place-items: center; padding: .3rem .6rem; }
+.sr-bins { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; align-items: start; }
+.sr-bin { display: flex; flex-direction: column; gap: .35rem; min-height: 7rem; padding: .4rem; border: 2px dashed var(--rule); border-radius: .9rem; background: var(--surface); }
+.sr-bins.ready .sr-bin { border-color: var(--brand); }
+.sr-bin.drop, .sr-tray.drop { border-color: var(--brand); border-style: solid; box-shadow: 0 0 0 4px var(--brand-soft); }
+.sr-head { border: 0; display: block; width: 100%; text-align: center; font: 700 .92rem/1.2 var(--font-ui); color: var(--brand); background: var(--brand-soft); border-radius: .6rem; padding: .5rem .4rem; cursor: pointer; }
+.sr-head:disabled { cursor: default; }
+.sr-ph { color: var(--muted); font-size: .8rem; text-align: center; margin: auto 0; padding: .4rem 0; }
+.sr-item { text-align: left; border: 2px solid var(--rule); background: var(--surface); border-radius: .7rem; padding: .45rem .65rem; font: 500 .9rem/1.35 var(--font-ui); color: var(--ink); cursor: grab; box-shadow: 0 2px 0 var(--rule); touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.sr-bin .sr-item { font-size: .84rem; padding: .4rem .55rem; }
+.sr-item:hover:not(:disabled) { border-color: var(--brand); }
+.sr-item.arm { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+.sr-item.lift { opacity: .4; }
+.sr-item.ok { border-color: var(--good); background: var(--good-soft); } .sr-item.no { border-color: var(--bad); background: var(--bad-soft); }
+.sr-item:disabled { cursor: default; color: var(--ink); }
+.sr-fix { display: block; margin-top: .25rem; font-size: .8rem; font-weight: 700; color: var(--good); }
+.sr-fix::before { content: "→ "; }
+.dw-ghost.sr-ghost { max-width: min(18rem, 80vw); white-space: normal; border-radius: .7rem; text-align: left; font-weight: 500; }
 @media (max-width: 480px) { .dw-pin { width: 1.4rem; height: 1.4rem; font-size: .72rem; } }
 .dw-pin.arm { box-shadow: 0 0 0 4px var(--brand-soft); }
 .dw-pin.ok { background: var(--good); border-color: var(--good); color: #fff; } .dw-pin.no { background: var(--bad); border-color: var(--bad); color: #fff; }
@@ -10408,7 +10432,8 @@ mc("fq-c4e", "fq", "<b>EGAD | GD&T:</b> Amogh submitted the following drawing fo
 draw("fq-c5", "fq", "label", "<b>EGAD | SOLIDWORKS [5 Marks]:</b> Examine the isometric view of the following CAD model. A step-by-step guide is provided below indicating how this model was created. Fill in the blanks in the provided list with either a sketch or feature that can be used to recreate the same part in SolidWorks. Only describe one sketch or feature in each step that requires it." + timg("fq-cad", "Wireframe isometric of a vertical hexagonal post and a horizontal hexagonal post crossing at the top, with a ring (torus) passing through holes in both posts.", "md") + "<ol><li>Sketch a <b>(1) ______</b> on the Top plane centered around the origin</li><li>Perform a “Blind” <b>(2) ______</b> boss/base to create the vertical post (with the origin at the top center of the post)</li><li>Sketch another hexagon on the right plane centered around the origin</li><li>Perform a “<b>(3) ______</b>” extruded boss/base to create the top horizontal post</li><li>Sketch a circle on the Right plane</li><li>Create a reference axis using the Top and Right planes as your reference</li><li>Perform a “Blind” revolved cut about your reference axis to create the holes through both posts</li><li>Sketch a smaller circle on the right plane that is <b>(4) ______</b> to the circle sketched in Step 5</li><li>Perform a “Blind” <b>(5) ______</b> about your reference axis to create the ring going through the holes on both posts</li></ol>",
   { targets: [["Blank (1), step 1", "Hexagon"], ["Blank (2), step 2", "Extruded"], ["Blank (3), step 4", "Mid Plane"], ["Blank (4), step 8", "Concentric"], ["Blank (5), step 9", "Revolved boss/base"]],
     extra: ["Circle", "Through All", "Tangent", "Revolved cut"],
-    hint: "Step 3 says “another hexagon”, and the horizontal post sticks out on both sides of the Right plane." },
+    hint: "Step 3 says “another hexagon”, and the horizontal post sticks out on both sides of the Right plane.",
+    inOrder: true },
   "(1) The posts are hexagonal, and step 3 sketches “another hexagon”, so step 1 is a hexagon (a polygon with 6 sides). (2) A blind extruded boss/base makes the vertical post. (3) The horizontal post is sketched on the Right plane through the origin and sticks out equally on both sides, so it is a Mid Plane extrude. (4) The ring’s cross-section circle shares the centre of the hole circle from step 5: concentric. (5) Revolving that circle about the axis adds material all the way round: a revolved boss/base makes the ring."),
 mc("fq-c6a", "fq", "<b>DCAP | ACTUATORS [2 Marks]:</b> Review the following signal provided below. Name the type of signal." + timg("fq-pwm", "A square wave switching between 0 and 2: on for half of each 2-unit period from 0 to 6, then on for only a quarter of each period from 6 to 10."),
   ["PWM (pulse width modulation)", "An analog sine wave (AC)", "Direct current (steady DC)", "PPM (pulse position modulation)"], 0,
@@ -10743,19 +10768,22 @@ draw("rv-make1", "r3", "label", "How would you make this part in SolidWorks? Dra
   { bank: "SolidWorks features",
     targets: [["1. Make one disc, dish included, from a sketch of half its cross-section", "Revolved Boss/Base"], ["2. Copy that disc 5 times along a straight line", "Linear Pattern"]],
     palette: ["Extruded Boss/Base", "Revolved Boss/Base", "Swept Boss/Base", "Lofted Boss/Base", "Boundary Boss/Base", "Extruded Cut", "Hole Wizard", "Revolved Cut", "Swept Cut", "Lofted Cut", "Boundary Cut", "Fillet", "Chamfer", "Linear Pattern", "Circular Pattern", "Mirror", "Rib", "Draft", "Shell", "Wrap", "Intersect", "Combine", "Reference Plane", "Reference Axis"],
-    hint: "One sketch of half the profile, spun about a centreline, makes a round part with a dish in one go." },
+    hint: "One sketch of half the profile, spun about a centreline, makes a round part with a dish in one go.",
+    inOrder: true },
   "Revolve half the cross-section of one disc (dish included) about a centreline, then use a linear pattern to make 5 copies along a line, spaced closer than the diameter so they overlap. The session’s answer:" + timg("rv-make1-ans", "Feature tree: Revolve1 (Sketch1), Plane1, LPattern1.", "sm"), { sl: [66, 67] }),
 draw("rv-make2", "r3", "label", "How would you make this part in SolidWorks? Drag a feature onto each step." + timg("rv-make2", "A cone that twists into a narrow top, standing on a ring of cylindrical legs.", "md"),
   { bank: "SolidWorks features",
     targets: [["1. Add a plane above the Top plane to sketch the small top profile on", "Reference Plane"], ["2. Blend the big base circle into the small, twisted top profile", "Lofted Boss/Base"], ["3. Make the legs from circles sketched under the cone", "Extruded Boss/Base"], ["4. Merge the separate bodies into one part", "Combine"]],
     palette: ["Extruded Boss/Base", "Revolved Boss/Base", "Swept Boss/Base", "Lofted Boss/Base", "Boundary Boss/Base", "Extruded Cut", "Hole Wizard", "Revolved Cut", "Swept Cut", "Lofted Cut", "Boundary Cut", "Fillet", "Chamfer", "Linear Pattern", "Circular Pattern", "Mirror", "Rib", "Draft", "Shell", "Wrap", "Intersect", "Combine", "Reference Plane", "Reference Axis"],
-    hint: "A shape that changes from one profile to a different one is a loft, and a loft needs its two sketches on separate planes." },
+    hint: "A shape that changes from one profile to a different one is a loft, and a loft needs its two sketches on separate planes.",
+    inOrder: true },
   "Add a plane, sketch the big base circle and the small top profile on two planes, and loft between them for the twisted cone. Extrude the legs from circles sketched under it, then combine the bodies (the session extrudes once more and combines again). The session’s answer:" + timg("rv-make2-ans", "Feature tree: Plane2, Loft1 (Sketch1, Sketch2), Boss-Extrude1 (Sketch6), Combine1, Boss-Extrude2 (Sketch9), Combine2.", "sm"), { sl: [68, 69] }),
 draw("rv-mate", "r3", "label", "How would you mate this assembly in SolidWorks? It has three parts: a holder (the base, fixed), a pin and a two-holed part. Drag a mate onto each job; a mate can be used more than once." + timg("rv-mate", "A base with a raised half-cylinder, a pin through two side plates, and an arm that swings on the pin.", "md"),
   { bank: "SolidWorks mates",
     targets: [["Holder and pin: line the pin up with the hole in the holder", "Concentric"], ["Holder and pin: stop the pin sliding along that axis", "Coincident"], ["Pin and holder: let it turn only through a set range", "Limit Angle"], ["Pin and two-holed part: put the part’s holes on the pin", "Concentric"], ["Two-holed part and pin: centre the part along the pin", "Width"], ["Two-holed part and holder: limit how far the part swings", "Limit Angle"]],
     palette: ["Coincident", "Parallel", "Perpendicular", "Tangent", "Concentric", "Lock", "Distance", "Angle", "Profile Center", "Symmetric", "Width", "Path Mate", "Linear/Linear Coupler", "Limit Distance", "Limit Angle", "Cam", "Slot", "Hinge", "Gear", "Rack Pinion", "Screw", "Universal Joint"],
-    hint: "Round things on round things share an axis (concentric). Limit mates allow motion only within a range, and width centres a part between two faces." },
+    hint: "Round things on round things share an axis (concentric). Limit mates allow motion only within a range, and width centres a part between two faces.",
+    inOrder: true },
   "Concentric and coincident seat the pin in the holder, and a limit angle restricts its swing. Concentric puts the two-holed part on the pin, width centres it along the pin, and a second limit angle limits how far it rotates. The session’s mates:" + timg("rv-mate-ans", "Mates list: Concentric1, Coincident1 and LimitAngle1 between holder and pin; Concentric3 between pin and two-holed part; Width1 between two-holed part and pin; LimitAngle2 between two-holed part and holder.", "md"), { sl: [73, 74] }),
 draw("rs-76-1", "r4", "label", "Drag the kind of intellectual property protection onto each description.",
   { targets: [["Protects slogans, logos and jingles tied to selling a product, like “I’m lovin’ it”", "Trademark"], ["Lasts 50 years after the author’s death", "Copyright"], ["Gives exclusive commercial rights, can be sold, and is expensive", "Patent"]],
@@ -10813,11 +10841,11 @@ mc("rs-88a", "r5", "What does the metric callout M4x0.7 mean?",
 mc("rs-88b", "r5", "What does the imperial callout ½\"-20 mean, and how are screws smaller than ¼\" named?",
   ["Major diameter ½ inch with 20 threads per inch; screws smaller than ¼\" use a number instead, like 8-36", "Pitch of ½ inch and a length of 20 mm; screws smaller than ¼\" are named with letters instead, like A-36", "20 threads per ½ inch of length; screws smaller than ¼\" are always metric instead, like M4x0.7", "Major diameter 20 mm with a ½ mm pitch; screws smaller than ¼\" have no size callout at all"], 0,
   "Imperial threads are [major diameter]-[threads per inch]. Below ¼ inch the diameter is a gauge number, so 8-36 is a #8 screw with 36 threads per inch.", { sl: [88] }),
-draw("rs-88c-1", "r5", "label", "Coarse or fine? Drag the thread type onto each statement.",
+draw("rs-88c-1", "r5", "label", "Coarse or fine? Sort each statement into the right box.",
   { targets: [["Typical on larger diameter fasteners", "Coarse"], ["Faster to screw in, but less precise", "Coarse"], ["Typical on smaller diameter fasteners", "Fine"], ["Easier to tap in harder materials, since less material is removed", "Fine"]],
     palette: ["Coarse", "Fine"] },
   "Coarse threads are quick, forgiving and grip soft material. Fine threads are more precise, engage more thread and are easier to tap in hard material.", { sl: [88] }),
-draw("rs-88c-2", "r5", "label", "Coarse or fine? Drag the thread type onto each statement.",
+draw("rs-88c-2", "r5", "label", "Coarse or fine? Sort each statement into the right box.",
   { targets: [["Used on softer materials, since they have more bite", "Coarse"], ["Not as easily cross-threaded", "Coarse"], ["More precise, with more material engaged per thickness", "Fine"]],
     palette: ["Coarse", "Fine"] },
   "Coarse threads are quick, forgiving and grip soft material. Fine threads are more precise, engage more thread and are easier to tap in hard material.", { sl: [88] }),
@@ -10912,11 +10940,11 @@ draw("rs-101-2", "r6", "label", "Mark each statement about chains and sprockets 
     targets: [["Each sprocket meshes with a particular chain", "True"], ["Any sprocket works with any chain", "False"], ["Chains are worse than belts for high-torque applications", "False"]],
     palette: ["True", "False"] },
   "Chains don’t slip and handle high torque better than belts. Sprockets drive a chain and never mesh with each other, and each sprocket fits a particular chain (the pitch must match).", { sl: [101] }),
-draw("rs-102-1", "r6", "label", "Belts or chains? Drag the drive onto each statement.",
+draw("rs-102-1", "r6", "label", "Belts or chains? Sort each statement into the right box.",
   { targets: [["Lighter", "Belts"], ["No lubrication required", "Belts"], ["Stronger", "Chains"], ["No slippage", "Chains"]],
     palette: ["Belts", "Chains"] },
   "Belts: light, quiet, no oil, on pulleys. Chains: strong, precise, no slip, on sprockets.", { sl: [102] }),
-draw("rs-102-2", "r6", "label", "Belts or chains? Drag the drive onto each statement.",
+draw("rs-102-2", "r6", "label", "Belts or chains? Sort each statement into the right box.",
   { targets: [["Quieter", "Belts"], ["Driven by pulleys and sheaves", "Belts"], ["More precise", "Chains"], ["Driven by sprockets", "Chains"]],
     palette: ["Belts", "Chains"] },
   "Belts: light, quiet, no oil, on pulleys. Chains: strong, precise, no slip, on sprockets.", { sl: [102] }),
@@ -10949,11 +10977,11 @@ draw("rs-109-2", "r6", "label", "Mark each statement about shaft couplings true 
     targets: [["A shaft coupler is a connection point between two shafts", "True"], ["Couplers only work when both shafts have the same diameter", "False"], ["A flexible coupling permits some radial, axial and angular misalignment while still transmitting torque", "True"]],
     palette: ["True", "False"] },
   "A coupler joins two shafts, can adapt different diameters or alignments, and makes the machine modular for repairs or changes. Flexible couplings forgive misalignment; rigid couplings need the shafts lined up precisely.", { sl: [109, 110, 111] }),
-draw("rs-110-1", "r6", "label", "Flexible or rigid? Drag the coupling family onto each description.",
+draw("rs-110-1", "r6", "label", "Flexible or rigid? Sort each description into the right coupling family.",
   { targets: [["Can accommodate up to 3 degrees of misalignment", "Flexible coupling"], ["Uses a locking ring to secure a split insert", "Flexible coupling"], ["Two opposing disks with powerful rare-earth magnets, for low-wear, low-torque uses", "Rigid coupling"]],
     palette: ["Flexible coupling", "Rigid coupling"] },
   "The review’s flexible couplings allow misalignment (up to 3° for one, up to 90° for another, and a split insert held by a locking ring). Its rigid couplings include a flywheel coupling (4200 rpm), a magnetic one (rare-earth magnets, low wear, low torque) and one for regular maintenance (4000 rpm).", { sl: [110, 111] }),
-draw("rs-110-2", "r6", "label", "Flexible or rigid? Drag the coupling family onto each description.",
+draw("rs-110-2", "r6", "label", "Flexible or rigid? Sort each description into the right coupling family.",
   { targets: [["Can accommodate up to 90 degrees of misalignment", "Flexible coupling"], ["Connects a flywheel and output shafts, up to 4200 rpm", "Rigid coupling"], ["Useful for parts that need regular maintenance, up to 4000 rpm", "Rigid coupling"]],
     palette: ["Flexible coupling", "Rigid coupling"] },
   "The review’s flexible couplings allow misalignment (up to 3° for one, up to 90° for another, and a split insert held by a locking ring). Its rigid couplings include a flywheel coupling (4200 rpm), a magnetic one (rare-earth magnets, low wear, low torque) and one for regular maintenance (4000 rpm).", { sl: [110, 111] }),
@@ -10992,7 +11020,7 @@ draw("cp-5-2", "cp", "label", "Mark each statement about how much support a clai
 mc("cp-6", "cp", "What is confirmation bias?",
   ["The tendency to search for, interpret and recall information in a way that confirms what you already believe", "Re-checking a calculation a second time to confirm the result before you put it in a report", "Citing the same source more than once in a document, which IEEE style allows by reusing the same number", "Asking a peer reviewer to check and confirm your results before a paper is published in an academic journal"], 0,
   "Poor research only looks for sources that support the desired conclusion; good research tries to disprove its own findings."),
-draw("cp-7", "cp", "label", "Citation or reference? Drag the term onto each description.",
+draw("cp-7", "cp", "label", "Citation or reference? Sort each description into the right box.",
   { targets: [["The inline marker in the text, like [1], showing information comes from another source", "Citation"], ["The full details of the source, listed at the end", "Reference"], ["Numbered in the order they first appear in the text (IEEE)", "Citation"], ["Can be reused, and can point to a specific part, like [2, pp. 5-7]", "Citation"]],
     palette: ["Citation", "Reference"] },
   "In IEEE style the citation is the bracketed number in the text, numbered by first appearance and reusable, and the reference list gives the full source details."),
@@ -11026,15 +11054,15 @@ draw("cp-10-2", "cp", "label", "Mark each statement about presentation text, fig
     targets: [["Complete slides give the audience full context and the presenter control over speed", "True"], ["Slides should have no text at all, not even specific numbers", "False"], ["Too much text distracts the audience and tempts the presenter to read the slide", "True"]],
     palette: ["True", "False"] },
   "Some text gives structure and the specific numbers you might get wrong, but too much tempts you to read it. Keep animations simple, and generally skip props: they distract and are hard to see. Writing is still better for lots of detail."),
-draw("cp-11-1", "cp", "label", "Drag “Doing it well” or “Doing it poorly” onto each behaviour in a group presentation.",
+draw("cp-11-1", "cp", "label", "Group presentations: sort each behaviour into “Doing it well” or “Doing it poorly”.",
   { targets: [["Knowing your part", "Doing it well"], ["Rehearsing, but not scripting", "Doing it well"], ["Checking your phone while someone else presents", "Doing it poorly"]],
     palette: ["Doing it well", "Doing it poorly"] },
   "A group presentation works when everyone knows the whole thing and hands off smoothly. Surprises, interruptions, arguing and ghosting undermine the team."),
-draw("cp-11-2", "cp", "label", "Drag “Doing it well” or “Doing it poorly” onto each behaviour in a group presentation.",
+draw("cp-11-2", "cp", "label", "Group presentations: sort each behaviour into “Doing it well” or “Doing it poorly”.",
   { targets: [["A warm hand-off: “Next, Lee will tell you about the initial design ideas”", "Doing it well"], ["Modelling good audience behaviour when not presenting", "Doing it well"], ["Having a new idea mid-presentation", "Doing it poorly"]],
     palette: ["Doing it well", "Doing it poorly"] },
   "A group presentation works when everyone knows the whole thing and hands off smoothly. Surprises, interruptions, arguing and ghosting undermine the team."),
-draw("cp-11-3", "cp", "label", "Drag “Doing it well” or “Doing it poorly” onto each behaviour in a group presentation.",
+draw("cp-11-3", "cp", "label", "Group presentations: sort each behaviour into “Doing it well” or “Doing it poorly”.",
   { targets: [["Knowing the whole presentation well enough to fill in if needed", "Doing it well"], ["Talking over each other or jumping in “just to add something”", "Doing it poorly"], ["Losing track of your time", "Doing it poorly"]],
     palette: ["Doing it well", "Doing it poorly"] },
   "A group presentation works when everyone knows the whole thing and hands off smoothly. Surprises, interruptions, arguing and ghosting undermine the team.")
@@ -13675,9 +13703,136 @@ function drawCard(q, o, body, api, st, mode) {
 
   if (q.kind === 'label') {
     var pool = drawPool(q);
-    var reuse = !!q.palette;   /* palette chips stay in the bank after use and keep their order */
-    if (!st.order || st.order.length !== pool.length) st.order = reuse ? pool.map(function (_, i) { return i; }) : shuffle(pool.map(function (_, i) { return i; }));
+    var reuse = !!q.palette;   /* palette chips stay in the bank after use */
+    var ids = function (n) { var a = []; for (var k = 0; k < n; k++) a.push(k); return a; };
+    /* the word bank is shuffled, except a plain True / False pair */
+    if (!st.order || st.order.length !== pool.length) st.order = pool.join('|') === 'True|False' ? ids(pool.length) : shuffle(ids(pool.length));
     var armChip = null, armSlot = null, marks = null, hasFig = !!q.svg;
+    /* the rows are shuffled too, unless they are numbered (pins on a picture, "1." or "(1)" blanks) or must stay in order (q.inOrder: steps of one procedure) */
+    var numbered = hasFig || q.targets.every(function (t) { return /^\s*(\d+[.)]|\(\d+\)|blank \(\d+\)|step \d+)/i.test(String(t[0]).replace(/<[^>]+>/g, '')); });
+    if (!st.rows || st.rows.length !== q.targets.length) st.rows = numbered || q.inOrder ? ids(q.targets.length) : shuffle(ids(q.targets.length));
+
+    /* only two answers (True / False, Belts / Chains...): drag each item into one of two boxes instead of using a two-word bank */
+    if (!hasFig && pool.length === 2) {
+      var armI = null, smk = null, sdrag = null, sdragged = false, plainOf = function (i) { var t = String(q.targets[i][0]).replace(/<[^>]+>/g, ''); return t.length > 60 ? t.slice(0, 57) + '…' : t; };
+      body.appendChild(h('div', 'pf-lab sr-lab', 'Drag each one into the right box, or tap it and then the box'));
+      var tray = h('div', 'sr-tray'), bins = h('div', 'sr-bins'); tray.setAttribute('data-bin', 'tray');
+      body.appendChild(tray); body.appendChild(bins);
+      var itemH = function (i) {
+        var cls = 'sr-item' + (armI === i ? ' arm' : '') + (sdrag && sdrag.on && sdrag.i === i ? ' lift' : '') + (smk ? (smk[i] ? ' ok' : ' no') : '');
+        return '<button type="button" class="' + cls + '" data-item="' + i + '"' + (api.locked ? ' disabled' : '') + ' aria-pressed="' + (armI === i) + '">' + fmt(q.targets[i][0]) +
+          (smk && !smk[i] ? '<span class="sr-fix">' + fmt(q.targets[i][1]) + '</span>' : '') + '</button>';
+      };
+      var paintS = function () {
+        var left = st.rows.filter(function (i) { return R.map[i] == null; });
+        tray.innerHTML = left.map(itemH).join('') || (api.locked ? '' : '<span class="sr-ph">All sorted. Drag one back here to take it out.</span>');
+        tray.classList.toggle('empty', !left.length); tray.hidden = api.locked && !left.length;
+        bins.innerHTML = st.order.map(function (pi) {
+          var mine = st.rows.filter(function (i) { return R.map[i] === pi; });
+          return '<div class="sr-bin" data-bin="' + pi + '"><button type="button" class="sr-head" data-bin="' + pi + '"' + (api.locked ? ' disabled' : '') + '>' + fmt(pool[pi]) + '</button>' +
+            mine.map(itemH).join('') + (mine.length || api.locked ? '' : '<span class="sr-ph">' + (armI != null ? 'Tap to put it here' : 'Drop here') + '</span>') + '</div>';
+        }).join('');
+        bins.classList.toggle('ready', armI != null);
+      };
+      var place = function (i, bin) { R.map[i] = bin === 'tray' ? null : +bin; armI = null; Snd.tap(); fire(); paintS(); };
+      body.addEventListener('click', function (ev) {
+        if (sdragged) { sdragged = false; return; }
+        if (api.locked) return;
+        var it = ev.target.closest('[data-item]'), bn = ev.target.closest('[data-bin]');
+        if (it) { var i = +it.getAttribute('data-item'); armI = armI === i ? null : i; Snd.tap(); paintS(); return; }
+        if (bn && armI != null) place(armI, bn.getAttribute('data-bin'));
+      });
+      /* dragging: a mouse picks an item up as soon as it moves; a finger holds still for a moment first, so swiping over the items still scrolls the page */
+      var sAt = function (x, y) { var el = document.elementFromPoint(x, y); el = el && el.closest('[data-bin]'); return el && body.contains(el) ? el.getAttribute('data-bin') : null; };
+      var sMark = function (b) {
+        body.querySelectorAll('.sr-bin.drop, .sr-tray.drop').forEach(function (e) { e.classList.remove('drop'); });
+        var el = b == null ? null : b === 'tray' ? tray : bins.querySelector('.sr-bin[data-bin="' + b + '"]'); if (el) el.classList.add('drop');
+      };
+      var sScroll = function () {
+        if (!sdrag || !sdrag.on) return;
+        var y = sdrag.y, v = y < 70 ? -Math.ceil((70 - y) / 4) : y > innerHeight - 70 ? Math.ceil((y - innerHeight + 70) / 4) : 0;
+        if (v) { window.scrollBy(0, v); sMark(sAt(sdrag.x, y)); }
+        sdrag.raf = requestAnimationFrame(sScroll);
+      };
+      var sLift = function () {
+        if (!sdrag || sdrag.on) return;
+        sdrag.on = true; armI = null;
+        /* no repaint here: on a phone the touch keeps reporting to the item it started on, so it must stay in the page */
+        body.querySelectorAll('.sr-item.arm').forEach(function (e) { e.classList.remove('arm'); });
+        var el = body.querySelector('[data-item="' + sdrag.i + '"]'); if (el) el.classList.add('lift');
+        sdrag.ghost = h('div', 'dw-ghost sr-ghost', esc(plainOf(sdrag.i))); document.body.appendChild(sdrag.ghost);
+        sdrag.ghost.style.left = sdrag.x + 'px'; sdrag.ghost.style.top = sdrag.y + 'px';
+        if (sdrag.touch && typeof buzz === 'function') buzz(12);
+        sdrag.raf = requestAnimationFrame(sScroll);
+      };
+      var sStop = function () {
+        window.removeEventListener('pointermove', sMove); window.removeEventListener('pointerup', sUp); window.removeEventListener('pointercancel', sCancel);
+        var d = sdrag; sdrag = null; sMark(null); if (!d) return null;
+        clearTimeout(d.hold); if (d.raf) cancelAnimationFrame(d.raf); if (d.ghost) d.ghost.remove();
+        return d;
+      };
+      var sGo = function (x, y) { sdrag.x = x; sdrag.y = y; sdrag.ghost.style.left = x + 'px'; sdrag.ghost.style.top = y + 'px'; sMark(sAt(x, y)); };
+      var sDrop = function (d) {
+        sdragged = true; setTimeout(function () { sdragged = false; }, 0);
+        var to = sAt(d.x, d.y);
+        if (to != null && String(R.map[d.i] == null ? 'tray' : R.map[d.i]) !== to) place(d.i, to); else paintS();
+      };
+      /* mouse or pen: pointer events, picked up as soon as it moves */
+      var sMove = function (ev) {
+        if (!sdrag || ev.pointerId !== sdrag.id) return;
+        if (!sdrag.on) { if (Math.abs(ev.clientX - sdrag.x0) + Math.abs(ev.clientY - sdrag.y0) < 7) return; sdrag.x = ev.clientX; sdrag.y = ev.clientY; sLift(); }
+        ev.preventDefault(); sGo(ev.clientX, ev.clientY);
+      };
+      var sUp = function (ev) { if (!sdrag || ev.pointerId !== sdrag.id) return; var d = sStop(); if (d.on) { d.x = ev.clientX; d.y = ev.clientY; sDrop(d); } };
+      var sCancel = function (ev) { if (sdrag && ev.pointerId === sdrag.id) { var d = sStop(); if (d && d.on) paintS(); } };
+      body.addEventListener('pointerdown', function (ev) {
+        if (ev.pointerType === 'touch' || api.locked || sdrag || ev.button > 0) return;
+        var it = ev.target.closest('[data-item]'); if (!it) return;
+        sdrag = { i: +it.getAttribute('data-item'), x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, id: ev.pointerId, on: false, ghost: null, raf: 0, touch: false, hold: 0 };
+        window.addEventListener('pointermove', sMove, { passive: false }); window.addEventListener('pointerup', sUp); window.addEventListener('pointercancel', sCancel);
+      });
+      /* finger: touch events, picked up after holding still for a moment, so a swipe over the items still scrolls the page */
+      var tOf = function (ev) { if (!sdrag) return null; for (var k = 0; k < ev.changedTouches.length; k++) if (ev.changedTouches[k].identifier === sdrag.id) return ev.changedTouches[k]; return null; };
+      body.addEventListener('touchstart', function (ev) {
+        if (api.locked || sdrag || ev.touches.length !== 1) return;
+        var it = ev.target.closest('[data-item]'); if (!it) return;
+        var t = ev.touches[0];
+        sdrag = { i: +it.getAttribute('data-item'), x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, id: t.identifier, on: false, ghost: null, raf: 0, touch: true, hold: 0 };
+        sdrag.hold = setTimeout(sLift, 230);
+      }, { passive: true });
+      body.addEventListener('touchmove', function (ev) {
+        if (!sdrag || !sdrag.touch) return;
+        var t = tOf(ev); if (!t) return;
+        if (!sdrag.on) { if (Math.abs(t.clientX - sdrag.x0) + Math.abs(t.clientY - sdrag.y0) > 8) sStop(); return; }   /* moved before the hold: it is a scroll */
+        ev.preventDefault(); sGo(t.clientX, t.clientY);
+      }, { passive: false });
+      body.addEventListener('touchend', function (ev) {
+        if (!sdrag || !sdrag.touch || !tOf(ev)) return;
+        var d = sStop(); if (d && d.on) { ev.preventDefault(); sDrop(d); }
+      }, { passive: false });
+      body.addEventListener('touchcancel', function () { if (sdrag && sdrag.touch) { var d = sStop(); if (d && d.on) paintS(); } });
+      body.addEventListener('contextmenu', function (ev) { if (sdrag || ev.target.closest('[data-item]')) ev.preventDefault(); });
+      paintS();
+      hintSlot();
+      api.canSubmit = function () { return R.map.some(function (v) { return v != null; }); };
+      /* Enter before everything is sorted picks up the next unsorted item instead of checking */
+      api.nextEmpty = function () {
+        if (api.locked) return false;
+        var left = st.rows.filter(function (i) { return R.map[i] == null; });
+        if (!left.length) return false;
+        var k = armI != null && left.indexOf(armI) >= 0 ? (left.indexOf(armI) + 1) % left.length : 0;
+        armI = left[k]; paintS();
+        var el = body.querySelector('[data-item="' + armI + '"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        return true;
+      };
+      api.reveal = function (res, giveUp) {
+        api.locked = true; armI = null;
+        smk = res.hits || gradeDraw(q, R).hits;
+        paintS();
+        feedback(res, giveUp, res.ok ? '' : '<div class="muted" style="font-size:.88rem">' + (giveUp ? 'Each one is shown with the box it belongs in.' : smk.filter(Boolean).length + ' of ' + q.targets.length + ' right. The right box is under each red one.') + '</div>');
+      };
+      return;
+    }
     var fig = null;
     if (hasFig) {
       fig = h('div', 'dw-in'); fig.innerHTML = q.svg;
@@ -13692,8 +13847,8 @@ function drawCard(q, o, body, api, st, mode) {
     var rows = h('div', 'dw-rows'), bank = h('div', 'dw-bank');
     body.appendChild(rows); body.appendChild(h('div', 'pf-lab', q.bank || 'Labels')); body.appendChild(bank);
     var paintL = function () {
-      rows.innerHTML = q.targets.map(function (t, i) {
-        var v = R.map[i], cls = 'dw-slot' + (v != null ? ' full' : '') + (armSlot === i ? ' arm' : '') + (marks ? (marks[i] ? ' ok' : ' no') : '');
+      rows.innerHTML = st.rows.map(function (i) {
+        var t = q.targets[i], v = R.map[i], cls = 'dw-slot' + (v != null ? ' full' : '') + (armSlot === i ? ' arm' : '') + (marks ? (marks[i] ? ' ok' : ' no') : '');
         return '<div class="dw-row">' + (hasFig ? '<span class="dw-n">' + (i + 1) + '</span>' : '<span class="dw-desc">' + fmt(t[0]) + '</span>') +
           '<button type="button" class="' + cls + '" data-slot="' + i + '"' + (api.locked ? ' disabled' : '') + ' aria-label="' + (hasFig ? 'Spot ' + (i + 1) : 'Match') + ': ' + (v != null ? esc(pool[v]) : 'empty') + '">' + (v != null ? fmt(pool[v]) : '<span class="ph">' + (armChip != null ? 'Tap to place' : 'Drag a label here, or tap one then here') + '</span>') + '</button>' +
           (marks && !marks[i] ? '<span class="dw-fix">' + fmt(t[t.length - 1]) + '</span>' : '') + '</div>';
@@ -13763,6 +13918,16 @@ function drawCard(q, o, body, api, st, mode) {
     paintL();
     hintSlot();
     api.canSubmit = function () { return R.map.some(function (v) { return v != null; }); };
+    /* Enter before every slot is filled moves to the next empty one instead of checking */
+    api.nextEmpty = function () {
+      if (api.locked) return false;
+      var n = st.rows.length, cur = armSlot != null ? st.rows.indexOf(armSlot) : -1, nxt = null;
+      for (var k = 1; k <= n; k++) { var i = st.rows[((cur + k) % n + n) % n]; if (R.map[i] == null) { nxt = i; break; } }
+      if (nxt == null) return false;
+      armSlot = nxt; armChip = null; paintL();
+      var el = body.querySelector('[data-slot="' + nxt + '"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return true;
+    };
     api.reveal = function (res, giveUp) {
       api.locked = true; armChip = armSlot = null;
       marks = res.hits || gradeDraw(q, R).hits;
@@ -13807,6 +13972,12 @@ function drawCard(q, o, body, api, st, mode) {
     paintF();
     hintSlot();
     api.canSubmit = function () { return !!R.sym || !!String(R.tol || '').trim(); };
+    api.nextEmpty = function () {   /* Enter with the symbol or tolerance still missing goes there first */
+      if (api.locked) return false;
+      if (!R.sym) { var sy = ctl.querySelector('.dw-syms'); if (sy) { nudge(sy); return true; } }
+      if (!String(R.tol || '').trim() && document.activeElement !== tolI) { tolI.focus(); return true; }
+      return false;
+    };
     api.reveal = function (res, giveUp) {
       api.locked = true;
       marksF = giveUp ? null : (res.fields || fcfFields(q, R));
@@ -14487,6 +14658,11 @@ function qCard(q, o) {
       body.appendChild(hb);
     }
     api.canSubmit = function () { return st.resp.built.length > 0; };
+    api.nextEmpty = function () {   /* Enter before every step is placed points at the next tile instead of checking */
+      if (api.locked || st.resp.built.length >= steps.length) return false;
+      if (!pool.querySelector('.tile')) return false;
+      nudge(pool); return true;
+    };
     api.reveal = function (res, giveUp) {
       api.locked = true;
       if (giveUp) st.resp.built = [];
@@ -14518,6 +14694,7 @@ function qCard(q, o) {
     inp.addEventListener('input', function () { st.resp = inp.value; if (api.onChange) api.onChange(); });
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (api.onEnter) api.onEnter(); } });
     api.canSubmit = function () { return inp.value.trim() !== ''; };
+    api.nextEmpty = function () { if (api.locked || inp.value.trim() !== '') return false; inp.focus(); return true; };
     api.focus = function () { inp.focus(); };
     api.reveal = function (res, giveUp) {
       api.locked = true; inp.disabled = true;
@@ -14576,8 +14753,7 @@ function qCard(q, o) {
         inp2.addEventListener('keydown', function (e) {
           if (e.key !== 'Enter') return;
           e.preventDefault();
-          var all2 = [].slice.call(root.querySelectorAll('input.cell')), pos = all2.indexOf(inp2);
-          if (pos < all2.length - 1) all2[pos + 1].focus(); else if (api.onEnter) api.onEnter();
+          if (api.onEnter) api.onEnter();   /* goes to the next empty box, or checks once every box is filled */
         });
       });
       body.appendChild(blk2);
@@ -14585,6 +14761,22 @@ function qCard(q, o) {
     });
     api.canSubmit = function () { return grids.every(function (x) { return x.ch ? !!(st.resp[x.pi] && st.resp[x.pi].length) : x.g.inputs.every(function (i) { return i.value.trim() !== ''; }); }); };
     api.focus = function () { var f = grids.filter(function (x) { return x.g.inputs[0]; })[0]; if (f) f.g.inputs[0].focus(); };
+    /* Enter before every part is answered moves to the next empty box (or unanswered choice list) after the current one */
+    api.nextEmpty = function () {
+      if (api.locked) return false;
+      var F = [];
+      grids.forEach(function (x) {
+        if (x.ch) F.push({ el: x.ch[0].parentNode, all: x.ch.concat([x.ch[0].parentNode]), empty: !(st.resp[x.pi] && st.resp[x.pi].length), list: true });
+        else x.g.inputs.forEach(function (i) { F.push({ el: i, all: [i], empty: i.value.trim() === '' }); });
+      });
+      var a = document.activeElement, cur = -1;
+      F.forEach(function (f, k) { if (f.all.indexOf(a) >= 0) cur = k; });
+      for (var k = 1; k <= F.length; k++) {
+        var f = F[((cur + k) % F.length + F.length) % F.length];
+        if (f.empty) { if (f.list) nudge(f.el); else { f.el.focus(); if (f.el.scrollIntoView) f.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return true; }
+      }
+      return false;
+    };
     api.reveal = function (res, giveUp) {
       api.locked = true;
       grids.forEach(function (x, pi) {
@@ -14671,6 +14863,15 @@ document.addEventListener('keydown', function (e) {
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
   keyFn(e, tag === 'BUTTON' || tag === 'SUMMARY');
 });
+/* point at a part of the question that still needs an answer, without choosing anything in it (Enter on a focused button would pick it) */
+function nudge(el) {
+  if (!el) return;
+  if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+  try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+  if (el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge');
+  setTimeout(function () { el.classList.remove('nudge'); }, 1000);
+}
 function practiceKeys(card, main) {
   return function (e, onBtn) {
     if (!main.isConnected) return;
@@ -14680,7 +14881,10 @@ function practiceKeys(card, main) {
     if (idx >= 0 && opts[idx] && !opts[idx].disabled) { e.preventDefault(); opts[idx].click(); return; }
     if (k === 'h') { var hb = card.el.querySelector('.hint-btn'); if (hb) { e.preventDefault(); hb.click(); } return; }
     if (k === 'f' && CUR && CUR.formula) { e.preventDefault(); toggleDock(); return; }
-    if (k === 'enter' && !onBtn && !main.disabled) { e.preventDefault(); main.click(); }
+    if (k === 'enter' && !onBtn) {
+      if (card.nextEmpty && card.nextEmpty()) { e.preventDefault(); return; }   /* not finished: go to the next empty box first */
+      if (!main.disabled) { e.preventDefault(); main.click(); }
+    }
   };
 }
 
@@ -15666,7 +15870,7 @@ function runNext() {
     if (Date.now() - qArm < 2500) { cleanup(); showHome(); } else { qArm = Date.now(); q0.textContent = 'Tap to confirm'; setTimeout(function () { if (q0.isConnected) q0.textContent = 'Quit'; }, 2500); }
   });
   card.onChange = function () { if (!answered) main.disabled = !card.canSubmit(); };
-  card.onEnter = function () { if (!answered && card.canSubmit()) submit(false); };
+  card.onEnter = function () { if (answered) return; if (card.nextEmpty && card.nextEmpty()) return; if (card.canSubmit()) submit(false); };
   stuck.addEventListener('click', function () { if (!answered) submit(true); });
   main.addEventListener('click', function () { if (!answered) submit(false); else { cleanup(); run.i++; runNext(); } });
   keyFn = practiceKeys(card, main);
@@ -15984,7 +16188,7 @@ function infNext() {
     else { qArm = Date.now(); q0.textContent = 'Tap to end'; setTimeout(function () { if (q0.isConnected) q0.textContent = 'End'; }, 2500); }
   });
   card.onChange = function () { if (!answered) main.disabled = !card.canSubmit(); };
-  card.onEnter = function () { if (!answered && card.canSubmit()) submit(false); };
+  card.onEnter = function () { if (answered) return; if (card.nextEmpty && card.nextEmpty()) return; if (card.canSubmit()) submit(false); };
   stuck.addEventListener('click', function () { if (!answered) submit(true); });
   main.addEventListener('click', function () { if (!answered) submit(false); else { dropBars(); infNext(); } });
   keyFn = practiceKeys(card, main);
