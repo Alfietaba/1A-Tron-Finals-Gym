@@ -296,6 +296,7 @@ function birdPoke(wrap, quiet) {
 /* A right answer: the duck hops and flaps. On a phone it hides while you answer, so it pops up
    from the corner for the hop and ducks back down. Silent, so it never talks over the answer sounds. */
 function birdCheer() {
+  birdFoodAdd();   /* every right answer adds a seed to the duck's pile */
   var w = document.getElementById('bird'); if (!w || reduced || exam || !(birdCfg().show || songWantsDuck())) return;
   var peek = w.hidden && !document.documentElement.classList.contains('docked');
   if (w.hidden && !peek) return;
@@ -330,6 +331,7 @@ function birdDraw() {
   var btn = w.querySelector('.bird-btn');
   btn.innerHTML = birdSVG(b, 'flip');
   btn.setAttribute('aria-label', b.name + ' the duck. Click to say hi.');
+  birdFoodDraw();
   songNames(b.name);
   var pic = document.getElementById('hb-pic');   /* keep the Summary card in step */
   if (pic) { var sv = pic.querySelector('svg'); if (sv) sv.outerHTML = birdSVG(b); pic.setAttribute('aria-label', 'Say hi to ' + b.name); var nm = document.querySelector('.hb-name'); if (nm) nm.textContent = b.name; }
@@ -348,6 +350,110 @@ function birdPlace() {
   if (cd) { var r = cd.getBoundingClientRect(); left = r.left > window.innerWidth / 2 && r.bottom > window.innerHeight - 200; }
   w.classList.toggle('left', left);
   w.style.bottom = 'calc(' + bottom + 'px + env(safe-area-inset-bottom, 0px))';
+}
+
+/* ---------- a little pile of food beside the duck ----------
+   Every right answer adds a seed, up to FOOD_MAX (still a small pile). Drag the pile onto the duck to feed it:
+   it eats, does a high double backflip and splashes down, and the pile starts again from nothing.
+   Kept in G.bird.food. A keyboard press on the pile feeds it too. */
+var FOOD_MAX = 14, foodBusy = false;
+var FOOD_THX = ['Yum! Thank you!', 'Best snack ever!', 'Nom nom nom! You’re the best!', 'Fuelled up! Let’s keep going!', 'Splash! That was delicious!', 'Thank you! Brain food for both of us!'];
+function birdFood() { var b = birdCfg(); if (typeof b.food !== 'number') b.food = 3; return b.food; }
+function birdFoodAdd() { var b = birdCfg(), n = birdFood(); if (n >= FOOD_MAX) return; b.food = n + 1; save(); birdFoodDraw(true); }
+function birdFoodSVG(n) {
+  /* seeds stacked into a little mound: 5 on the bottom row, then 4, 3, 2 */
+  var rows = [5, 4, 3, 2], cols = ['#f2c14e', '#e3a33a', '#f7d774', '#d48a2c'], g = '', k = 0, filled = 0;
+  for (var r = 0; r < rows.length && filled < n; r++) {
+    var cnt = Math.min(rows[r], n - filled), y = 20.5 - r * 3.9;
+    for (var i = 0; i < cnt; i++) {
+      var x = 20 + (i - (cnt - 1) / 2) * 6.4 + (r % 2 ? .6 : -.4), rot = ((k * 47) % 70) - 35;
+      g += '<ellipse class="fd-s" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="3.3" ry="2.4" transform="rotate(' + rot + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" fill="' + cols[k % cols.length] + '" stroke="#b9792a" stroke-width=".6"/>' +
+        '<ellipse cx="' + (x - .9).toFixed(1) + '" cy="' + (y - .8).toFixed(1) + '" rx="1" ry=".55" fill="#fff6d6" opacity=".7"/>';
+      k++;
+    }
+    filled += cnt;
+  }
+  var wid = Math.min(5, n) * 3.3 + 3, top = 20.5 - (Math.min(rows.length, n > 12 ? 4 : n > 9 ? 3 : n > 5 ? 2 : 1) - 1) * 3.9 - 3;
+  return '<svg viewBox="0 0 40 25" aria-hidden="true"><ellipse cx="20" cy="23" rx="' + (wid + 1).toFixed(1) + '" ry="1.7" fill="rgba(0,0,0,.14)"/>' +
+    '<rect class="fd-hit" x="' + (20 - wid - 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + (2 * wid + 4).toFixed(1) + '" height="' + (25 - top).toFixed(1) + '" fill="transparent"/>' + g + '</svg>';
+}
+function birdFoodDraw(grow) {
+  var w = document.getElementById('bird'); if (!w) return;
+  var n = birdFood(), el = w.querySelector('.bd-food');
+  if (!n || foodBusy) { if (el && !foodBusy) el.remove(); return; }
+  if (!el) { el = h('button', 'bd-food'); el.type = 'button'; w.appendChild(el); birdFoodBind(el, w); }
+  el.innerHTML = birdFoodSVG(n);
+  el.setAttribute('aria-label', 'Duck food, ' + n + (n === 1 ? ' seed' : ' seeds') + '. Drag it onto ' + birdCfg().name + ' to feed it.');
+  if (grow && !reduced) { el.classList.remove('grow'); void el.offsetWidth; el.classList.add('grow'); }
+}
+function birdFoodBind(el, w) {
+  var d = null, btn = w.querySelector('.bird-btn');
+  var overDuck = function (x, y) { var r = btn.getBoundingClientRect(); return x > r.left - 14 && x < r.right + 14 && y > r.top - 14 && y < r.bottom + 10; };
+  var move = function (ev) {
+    if (!d || ev.pointerId !== d.id) return;
+    if (!d.on) {
+      if (Math.abs(ev.clientX - d.x0) + Math.abs(ev.clientY - d.y0) < 5) return;
+      d.on = true; el.classList.add('lift');
+      d.g = h('div', 'bd-food-ghost', birdFoodSVG(birdFood())); document.body.appendChild(d.g);
+    }
+    ev.preventDefault();
+    d.x = ev.clientX; d.y = ev.clientY; d.g.style.left = d.x + 'px'; d.g.style.top = d.y + 'px';
+    w.classList.toggle('feed-ready', overDuck(d.x, d.y));
+  };
+  var up = function (ev) {
+    if (!d || ev.pointerId !== d.id) return;
+    var dd = d; d = null; stop(); w.classList.remove('feed-ready');
+    if (!dd.on) return;
+    el._dragged = true; setTimeout(function () { el._dragged = false; }, 0);
+    if (overDuck(ev.clientX, ev.clientY)) birdFeed(dd.g);
+    else { dd.g.remove(); el.classList.remove('lift'); }
+  };
+  var cancel = function (ev) { if (d && ev.pointerId === d.id) { if (d.g) d.g.remove(); d = null; stop(); el.classList.remove('lift'); w.classList.remove('feed-ready'); } };
+  var stop = function () { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); };
+  el.addEventListener('pointerdown', function (ev) {
+    if (foodBusy || (typeof songBusy !== 'undefined' && songBusy) || ev.button > 0) return;
+    ev.preventDefault();
+    d = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, on: false, g: null };
+    window.addEventListener('pointermove', move, { passive: false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', cancel);
+  });
+  el.addEventListener('click', function (ev) {
+    if (el._dragged) return;
+    if (ev.detail === 0) { birdFeed(null); return; }   /* keyboard: feed straight away */
+    var bub = w.querySelector('.bird-bub');   /* a tap: the duck says how */
+    if (bub) { bub.textContent = 'Drag the food over to me!'; bub.classList.add('on'); clearTimeout(bub._t); bub._t = setTimeout(function () { bub.classList.remove('on'); }, 2600); }
+  });
+}
+function birdFeed(ghost) {
+  var w = document.getElementById('bird'), b = birdCfg();
+  if (!w || foodBusy || (typeof songBusy !== 'undefined' && songBusy) || !birdFood()) { if (ghost) ghost.remove(); return; }
+  foodBusy = true; b.food = 0; save();
+  var pile = w.querySelector('.bd-food'), btn = w.querySelector('.bird-btn'), jaw = w.querySelector('.bd-jaw') || btn, bub = w.querySelector('.bird-bub');
+  var thanks = function () {
+    if (b.q) quackSound();
+    if (bub) { var say = FOOD_THX[Math.floor(Math.random() * FOOD_THX.length)]; bub.textContent = say; bub.classList.add('on'); clearTimeout(bub._t); bub._t = setTimeout(function () { bub.classList.remove('on'); }, 3600); }
+  };
+  var done = function () {
+    foodBusy = false;
+    w.classList.remove('sg-chomp', 'sg-flip', 'sg-land');
+    var sp = w.querySelector('.sg-splash'); if (sp) sp.remove();
+    birdPlace(); birdFoodDraw();
+  };
+  if (pile) pile.remove();
+  if (reduced) { if (ghost) ghost.remove(); thanks(); setTimeout(done, 400); return; }
+  /* 1. the food flies into the beak */
+  var jr = jaw.getBoundingClientRect();
+  if (!ghost) { var pr = (pile || btn).getBoundingClientRect(); ghost = h('div', 'bd-food-ghost', birdFoodSVG(5)); ghost.style.left = (pr.left + pr.width / 2) + 'px'; ghost.style.top = (pr.top + pr.height / 2) + 'px'; document.body.appendChild(ghost); void ghost.offsetWidth; }
+  ghost.classList.add('eat'); ghost.style.left = (jr.left + jr.width / 2) + 'px'; ghost.style.top = (jr.top + jr.height / 2) + 'px';
+  /* 2. chomp, with crumbs */
+  setTimeout(function () {
+    ghost.remove(); w.classList.add('sg-chomp');
+    songMunch(); buzz([8, 60, 8, 60, 8]); songCrumbs(jaw);
+  }, 330);
+  /* 3. a high double backflip, 4. splashdown, then a thank-you */
+  setTimeout(function () { w.classList.remove('sg-chomp'); w.classList.add('sg-flip'); songSwish(0.1); buzz(20); }, 1050);
+  setTimeout(function () { w.classList.add('sg-land'); songSplash(w); songSploosh(); buzz([30, 30, 50]); }, 1050 + 1360);
+  setTimeout(thanks, 1050 + 1650);
+  setTimeout(done, 1050 + 1650 + 2600);
 }
 
 /* ---------- unlocks ---------- */
