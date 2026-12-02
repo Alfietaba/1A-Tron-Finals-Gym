@@ -2395,6 +2395,24 @@ function finishMock() {
 }
 
 applyLook();
+/* tap a question figure to see it bigger: some drawings have small print, like the letters in a GD&T frame */
+document.addEventListener('click', function (e) {
+  var im = e.target && e.target.closest && e.target.closest('img.qfig');
+  if (!im || im.closest('button, label, .opt, .dw-chip, .qzoom')) return;
+  openFigZoom(im);
+});
+function openFigZoom(im) {
+  var box = document.createElement('div'), big = new Image(), was = document.activeElement;
+  box.className = 'qzoom'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Figure, enlarged');
+  var nat = im.naturalWidth || 600, room = window.innerWidth - 24, want = nat * 1.6;
+  big.src = im.src; big.alt = im.alt || ''; big.style.width = Math.round(want <= room - 24 ? want : Math.max(nat * 1.4, room)) + 'px';
+  box.innerHTML = '<span class="qzoom-tip">Scroll to look around. Tap to close.</span><button type="button" class="qzoom-x" aria-label="Close">×</button>';
+  box.appendChild(big); document.body.appendChild(box);
+  var close = function () { box.remove(); window.removeEventListener('keydown', onK, true); if (was && was.focus) was.focus(); };
+  var onK = function (k) { if (k.key === 'Escape' || k.key === 'Enter' || k.key === ' ') { k.preventDefault(); k.stopImmediatePropagation(); close(); } };
+  box.addEventListener('click', close); window.addEventListener('keydown', onK, true);
+  box.querySelector('.qzoom-x').focus();
+}
 candleBoot();
 birdBoot();
 showGym();

@@ -1351,6 +1351,7 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .dw-pin, .dw-spot { position: absolute; transform: translate(-50%, -50%); }
 .dw-pin { width: 1.65rem; height: 1.65rem; border-radius: 50%; border: 2px solid var(--brand); background: var(--surface); color: var(--brand); font: 700 .82rem/1 var(--font-ui); display: grid; place-items: center; cursor: pointer; padding: 0; box-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
 .dw-pin.full { background: var(--brand); color: var(--brand-ink); }
+@media (max-width: 480px) { .dw-pin { width: 1.4rem; height: 1.4rem; font-size: .72rem; } }
 .dw-pin.arm { box-shadow: 0 0 0 4px var(--brand-soft); }
 .dw-pin.ok { background: var(--good); border-color: var(--good); color: #fff; } .dw-pin.no { background: var(--bad); border-color: var(--bad); color: #fff; }
 .dw-spot { transform: none; border: 2px dashed transparent; border-radius: .6rem; background: transparent; cursor: pointer; padding: 0; }
@@ -1384,7 +1385,9 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .fcf .c { display: inline-flex; align-items: center; justify-content: center; gap: .15rem; min-width: 2.2rem; min-height: 2.2rem; padding: 0 .45rem; }
 .fcf .c + .c { border-left: 2px solid var(--ink); }
 .fcf .q { color: var(--muted); font: 500 .75rem/1 var(--font-ui); }
-.fcf .gdt, .dw-sym .gdt { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.fcf .gdt, .dw-sym .gdt, .gsym .gdt { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.gsym { display: inline-flex; vertical-align: -.3em; color: var(--ink); }
+.gsym.lg .gdt { width: 2rem; height: 2rem; stroke-width: 1.7; }
 .fcf.ok { border-color: var(--good); } .fcf.ok .c + .c { border-left-color: var(--good); }
 .fcf.no { border-color: var(--bad); } .fcf.no .c + .c { border-left-color: var(--bad); }
 .md { display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; border: 1.5px solid currentColor; border-radius: 50%; font: 700 .7em/1 var(--font-ui); margin-left: .12em; }
@@ -1454,6 +1457,12 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .qfig { display: block; max-width: 100%; height: auto; margin: .6rem auto .2rem; border-radius: .5rem; background: #fff; padding: .25rem; box-sizing: border-box; border: 1px solid var(--rule); }
 .qfig.sm { width: 100%; max-width: 340px; }
 .qfig.md { width: 100%; max-width: 480px; }
+.qfig.xs { width: 100%; max-width: 230px; }
+img.qfig { cursor: zoom-in; }
+.qzoom { position: fixed; inset: 0; z-index: 90; display: flex; overflow: auto; overscroll-behavior: contain; background: rgba(8, 16, 30, .9); cursor: zoom-out; padding: 3rem .75rem 1.5rem; box-sizing: border-box; }
+.qzoom img { flex: none; margin: auto; display: block; max-width: none; height: auto; background: #fff; border-radius: .6rem; padding: .4rem; box-sizing: border-box; }
+.qzoom-x { position: fixed; top: calc(env(safe-area-inset-top, 0px) + .6rem); right: .7rem; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .92); color: #111; font: 600 1.4rem/1 var(--font-ui); cursor: pointer; }
+.qzoom-tip { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 1.15rem); left: .9rem; color: rgba(255, 255, 255, .85); font: 500 .8rem/1.2 var(--font-ui); }
 /* ---------- long typed answers shown as choices ---------- */
 .opts.chs { margin-top: .35rem; }
 .xm { font-family: var(--font-math, 'STIX Two Text', serif); font-size: 1.06em; white-space: normal; overflow-wrap: anywhere; }

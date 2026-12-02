@@ -9,7 +9,7 @@
    for problems that fit no existing unit. Question ids must be unique within the course. */
 var TUT_GRACE = 3 * 3600 * 1000;
 /* timg(name, alt, size): a figure from data/tut/img (inlined by the build as TUTIMG); size is '', 'sm' or 'md' */
-function timg(name, alt, size) { return '<img class="qfig' + (size ? ' ' + size : '') + '" src="' + TUTIMG[name] + '" alt="' + String(alt).replace(/"/g, '&quot;') + '">'; }
+function timg(name, alt, size) { return '<img class="qfig' + (size ? ' ' + size : '') + '" src="' + TUTIMG[name] + '" alt="' + String(alt).replace(/"/g, '&quot;') + '" title="Tap to see it bigger">'; }
 function tutOpen(c, now) { return (now || Date.now()) < Date.parse(c.exam.at) + TUT_GRACE; }
 function TUT(courseId, topics, questions) {
   var c = COURSES.filter(function (x) { return x.id === courseId; })[0];
