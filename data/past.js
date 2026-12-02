@@ -43,6 +43,7 @@ PAST('che102', 1293016, [
 
 PAST('mte100', 1293925, [
   { title: 'Term Test #2', note: 'The final test is Thu Dec 3 at 10 AM.', items: [
+    ['Fall 2025 final quiz (Quiz 2)', 6794799], ['Final review session slides', 6797195],
     ['Fall 2025 Term Test 2 (EGAD)', 6788641], ['EGAD quiz questions, weeks 6 to 9', 6788636], ['EGAD quiz questions, weeks 6 to 9: solutions', 6788637]] },
   { title: 'Term Test #1', items: [
     ['Fall 2025 Quiz 1', 6740257], ['EGAD quiz questions, weeks 2 to 4', 6744465], ['EGAD quiz questions, weeks 2 to 4: solutions', 6744464],

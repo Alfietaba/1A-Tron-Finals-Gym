@@ -5,7 +5,7 @@ Writes docs/index.html (the published page) and out/test.html (the same page wit
 
 Usage: python3 build/build.py
 """
-import pathlib
+import base64, json, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 COURSES = ['math115', 'mte121', 'che102', 'math116', 'mte100']   # order of the cards on the home screen
@@ -15,10 +15,18 @@ def read(rel):
     return (ROOT / rel).read_text(encoding='utf-8')
 
 
+def tut_images():
+    """figures for tutorial and past-test questions (data/tut/img), inlined so the page stays one file"""
+    mime = {'.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg'}
+    imgs = {f.stem: f'data:{mime[f.suffix]};base64,' + base64.b64encode(f.read_bytes()).decode()
+            for f in sorted((ROOT / 'data/tut/img').glob('*')) if f.suffix in mime}
+    return 'var TUTIMG = ' + json.dumps(imgs, separators=(',', ':')) + ';'
+
+
 def main():
     # tutorial and practice-set problems: data/tut/_tut.js defines TUT(), the other files call it
     tut = ['data/tut/_tut.js'] + sorted(str(f.relative_to(ROOT)) for f in (ROOT / 'data/tut').glob('*.js') if f.name != '_tut.js')
-    data = '\n'.join(read(f'data/{c}.js') for c in COURSES) + '\n' + '\n'.join(read(f) for f in tut) + '\n' + read('data/past.js') + '\n' + read('build/gens.js')
+    data = '\n'.join(read(f'data/{c}.js') for c in COURSES) + '\n' + tut_images() + '\n' + '\n'.join(read(f) for f in tut) + '\n' + read('data/past.js') + '\n' + read('build/gens.js')
     page = (read('build/template.html')
             .replace('/*@HELPERS@*/', read('build/helpers.js'))
             .replace('/*@DATA@*/', data)
@@ -37,7 +45,7 @@ def main():
     # test build: exposes a few internals on window.__gym so the browser tests can drive the app
     hook = ("window.__gym = { COURSES: COURSES, qCard: qCard, setCur: function (c) { CUR = c; }, showHome: showHome, "
             "showFormula: showFormula, gradeQ: gradeQ, curRun: function () { return run; }, gradeDraw: gradeDraw, drawAnswer: drawAnswer, viewSegs: viewSegs, voxModel: voxModel, partsOf: partsOf, structOf: structOf, G: function () { return G; }, "
-            "candleTick: candleTick, birdSVG: birdSVG, Snd: Snd, quack: quackSound, SONG: SONG, showSong: showSong, songCookie: songCookie, infPick: infPick, infTier: infTier, startInf: startInf, Rand: Rand, genFor: genFor, repeatVariant: repeatVariant, longAns: longAns, choicesOf: choicesOf, exprHTML: exprHTML, gradePart: gradePart, choiceResp: choiceResp, choiceStem: choiceStem, tidyExpr: tidyExpr };\nshowGym();")
+            "candleTick: candleTick, birdSVG: birdSVG, Snd: Snd, quack: quackSound, SONG: SONG, showSong: showSong, songCookie: songCookie, infPick: infPick, infTier: infTier, startInf: startInf, Rand: Rand, genFor: genFor, repeatVariant: repeatVariant, longAns: longAns, choicesOf: choicesOf, exprHTML: exprHTML, gradePart: gradePart, choiceResp: choiceResp, choiceStem: choiceStem, tidyExpr: tidyExpr, pickMock: pickMock };\nshowGym();")
     test = page.replace('\nshowGym();\n', '\n' + hook + '\n')
     assert test != page, 'could not find the start-up call to hook into'
     shell = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1">'

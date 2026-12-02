@@ -8,6 +8,7 @@ READ = "() => ({ c: document.getElementById('sd-cn').textContent, t: document.ge
 ANSWER = """(right) => {
   const card = document.querySelector('.stage .qcard'), q = card._q, g = window.__gym;
   if (q.type === 'mc') { const want = right ? q.a : (q.a + 1) % q.opts.length; [...card.querySelectorAll('.opt')].find(b => b._i === want).click(); return 'mc'; }
+  if (q.type === 'self') { card.querySelector('.self-show').click(); card.querySelectorAll('.self-mark .btn')[right ? 0 : 1].click(); return 'self'; }
   if (!right || q.type === 'proof' || q.type === 'order') { document.querySelector('.bar .link').click(); return 'giveup'; }
   const set = (inp, v) => { inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); };
   const inputs = [...card.querySelectorAll('input.cell')];

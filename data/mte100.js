@@ -166,6 +166,7 @@ var DW_RIB = dwSVG(300, 200, 'A section through an L-shaped bracket with a trian
   '<polygon fill="url(#dwh-rib)" points="60,70 60,150 170,150"/>' +
   '<path d="M30 40 H60 V70 L170 150 H200 V180 H30 Z M230 150 H270 V180 H230 Z"/>' + dwThin(60, 70, 60, 150) + dwThin(200, 150, 230, 150) + dwThin(200, 180, 230, 180) + dwThin(215, 140, 215, 190, '10 3 2 3'));
 
+function isTF(q) { return q.type === 'mc' && q.opts.length === 2 && q.opts[0] === 'True' && q.opts[1] === 'False'; }
 var Q = [
 /* ---------- Mechatronics and the design cycle ---------- */
 order('d1-1', 'd1', 'Put the stages of the design cycle from lecture in order. Some tiles are decoys.',
@@ -1012,13 +1013,15 @@ COURSES.push({
   topics: T, Q: Q,
   titles: ['Sketch Rookie', 'Line Weight Lifter', 'Iso Artist', 'View Projector', 'Datum Setter', 'Section Slicer', 'Thread Counter', 'Layer Manager', 'Ethics Steward', 'Design Cycle Pro'],
   formula: null,
-  mock: { minutes: 60, blurb: '20 multiple choice (1 point each) and 5 calculation or ordering questions (2 points each), drawn from everything on Term Test 2: EGAD tolerancing, GD&T, design methods, SolidWorks and drawing basics, and all of DCAP. The layout is a guess.',
+  mock: { minutes: 80, blurb: 'Laid out like the Fall 2025 final quiz: 20 multiple choice and 10 true or false (1 point each), then 5 drawing, calculation or ordering questions (2 points each). The real quiz was 80 minutes, 39 questions and 65 marks, and its 9 written short answers (35 marks) are not in the mock, since they need marking: practise them in the Fall 2025 final quiz topic.',
     sections: [
-      { label: 'Multiple choice', short: 'multiple choice', n: 20, pts: 1, pick: function (q) { return q.type === 'mc'; } },
-      { label: 'Calculate or order', short: 'calculate or order', n: 5, pts: 2, pick: function (q) { return q.type !== 'mc'; } }
+      { label: 'Multiple choice', short: 'multiple choice', n: 20, pts: 1, pick: function (q) { return q.type === 'mc' && !isTF(q); } },
+      { label: 'True or false', short: 'true or false', n: 10, pts: 1, pick: function (q) { return isTF(q); } },
+      { label: 'Draw, calculate or order', short: 'draw, calculate or order', n: 5, pts: 2, pick: function (q) { return q.type !== 'mc'; } }
     ] },
   how: ['Questions come from the EGAD slides (weeks 1 to 4, then tolerancing, GD&T, SolidWorks features and mates, and design for X) and the DCAP decks: Introduction to Mechatronics, Design Cycle, Engineering in Canada, fasteners and bearings, shafts and couplings, power transmission, actuators and control, sensors, and project management.',
     'For the Thu Dec 3 test, start with the newest material, which has had the least practice: tolerances and fits, GD&T, SolidWorks features and mates, design for X, then the DCAP machine element, actuator and sensor decks. The week 6 review named ethics and dimensioning as the major earlier topics.',
+    'Every question from the Fall 2025 final quiz and the practice from this term\'s final review session are in their own two topics. Written answers there are self-marked: write your answer, show the model answer, then mark it honestly.',
     'EGAD tests drawing skill too. Practise sketching orthographic views and section views on paper, since tapping an answer is not the same as drawing one.']
 });
 })();

@@ -21,6 +21,7 @@ COURSES.forEach(c => {
     try {
       if (q.type === 'mc') { if (!(q.a >= 0 && q.a < q.opts.length)) throw 'answer index'; fmt(q.q); q.opts.forEach(fmt); fmt(q.why); }
       else if (q.type === 'txt') { const r = gradeQ(q, [].concat(q.ans)[0]); if (!r.ok) throw 'txt self-grade'; }
+      else if (q.type === 'self') { if (!String(q.model || '').trim()) throw 'self model'; fmt(q.q); fmt(q.model); fmt(q.why); if (!gradeQ(q, { t: '', self: 1 }).ok || gradeQ(q, { t: 'x', self: 0 }).frac !== 0) throw 'self grade'; if (/undefined/.test(q.q + q.model)) throw 'self missing figure'; }
       else if (q.type === 'draw') {   // interactive drawing questions: the key must mark itself right, a blank must score 0, and the pieces must be sound
         fmt(q.q); fmt(q.why);
         if (!['grid', 'label', 'fcf', 'spot'].includes(q.kind)) throw 'draw kind';
@@ -46,7 +47,7 @@ COURSES.forEach(c => {
   });
   // no duplicate questions: the same stem with the same answer, or nearly the same stem (4-character shingles, Jaccard >= 0.8) with the same answer
   { const raw = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/[\\s.,;:?!]+/g, ' ').trim().toLowerCase();
-    const ans = q => q.type === 'mc' ? raw(q.opts[q.a]) : q.parts ? q.parts.map(p => String(p.ans)).join('|') : q.steps ? q.steps.map(raw).join('|') : String(q.ans || '');
+    const ans = q => q.type === 'self' ? raw(q.model) : q.type === 'mc' ? raw(q.opts[q.a]) : q.parts ? q.parts.map(p => String(p.ans)).join('|') : q.steps ? q.steps.map(raw).join('|') : String(q.ans || '');
     const L = c.Q.map(q => { const k = raw(q.q) + ' ' + (q.parts ? q.parts.map(p => raw(p.ask)).join(' ') : '') + ' ' + raw(q.code); const t = k.split(' ').join(''), g = new Set(); for (let i = 0; i + 4 <= t.length; i++) g.add(t.slice(i, i + 4)); return { q, k, g, a: ans(q) }; });
     for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
       const A = L[i], B = L[j]; if (A.a !== B.a) continue;
