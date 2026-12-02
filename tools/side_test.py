@@ -17,7 +17,13 @@ ANSWER = """(right) => {
   const set = (inp, v) => { inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); };
   const inputs = [...card.querySelectorAll('input.cell')];
   if (q.type === 'txt') set(inputs[0], [].concat(q.ans)[0]);
-  else { let k = 0; g.partsOf(q).forEach(p => { const vals = (p.kind === 'expr' || /^(inf|-inf|dne)$/i.test(p.ans)) ? [p.ans] : [].concat.apply([], g.structOf(p.ans).rows); vals.forEach(v => set(inputs[k++], v)); }); }
+  else {
+    /* long answers are four choices (tap the right one); the rest are typed */
+    let k = 0, li = 0; const lists = [...card.querySelectorAll('.opts.chs')], parts = g.partsOf(q);
+    parts.forEach(p => { if (g.longAns(p) && g.choicesOf(p)) { [...lists[li++].querySelectorAll('.opt')].find(b => b._ok).click(); return; }
+      const vals = (p.kind === 'expr' || /^(inf|-inf|dne)$/i.test(p.ans)) ? [p.ans] : [].concat.apply([], g.structOf(p.ans).rows); vals.forEach(v => set(inputs[k++], v)); });
+    if (parts.length === 1 && lists.length) return q.type + ' choice';   /* a single choice part checks itself */
+  }
   document.querySelector('.bar .btn.wide').click(); return q.type;
 }"""
 async def main():
