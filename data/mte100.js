@@ -1006,6 +1006,14 @@ draw('d8-s1', 'd8', 'spot', 'This section cuts lengthwise through the bracket\'s
 
 ];
 
+/* The final follows the Fall 2026 final review session. Topics from before the midterm that the review did not cover
+   are switched off here; their questions stay in the file, so deleting an id brings a topic back. Threads, holes and shop
+   tools stay (the review covered thread callouts and the drill press, mill and lathe), and so does Engineering in Canada
+   (licensing was on the review, and the duty to consult came after the midterm). */
+var OFF = { d1: 1, d2: 1, d4: 1, d5: 1, d6: 1, d7: 1, d8: 1 }, OFF_Q = { 'w-2': 1, 'w-10': 1, 'w-12': 1 };
+T = T.filter(function (t) { return !OFF[t.id]; });
+Q = Q.filter(function (q) { return !OFF[q.t] && !OFF_Q[q.id]; });
+
 COURSES.push({
   id: 'mte100', code: 'MTE 100', name: 'Mechatronics Engineering', key: 'mte100-midterm-gym-v1', hue: 'c5',
   exam: { at: '2026-12-03T10:00:00-05:00', label: 'Thu Dec 3, 10:00 AM', name: 'Test' },
@@ -1019,9 +1027,9 @@ COURSES.push({
       { label: 'True or false', short: 'true or false', n: 10, pts: 1, pick: function (q) { return isTF(q); } },
       { label: 'Draw, calculate or order', short: 'draw, calculate or order', n: 5, pts: 2, pick: function (q) { return q.type !== 'mc'; } }
     ] },
-  how: ['Questions come from the EGAD slides (weeks 1 to 4, then tolerancing, GD&T, SolidWorks features and mates, and design for X) and the DCAP decks: Introduction to Mechatronics, Design Cycle, Engineering in Canada, fasteners and bearings, shafts and couplings, power transmission, actuators and control, sensors, and project management.',
-    'For the Thu Dec 3 test, start with the newest material, which has had the least practice: tolerances and fits, GD&T, SolidWorks features and mates, design for X, then the DCAP machine element, actuator and sensor decks. The week 6 review named ethics and dimensioning as the major earlier topics.',
-    'Every question from the Fall 2025 final quiz and the practice from this term\'s final review session are in their own two topics. Written answers there are self-marked: write your answer, show the model answer, then mark it honestly.',
+  how: ['Questions follow the final review session: GD&T, design for X (manufacturing, DFM, sustainability, human factors, universal design), SolidWorks parts and mates, fasteners and threads, bearings, power transmission, shafts and couplings, and licensing, plus everything taught after the midterm (tolerances and fits, actuators and control, sensors, project management). Earlier topics the review did not cover (the design cycle, problem definition, sketching, orthographic views, drawing standards, dimensioning and section views) are left out.',
+    'For the Thu Dec 3 test, start with the final review session topic, then GD&T, SolidWorks features and mates, and design for X, then the DCAP machine element, actuator and sensor decks.',
+    'Every question from the Fall 2025 final quiz and the practice from this term\'s final review session are in their own two topics (the past quiz keeps all its questions, including a few on earlier topics). Written answers there are self-marked: write your answer, show the model answer, then mark it honestly.',
     'EGAD tests drawing skill too. Practise sketching orthographic views and section views on paper, since tapping an answer is not the same as drawing one.']
 });
 })();

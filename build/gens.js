@@ -1241,4 +1241,6 @@ course('mte100').gens = [
       'Duty = average voltage ÷ supply voltage.', want + ' ÷ ' + V + ' = ' + pct / 100 + ', which is ' + pct + '%.', null, null, { tol: 1e-6, chk: { f: 'pwm', V: V, want: want } });
   } }
 ];
+/* only for topics the course still has (MTE 100 switches some off to match its final review session) */
+course('mte100').gens = course('mte100').gens.filter(function (g) { return course('mte100').topics.some(function (t) { return t.id === g.t; }); });
 })();
