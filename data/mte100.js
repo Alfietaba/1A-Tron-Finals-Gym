@@ -247,7 +247,7 @@ mc('d3-3', 'd3', 'Who accredits Canadian engineering programs?',
   'Engineers Canada handles accreditation and coordination. The provincial regulators, like PEO, license engineers, under legal authority from their provincial governments, to protect the public.'),
 mc('d3-4', 'd3', 'Which is NOT currently a requirement for a P.Eng. licence in Ontario?',
   ['An accredited bachelor\'s degree or equivalent', 'At least 24 months of engineering experience after the degree', 'Passing the professional practice exam', '12 months of Canadian experience'], 3,
-  'The Canadian experience requirement was removed, and the experience requirement dropped from 4 years to 24 months. The degree, experience with a competency-based assessment, the PPE and good character remain.'),
+  'The Canadian experience requirement was removed, and the experience requirement dropped from 4 years to 24 months. The degree, experience with a competency-based assessment, the PPE and good character remain.', { sl: [114] }),
 mc('d3-5', 'd3', 'Under the PEO Code of Ethics, which duty must a practitioner regard as paramount?',
   ['Duty to the employer and its clients', 'Duty to the client', 'Duty to public welfare', 'Duty to colleagues and the profession'], 2,
   'Section 77.2.i: regard the practitioner\'s duty to public welfare as paramount.'),
@@ -1012,6 +1012,11 @@ draw('d8-s1', 'd8', 'spot', 'This section cuts lengthwise through the bracket\'s
    (licensing was on the review, and the duty to consult came after the midterm). The design cycle, dimensioning and section
    views stay too: the Fall 2025 final quiz put marks on all three. */
 var OFF = { d2: 1, d4: 1, d5: 1, d6: 1 }, OFF_Q = { 'w-2': 1, 'w-12': 1 };
+/* Repeats: these unit questions ask the same thing as a final review session or Fall 2025 quiz question (bonus tolerance
+   sums, datum degrees of freedom, flatness/angularity/position zones, thread callouts and labels, mates, rack and pinion,
+   gear speed and torque, flexible couplings, universal design, stall torque, critical path), so the review version is kept. */
+['d12-1', 'd12-3', 'd12-5', 'd12-6', 'd12-11', 'd12-12', 'd12-13', 'd12-14', 'd12-16', 'd12-17', 'd12-22', 'd12-24', 'd12-27', 'd9-1', 'd9-12', 'd9-l1', 'd13-8',
+ 'd14-1', 'd14-2', 'd14-6', 'd14-8', 'd15-10', 'd15-12', 'd17-3', 'd17-5', 'd18-l1', 'd18-12', 'd18-14', 'd19-3', 'd1-q1'].forEach(function (id) { OFF_Q[id] = 1; });
 T = T.filter(function (t) { return !OFF[t.id]; });
 Q = Q.filter(function (q) { return !OFF[q.t] && !OFF_Q[q.id]; });
 
