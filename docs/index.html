@@ -1382,6 +1382,9 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .dw-row:has(.dw-desc) .dw-fix { grid-column: 1; }
 .dw-fix::before { content: "→ "; }
 .dw-bank { display: flex; flex-wrap: wrap; gap: .4rem; margin: .3rem 0 .4rem; }
+.dw-chip, .dw-slot.full, .dw-pin.full { touch-action: none; -webkit-user-select: none; user-select: none; }
+.dw-slot.drop, .dw-pin.drop { border-color: var(--brand); border-style: solid; box-shadow: 0 0 0 4px var(--brand-soft); }
+.dw-ghost { position: fixed; z-index: 9999; pointer-events: none; transform: translate(-50%, -120%); padding: .35rem .75rem; border-radius: 999px; background: var(--brand); color: var(--brand-ink); font: 600 .9rem/1.2 var(--font-ui); box-shadow: 0 6px 18px rgba(0, 0, 0, .25); white-space: nowrap; }
 .dw-chip { border: 2px solid var(--rule); background: var(--surface); border-radius: 999px; padding: .38rem .8rem; font: 600 .88rem/1.2 var(--font-ui); color: var(--ink); cursor: pointer; box-shadow: 0 2px 0 var(--rule); }
 .dw-chip:hover:not(:disabled) { border-color: var(--brand); }
 .dw-chip.arm { border-color: var(--brand); background: var(--brand); color: var(--brand-ink); box-shadow: 0 2px 0 var(--brand-deep); }
@@ -10411,15 +10414,21 @@ selfq("rv-p10", "rv", "Final review session practice: what does this callout con
 selfq("rv-p11", "rv", "Final review session practice: what does this callout control, relative to what, and what does its tolerance zone look like?" + timg("rv-p11", "Parallelism frame Ø0.05 at MMC to datum A on the axis of a hole of diameter 12.0 to 12.2 running lengthwise through a block; datum A is the bottom face.", "sm"),
   "<b>Parallelism of the hole’s axis, Ø0.05 at MMC, relative to datum A.</b> The Ø means an axis is controlled with a cylindrical zone: the axis must lie in a cylinder of Ø0.05 parallel to the bottom face A when the hole is at MMC (Ø12.0). At LMC (Ø12.2) it gains 0.2 of bonus: Ø0.25.",
   ""),
-selfq("rv-make1", "rv", "Final review session: how would you MAKE this part in SolidWorks?" + timg("rv-make1", "Five identical round discs in a row, each overlapping the next, each with a shallow dish in its centre.", "md"),
-  "Make <b>one</b> disc, then copy it:<ol><li>Sketch half the cross-section of one disc, including the dish, and <b>Revolve</b> it about a centreline.</li><li>Use a <b>Linear Pattern</b> (with a reference plane if you need one) to make 5 copies along a line, spaced closer than the diameter so they overlap.</li></ol>The session’s answer:" + timg("rv-make1-ans", "Feature tree: Revolve1 (Sketch1), Plane1, LPattern1.", "sm"),
-  ""),
-selfq("rv-make2", "rv", "Final review session: how would you MAKE this part in SolidWorks?" + timg("rv-make2", "A cone that twists into a narrow top, standing on a ring of cylindrical legs.", "md"),
-  "<ol><li>Sketch the large base circle and, on a parallel plane above it, the small top profile, then <b>Loft</b> between them to make the twisted cone.</li><li>Sketch circles under the cone and <b>Extrude</b> the legs.</li><li><b>Combine</b> the bodies, then extrude the last piece and <b>Combine</b> again.</li></ol>The session’s answer:" + timg("rv-make2-ans", "Feature tree: Plane2, Loft1 (Sketch1, Sketch2), Boss-Extrude1 (Sketch6), Combine1, Boss-Extrude2 (Sketch9), Combine2.", "sm"),
-  ""),
-selfq("rv-mate", "rv", "Final review session: how would you MATE this assembly in SolidWorks? It has three parts: a holder (the base), a pin and a two-holed part." + timg("rv-mate", "A base with a raised half-cylinder, a pin through two side plates, and an arm that swings on the pin.", "md"),
-  "The holder is fixed. The session’s mates:<ul><li><b>Concentric</b> and <b>Coincident</b> between the holder and the pin, to seat the pin.</li><li><b>Limit Angle</b> between the pin and the holder, so it can only swing through a set range.</li><li><b>Concentric</b> between the pin and the two-holed part, to put that part on the pin.</li><li><b>Width</b> between the two-holed part and the pin, to centre it along the pin.</li><li><b>Limit Angle</b> between the two-holed part and the holder, to limit how far it rotates.</li></ul>" + timg("rv-mate-ans", "Mates list: Concentric1, Coincident1 and LimitAngle1 between holder and pin; Concentric3 between pin and two-holed part; Width1 between two-holed part and pin; LimitAngle2 between two-holed part and holder.", "md"),
-  ""),
+draw("rv-make1", "rv", "label", "Final review session: how would you MAKE this part in SolidWorks? Drag a feature onto each step." + timg("rv-make1", "Five identical round discs in a row, each overlapping the next, each with a shallow dish in its centre.", "md"),
+  { bank: "SolidWorks features", targets: [["1. Make one disc, dish included, from a sketch of half its cross-section", "Revolved Boss/Base"], ["2. Copy that disc 5 times along a straight line", "Linear Pattern"]],
+    palette: ["Extruded Boss/Base", "Extruded Cut", "Revolved Boss/Base", "Revolved Cut", "Swept Boss/Base", "Lofted Boss/Base", "Fillet", "Chamfer", "Shell", "Rib", "Draft", "Hole Wizard", "Linear Pattern", "Circular Pattern", "Mirror", "Combine", "Reference Plane", "Reference Axis"],
+    hint: "One sketch of half the profile, spun about a centreline, makes a round part with a dish in one go." },
+  "Revolve half the cross-section of one disc (dish included) about a centreline, then use a linear pattern to make 5 copies along a line, spaced closer than the diameter so they overlap. The session’s answer:" + timg("rv-make1-ans", "Feature tree: Revolve1 (Sketch1), Plane1, LPattern1.", "sm")),
+draw("rv-make2", "rv", "label", "Final review session: how would you MAKE this part in SolidWorks? Drag a feature onto each step." + timg("rv-make2", "A cone that twists into a narrow top, standing on a ring of cylindrical legs.", "md"),
+  { bank: "SolidWorks features", targets: [["1. Add a plane above the Top plane to sketch the small top profile on", "Reference Plane"], ["2. Blend the big base circle into the small, twisted top profile", "Lofted Boss/Base"], ["3. Make the legs from circles sketched under the cone", "Extruded Boss/Base"], ["4. Merge the separate bodies into one part", "Combine"]],
+    palette: ["Extruded Boss/Base", "Extruded Cut", "Revolved Boss/Base", "Revolved Cut", "Swept Boss/Base", "Lofted Boss/Base", "Fillet", "Chamfer", "Shell", "Rib", "Draft", "Hole Wizard", "Linear Pattern", "Circular Pattern", "Mirror", "Combine", "Reference Plane", "Reference Axis"],
+    hint: "A shape that changes from one profile to a different one is a loft, and a loft needs its two sketches on separate planes." },
+  "Add a plane, sketch the big base circle and the small top profile on two planes, and loft between them for the twisted cone. Extrude the legs from circles sketched under it, then combine the bodies (the session extrudes once more and combines again). The session’s answer:" + timg("rv-make2-ans", "Feature tree: Plane2, Loft1 (Sketch1, Sketch2), Boss-Extrude1 (Sketch6), Combine1, Boss-Extrude2 (Sketch9), Combine2.", "sm")),
+draw("rv-mate", "rv", "label", "Final review session: how would you MATE this assembly in SolidWorks? It has three parts: a holder (the base, fixed), a pin and a two-holed part. Drag a mate onto each job; a mate can be used more than once." + timg("rv-mate", "A base with a raised half-cylinder, a pin through two side plates, and an arm that swings on the pin.", "md"),
+  { bank: "SolidWorks mates", targets: [["Holder and pin: line the pin up with the hole in the holder", "Concentric"], ["Holder and pin: stop the pin sliding along that axis", "Coincident"], ["Pin and holder: let it turn only through a set range", "Limit Angle"], ["Pin and two-holed part: put the part’s holes on the pin", "Concentric"], ["Two-holed part and pin: centre the part along the pin", "Width"], ["Two-holed part and holder: limit how far the part swings", "Limit Angle"]],
+    palette: ["Coincident", "Concentric", "Parallel", "Perpendicular", "Tangent", "Distance", "Angle", "Lock", "Symmetric", "Width", "Limit Distance", "Limit Angle", "Path", "Gear", "Rack and Pinion", "Cam", "Hinge", "Screw", "Slot", "Universal Joint"],
+    hint: "Round things on round things share an axis (concentric). Limit mates allow motion only within a range, and width centres a part between two faces." },
+  "Concentric and coincident seat the pin in the holder, and a limit angle restricts its swing. Concentric puts the two-holed part on the pin, width centres it along the pin, and a second limit angle limits how far it rotates. The session’s mates:" + timg("rv-mate-ans", "Mates list: Concentric1, Coincident1 and LimitAngle1 between holder and pin; Concentric3 between pin and two-holed part; Width1 between two-holed part and pin; LimitAngle2 between two-holed part and holder.", "md")),
 selfq("rv-dfm", "rv", "Final review session: why is this poor Design for Manufacturing?" + timg("rv-dfm", "A purple plastic plate with a logo panel, four different holes, wavy swept arms and thin angled legs.", "md") + timg("rv-dfm-tree", "Its feature tree: Custom Plastic material; a counterbore for an M12 hex head screw, a countersink for an M8 flat head screw, an M20x1.5 tapped hole and a countersunk slot for an M10 flat head screw; sweeps, a thin extrude and a mirror.", "sm"),
   "Using the review’s DFM checklist:<ul><li><b>Screws not standardized:</b> one part has an M12 counterbore, an M8 countersink, an M20×1.5 tapped hole and an M10 countersunk slot, so four different fasteners and tools. Use one size.</li><li><b>Unneeded complexity:</b> the wavy swept arms and thin angled legs are hard to make and fragile. Keep the design simple.</li><li><b>Material:</b> a custom plastic instead of a common one that is easy to source.</li><li><b>Cosmetics:</b> the logo panel is an extra feature to manufacture.</li><li><b>Part count:</b> five separate solid bodies mean more operations and more failure points.</li></ul>",
   "")
@@ -12854,7 +12863,8 @@ function fcfFields(q, r) {
 }
 
 /* ---------- marking, answers, blanks ---------- */
-function drawPool(q) { return q.targets.map(function (t) { return t[t.length - 1]; }).concat(q.extra || []); }
+/* a palette (q.palette) is a fixed set of reusable chips, like a toolbar of every SolidWorks feature or mate; it must contain every answer */
+function drawPool(q) { return q.palette ? q.palette.slice() : q.targets.map(function (t) { return t[t.length - 1]; }).concat(q.extra || []); }
 function gradeDraw(q, resp) {
   if (q.kind === 'grid') return gradeGrid(q, resp);
   if (q.kind === 'label') {
@@ -12882,7 +12892,7 @@ function drawAnswer(q) {
     A.vis.concat(A.hid).forEach(function (k, i) { var a = k.split(',').map(Number); segs.push([a[0] + 1, G.GV - (a[1] + 1), a[2] + 1, G.GV - (a[3] + 1), i >= A.vis.length ? 1 : 0]); });
     return { segs: segs };
   }
-  if (q.kind === 'label') return { map: q.targets.map(function (_, i) { return i; }) };
+  if (q.kind === 'label') { var pl = drawPool(q); return { map: q.targets.map(function (t) { return pl.indexOf(t[t.length - 1]); }) }; }
   if (q.kind === 'fcf') { var d = (q.ans.dat || []).slice(); while (d.length < 3) d.push(''); return { sym: q.ans.sym, dia: !!q.ans.dia, tol: String(q.ans.tol), mod: q.ans.mod || '', dat: d }; }
   return { pick: q.a };
 }
@@ -13024,7 +13034,8 @@ function drawCard(q, o, body, api, st, mode) {
 
   if (q.kind === 'label') {
     var pool = drawPool(q);
-    if (!st.order || st.order.length !== pool.length) st.order = shuffle(pool.map(function (_, i) { return i; }));
+    var reuse = !!q.palette;   /* palette chips stay in the bank after use and keep their order */
+    if (!st.order || st.order.length !== pool.length) st.order = reuse ? pool.map(function (_, i) { return i; }) : shuffle(pool.map(function (_, i) { return i; }));
     var armChip = null, armSlot = null, marks = null, hasFig = !!q.svg;
     var fig = null;
     if (hasFig) {
@@ -13038,15 +13049,15 @@ function drawCard(q, o, body, api, st, mode) {
       body.appendChild(figW);
     }
     var rows = h('div', 'dw-rows'), bank = h('div', 'dw-bank');
-    body.appendChild(rows); body.appendChild(h('div', 'pf-lab', 'Labels')); body.appendChild(bank);
+    body.appendChild(rows); body.appendChild(h('div', 'pf-lab', q.bank || 'Labels')); body.appendChild(bank);
     var paintL = function () {
       rows.innerHTML = q.targets.map(function (t, i) {
         var v = R.map[i], cls = 'dw-slot' + (v != null ? ' full' : '') + (armSlot === i ? ' arm' : '') + (marks ? (marks[i] ? ' ok' : ' no') : '');
         return '<div class="dw-row">' + (hasFig ? '<span class="dw-n">' + (i + 1) + '</span>' : '<span class="dw-desc">' + fmt(t[0]) + '</span>') +
-          '<button type="button" class="' + cls + '" data-slot="' + i + '"' + (api.locked ? ' disabled' : '') + ' aria-label="' + (hasFig ? 'Spot ' + (i + 1) : 'Match') + ': ' + (v != null ? esc(pool[v]) : 'empty') + '">' + (v != null ? fmt(pool[v]) : '<span class="ph">' + (armChip != null ? 'Tap to place' : 'Tap a label, then here') + '</span>') + '</button>' +
+          '<button type="button" class="' + cls + '" data-slot="' + i + '"' + (api.locked ? ' disabled' : '') + ' aria-label="' + (hasFig ? 'Spot ' + (i + 1) : 'Match') + ': ' + (v != null ? esc(pool[v]) : 'empty') + '">' + (v != null ? fmt(pool[v]) : '<span class="ph">' + (armChip != null ? 'Tap to place' : 'Drag a label here, or tap one then here') + '</span>') + '</button>' +
           (marks && !marks[i] ? '<span class="dw-fix">' + fmt(t[t.length - 1]) + '</span>' : '') + '</div>';
       }).join('');
-      bank.innerHTML = st.order.filter(function (pi) { return R.map.indexOf(pi) < 0; }).map(function (pi) { return '<button type="button" class="dw-chip' + (armChip === pi ? ' arm' : '') + '" data-chip="' + pi + '"' + (api.locked ? ' disabled' : '') + '>' + fmt(pool[pi]) + '</button>'; }).join('') || '<span class="muted" style="font-size:.85rem">All placed.</span>';
+      bank.innerHTML = st.order.filter(function (pi) { return reuse || R.map.indexOf(pi) < 0; }).map(function (pi) { return '<button type="button" class="dw-chip' + (armChip === pi ? ' arm' : '') + '" data-chip="' + pi + '"' + (api.locked ? ' disabled' : '') + '>' + fmt(pool[pi]) + '</button>'; }).join('') || '<span class="muted" style="font-size:.85rem">All placed.</span>';
       if (fig) fig.querySelectorAll('[data-pin]').forEach(function (b) { var i = +b.getAttribute('data-pin'); b.classList.toggle('full', R.map[i] != null); b.classList.toggle('arm', armSlot === i); b.classList.toggle('ok', !!marks && marks[i]); b.classList.toggle('no', !!marks && !marks[i]); b.disabled = api.locked; });
     };
     var putIn = function (slot, chip) { R.map[slot] = chip; armChip = null; armSlot = null; Snd.tap(); fire(); };
@@ -13057,7 +13068,53 @@ function drawCard(q, o, body, api, st, mode) {
       else armSlot = armSlot === i ? null : i;
       paintL();
     };
+    /* drag and drop: drag a chip onto a slot or pin, drag a filled slot to another slot (swap) or off to clear it; taps still work */
+    var drag = null, dragged = false;
+    /* near the top or bottom edge the page scrolls, so a slot that is off screen can still be reached */
+    var autoScroll = function () {
+      if (!drag || !drag.on) return;
+      var y = drag.y, v = y < 70 ? -Math.ceil((70 - y) / 4) : y > innerHeight - 70 ? Math.ceil((y - innerHeight + 70) / 4) : 0;
+      if (v) { window.scrollBy(0, v); mark(dropAt(drag.x, y)); }
+      drag.raf = requestAnimationFrame(autoScroll);
+    };
+    var dropAt = function (x, y) { var el = document.elementFromPoint(x, y); el = el && el.closest('[data-slot],[data-pin]'); return el && body.contains(el) ? +el.getAttribute(el.hasAttribute('data-slot') ? 'data-slot' : 'data-pin') : null; };
+    var mark = function (i) { body.querySelectorAll('.drop').forEach(function (e) { e.classList.remove('drop'); }); if (i != null) body.querySelectorAll('[data-slot="' + i + '"],[data-pin="' + i + '"]').forEach(function (e) { e.classList.add('drop'); }); };
+    var endDrag = function (ev, cancel) {
+      if (!drag) return;
+      window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onCancel);
+      var d = drag; drag = null; mark(null); if (d.raf) cancelAnimationFrame(d.raf);
+      if (d.ghost) d.ghost.remove();
+      if (!d.on || cancel) return;
+      dragged = true; setTimeout(function () { dragged = false; }, 0);
+      var to = dropAt(ev.clientX, ev.clientY);
+      if (to != null) { if (d.from != null && d.from !== to) R.map[d.from] = R.map[to]; R.map[to] = d.chip; }
+      else if (d.from != null) R.map[d.from] = null;
+      armChip = null; armSlot = null; Snd.tap(); fire(); paintL();
+    };
+    var onMove = function (ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      if (!drag.on) {
+        if (Math.abs(ev.clientX - drag.x0) + Math.abs(ev.clientY - drag.y0) < 7) return;
+        drag.on = true; drag.ghost = h('div', 'dw-ghost', fmt(pool[drag.chip])); document.body.appendChild(drag.ghost);
+        drag.raf = requestAnimationFrame(autoScroll);
+      }
+      ev.preventDefault(); drag.x = ev.clientX; drag.y = ev.clientY;
+      drag.ghost.style.left = ev.clientX + 'px'; drag.ghost.style.top = ev.clientY + 'px';
+      mark(dropAt(ev.clientX, ev.clientY));
+    };
+    var onUp = function (ev) { if (drag && ev.pointerId === drag.id) endDrag(ev, false); };
+    var onCancel = function (ev) { if (drag && ev.pointerId === drag.id) endDrag(ev, true); };
+    body.addEventListener('pointerdown', function (ev) {
+      if (api.locked || drag || ev.button > 0) return;
+      var b = ev.target.closest('[data-slot],[data-chip],[data-pin]'); if (!b) return;
+      var chip, from = null;
+      if (b.hasAttribute('data-chip')) chip = +b.getAttribute('data-chip');
+      else { from = +b.getAttribute(b.hasAttribute('data-slot') ? 'data-slot' : 'data-pin'); chip = R.map[from]; if (chip == null) return; }
+      drag = { chip: chip, from: from, x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, id: ev.pointerId, on: false, ghost: null, raf: 0 };
+      window.addEventListener('pointermove', onMove, { passive: false }); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onCancel);
+    });
     body.addEventListener('click', function (ev) {
+      if (dragged) { dragged = false; return; }
       var b = ev.target.closest('[data-slot],[data-chip],[data-pin]'); if (!b || api.locked) return;
       if (b.hasAttribute('data-chip')) { var c2 = +b.getAttribute('data-chip'); if (armSlot != null) putIn(armSlot, c2); else armChip = armChip === c2 ? null : c2; paintL(); }
       else onSlot(+b.getAttribute(b.hasAttribute('data-slot') ? 'data-slot' : 'data-pin'));

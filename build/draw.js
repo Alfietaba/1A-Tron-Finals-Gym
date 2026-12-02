@@ -140,7 +140,8 @@ function fcfFields(q, r) {
 }
 
 /* ---------- marking, answers, blanks ---------- */
-function drawPool(q) { return q.targets.map(function (t) { return t[t.length - 1]; }).concat(q.extra || []); }
+/* a palette (q.palette) is a fixed set of reusable chips, like a toolbar of every SolidWorks feature or mate; it must contain every answer */
+function drawPool(q) { return q.palette ? q.palette.slice() : q.targets.map(function (t) { return t[t.length - 1]; }).concat(q.extra || []); }
 function gradeDraw(q, resp) {
   if (q.kind === 'grid') return gradeGrid(q, resp);
   if (q.kind === 'label') {
@@ -168,7 +169,7 @@ function drawAnswer(q) {
     A.vis.concat(A.hid).forEach(function (k, i) { var a = k.split(',').map(Number); segs.push([a[0] + 1, G.GV - (a[1] + 1), a[2] + 1, G.GV - (a[3] + 1), i >= A.vis.length ? 1 : 0]); });
     return { segs: segs };
   }
-  if (q.kind === 'label') return { map: q.targets.map(function (_, i) { return i; }) };
+  if (q.kind === 'label') { var pl = drawPool(q); return { map: q.targets.map(function (t) { return pl.indexOf(t[t.length - 1]); }) }; }
   if (q.kind === 'fcf') { var d = (q.ans.dat || []).slice(); while (d.length < 3) d.push(''); return { sym: q.ans.sym, dia: !!q.ans.dia, tol: String(q.ans.tol), mod: q.ans.mod || '', dat: d }; }
   return { pick: q.a };
 }
@@ -310,7 +311,8 @@ function drawCard(q, o, body, api, st, mode) {
 
   if (q.kind === 'label') {
     var pool = drawPool(q);
-    if (!st.order || st.order.length !== pool.length) st.order = shuffle(pool.map(function (_, i) { return i; }));
+    var reuse = !!q.palette;   /* palette chips stay in the bank after use and keep their order */
+    if (!st.order || st.order.length !== pool.length) st.order = reuse ? pool.map(function (_, i) { return i; }) : shuffle(pool.map(function (_, i) { return i; }));
     var armChip = null, armSlot = null, marks = null, hasFig = !!q.svg;
     var fig = null;
     if (hasFig) {
@@ -324,15 +326,15 @@ function drawCard(q, o, body, api, st, mode) {
       body.appendChild(figW);
     }
     var rows = h('div', 'dw-rows'), bank = h('div', 'dw-bank');
-    body.appendChild(rows); body.appendChild(h('div', 'pf-lab', 'Labels')); body.appendChild(bank);
+    body.appendChild(rows); body.appendChild(h('div', 'pf-lab', q.bank || 'Labels')); body.appendChild(bank);
     var paintL = function () {
       rows.innerHTML = q.targets.map(function (t, i) {
         var v = R.map[i], cls = 'dw-slot' + (v != null ? ' full' : '') + (armSlot === i ? ' arm' : '') + (marks ? (marks[i] ? ' ok' : ' no') : '');
         return '<div class="dw-row">' + (hasFig ? '<span class="dw-n">' + (i + 1) + '</span>' : '<span class="dw-desc">' + fmt(t[0]) + '</span>') +
-          '<button type="button" class="' + cls + '" data-slot="' + i + '"' + (api.locked ? ' disabled' : '') + ' aria-label="' + (hasFig ? 'Spot ' + (i + 1) : 'Match') + ': ' + (v != null ? esc(pool[v]) : 'empty') + '">' + (v != null ? fmt(pool[v]) : '<span class="ph">' + (armChip != null ? 'Tap to place' : 'Tap a label, then here') + '</span>') + '</button>' +
+          '<button type="button" class="' + cls + '" data-slot="' + i + '"' + (api.locked ? ' disabled' : '') + ' aria-label="' + (hasFig ? 'Spot ' + (i + 1) : 'Match') + ': ' + (v != null ? esc(pool[v]) : 'empty') + '">' + (v != null ? fmt(pool[v]) : '<span class="ph">' + (armChip != null ? 'Tap to place' : 'Drag a label here, or tap one then here') + '</span>') + '</button>' +
           (marks && !marks[i] ? '<span class="dw-fix">' + fmt(t[t.length - 1]) + '</span>' : '') + '</div>';
       }).join('');
-      bank.innerHTML = st.order.filter(function (pi) { return R.map.indexOf(pi) < 0; }).map(function (pi) { return '<button type="button" class="dw-chip' + (armChip === pi ? ' arm' : '') + '" data-chip="' + pi + '"' + (api.locked ? ' disabled' : '') + '>' + fmt(pool[pi]) + '</button>'; }).join('') || '<span class="muted" style="font-size:.85rem">All placed.</span>';
+      bank.innerHTML = st.order.filter(function (pi) { return reuse || R.map.indexOf(pi) < 0; }).map(function (pi) { return '<button type="button" class="dw-chip' + (armChip === pi ? ' arm' : '') + '" data-chip="' + pi + '"' + (api.locked ? ' disabled' : '') + '>' + fmt(pool[pi]) + '</button>'; }).join('') || '<span class="muted" style="font-size:.85rem">All placed.</span>';
       if (fig) fig.querySelectorAll('[data-pin]').forEach(function (b) { var i = +b.getAttribute('data-pin'); b.classList.toggle('full', R.map[i] != null); b.classList.toggle('arm', armSlot === i); b.classList.toggle('ok', !!marks && marks[i]); b.classList.toggle('no', !!marks && !marks[i]); b.disabled = api.locked; });
     };
     var putIn = function (slot, chip) { R.map[slot] = chip; armChip = null; armSlot = null; Snd.tap(); fire(); };
@@ -343,7 +345,53 @@ function drawCard(q, o, body, api, st, mode) {
       else armSlot = armSlot === i ? null : i;
       paintL();
     };
+    /* drag and drop: drag a chip onto a slot or pin, drag a filled slot to another slot (swap) or off to clear it; taps still work */
+    var drag = null, dragged = false;
+    /* near the top or bottom edge the page scrolls, so a slot that is off screen can still be reached */
+    var autoScroll = function () {
+      if (!drag || !drag.on) return;
+      var y = drag.y, v = y < 70 ? -Math.ceil((70 - y) / 4) : y > innerHeight - 70 ? Math.ceil((y - innerHeight + 70) / 4) : 0;
+      if (v) { window.scrollBy(0, v); mark(dropAt(drag.x, y)); }
+      drag.raf = requestAnimationFrame(autoScroll);
+    };
+    var dropAt = function (x, y) { var el = document.elementFromPoint(x, y); el = el && el.closest('[data-slot],[data-pin]'); return el && body.contains(el) ? +el.getAttribute(el.hasAttribute('data-slot') ? 'data-slot' : 'data-pin') : null; };
+    var mark = function (i) { body.querySelectorAll('.drop').forEach(function (e) { e.classList.remove('drop'); }); if (i != null) body.querySelectorAll('[data-slot="' + i + '"],[data-pin="' + i + '"]').forEach(function (e) { e.classList.add('drop'); }); };
+    var endDrag = function (ev, cancel) {
+      if (!drag) return;
+      window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onCancel);
+      var d = drag; drag = null; mark(null); if (d.raf) cancelAnimationFrame(d.raf);
+      if (d.ghost) d.ghost.remove();
+      if (!d.on || cancel) return;
+      dragged = true; setTimeout(function () { dragged = false; }, 0);
+      var to = dropAt(ev.clientX, ev.clientY);
+      if (to != null) { if (d.from != null && d.from !== to) R.map[d.from] = R.map[to]; R.map[to] = d.chip; }
+      else if (d.from != null) R.map[d.from] = null;
+      armChip = null; armSlot = null; Snd.tap(); fire(); paintL();
+    };
+    var onMove = function (ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      if (!drag.on) {
+        if (Math.abs(ev.clientX - drag.x0) + Math.abs(ev.clientY - drag.y0) < 7) return;
+        drag.on = true; drag.ghost = h('div', 'dw-ghost', fmt(pool[drag.chip])); document.body.appendChild(drag.ghost);
+        drag.raf = requestAnimationFrame(autoScroll);
+      }
+      ev.preventDefault(); drag.x = ev.clientX; drag.y = ev.clientY;
+      drag.ghost.style.left = ev.clientX + 'px'; drag.ghost.style.top = ev.clientY + 'px';
+      mark(dropAt(ev.clientX, ev.clientY));
+    };
+    var onUp = function (ev) { if (drag && ev.pointerId === drag.id) endDrag(ev, false); };
+    var onCancel = function (ev) { if (drag && ev.pointerId === drag.id) endDrag(ev, true); };
+    body.addEventListener('pointerdown', function (ev) {
+      if (api.locked || drag || ev.button > 0) return;
+      var b = ev.target.closest('[data-slot],[data-chip],[data-pin]'); if (!b) return;
+      var chip, from = null;
+      if (b.hasAttribute('data-chip')) chip = +b.getAttribute('data-chip');
+      else { from = +b.getAttribute(b.hasAttribute('data-slot') ? 'data-slot' : 'data-pin'); chip = R.map[from]; if (chip == null) return; }
+      drag = { chip: chip, from: from, x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, id: ev.pointerId, on: false, ghost: null, raf: 0 };
+      window.addEventListener('pointermove', onMove, { passive: false }); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onCancel);
+    });
     body.addEventListener('click', function (ev) {
+      if (dragged) { dragged = false; return; }
       var b = ev.target.closest('[data-slot],[data-chip],[data-pin]'); if (!b || api.locked) return;
       if (b.hasAttribute('data-chip')) { var c2 = +b.getAttribute('data-chip'); if (armSlot != null) putIn(armSlot, c2); else armChip = armChip === c2 ? null : c2; paintL(); }
       else onSlot(+b.getAttribute(b.hasAttribute('data-slot') ? 'data-slot' : 'data-pin'));

@@ -1373,6 +1373,9 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .dw-row:has(.dw-desc) .dw-fix { grid-column: 1; }
 .dw-fix::before { content: "→ "; }
 .dw-bank { display: flex; flex-wrap: wrap; gap: .4rem; margin: .3rem 0 .4rem; }
+.dw-chip, .dw-slot.full, .dw-pin.full { touch-action: none; -webkit-user-select: none; user-select: none; }
+.dw-slot.drop, .dw-pin.drop { border-color: var(--brand); border-style: solid; box-shadow: 0 0 0 4px var(--brand-soft); }
+.dw-ghost { position: fixed; z-index: 9999; pointer-events: none; transform: translate(-50%, -120%); padding: .35rem .75rem; border-radius: 999px; background: var(--brand); color: var(--brand-ink); font: 600 .9rem/1.2 var(--font-ui); box-shadow: 0 6px 18px rgba(0, 0, 0, .25); white-space: nowrap; }
 .dw-chip { border: 2px solid var(--rule); background: var(--surface); border-radius: 999px; padding: .38rem .8rem; font: 600 .88rem/1.2 var(--font-ui); color: var(--ink); cursor: pointer; box-shadow: 0 2px 0 var(--rule); }
 .dw-chip:hover:not(:disabled) { border-color: var(--brand); }
 .dw-chip.arm { border-color: var(--brand); background: var(--brand); color: var(--brand-ink); box-shadow: 0 2px 0 var(--brand-deep); }

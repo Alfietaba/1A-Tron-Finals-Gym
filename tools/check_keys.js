@@ -28,7 +28,7 @@ COURSES.forEach(c => {
         if (!gradeQ(q, drawAnswer(q)).ok) throw 'draw self-grade';
         if (gradeQ(q, drawEmpty(q)).frac !== 0) throw 'draw blank scores';
         if (q.kind === 'grid') { const A = viewSegs(voxModel(q), q.view); if (!['front', 'top', 'right'].includes(q.view) || !A.vis.length) throw 'grid view'; const L = q.vox; if (!L.every(z => z.length === L[0].length && z.every(r => r.length === L[0][0].length && /^[#.]+$/.test(r)))) throw 'grid vox shape'; }
-        if (q.kind === 'label') { const pool = drawPool(q); if (new Set(pool).size !== pool.length) throw 'label duplicate labels'; if (q.svg && !(q.box && q.targets.every(t => t.length === 3 && t[0] >= 0 && t[0] <= q.box[0] && t[1] >= 0 && t[1] <= q.box[1]))) throw 'label pins'; if (!q.svg && !q.targets.every(t => t.length === 2)) throw 'label matching'; }
+        if (q.kind === 'label') { const pool = drawPool(q); if (new Set(pool).size !== pool.length) throw 'label duplicate labels'; if (q.palette && !q.targets.every(t => q.palette.includes(t[t.length - 1]))) throw 'palette missing an answer'; if (q.svg && !(q.box && q.targets.every(t => t.length === 3 && t[0] >= 0 && t[0] <= q.box[0] && t[1] >= 0 && t[1] <= q.box[1]))) throw 'label pins'; if (!q.svg && !q.targets.every(t => t.length === 2)) throw 'label matching'; }
         if (q.kind === 'fcf') { if (!GDT.some(g => g[0] === q.ans.sym) || isNaN(parseFloat(q.ans.tol)) || !['', 'M', 'L'].includes(q.ans.mod || '')) throw 'fcf answer'; }
         if (q.kind === 'spot') { if (!(q.a >= 0 && q.a < q.spots.length) || !q.spots.every(sp => sp.length === 5)) throw 'spot'; }
       }
@@ -47,7 +47,7 @@ COURSES.forEach(c => {
   });
   // no duplicate questions: the same stem with the same answer, or nearly the same stem (4-character shingles, Jaccard >= 0.8) with the same answer
   { const raw = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/[\\s.,;:?!]+/g, ' ').trim().toLowerCase();
-    const ans = q => q.type === 'self' ? raw(q.model) : q.type === 'mc' ? raw(q.opts[q.a]) : q.parts ? q.parts.map(p => String(p.ans)).join('|') : q.steps ? q.steps.map(raw).join('|') : String(q.ans || '');
+    const ans = q => q.type === 'draw' && q.targets ? q.targets.map(t => raw(t[t.length - 1])).join('|') : q.type === 'self' ? raw(q.model) : q.type === 'mc' ? raw(q.opts[q.a]) : q.parts ? q.parts.map(p => String(p.ans)).join('|') : q.steps ? q.steps.map(raw).join('|') : String(q.ans || '');
     const L = c.Q.map(q => { const k = raw(q.q) + ' ' + (q.parts ? q.parts.map(p => raw(p.ask)).join(' ') : '') + ' ' + raw(q.code); const t = k.split(' ').join(''), g = new Set(); for (let i = 0; i + 4 <= t.length; i++) g.add(t.slice(i, i + 4)); return { q, k, g, a: ans(q) }; });
     for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
       const A = L[i], B = L[j]; if (A.a !== B.a) continue;
