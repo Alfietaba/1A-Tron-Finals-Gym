@@ -247,21 +247,21 @@ var BIRD_SAYS = ['Quack!', 'Quack!', 'Quack!', 'Quack quack!', 'Quack! Keep goin
 /* What the duck says about how ready you are, from the course you're in (or your next exam on the main page):
    {c} course code, {p} mastery %, {q} the rest of the way to 100, {d} when the exam is ("in 3 days", "tomorrow", "today"). */
 var BIRD_READY = {
-  none: ['You haven’t started {c} yet. I’m not mad, just disappointed. Quack.', '{c} is {d} and we haven’t done one question. Bold. Very bold.', 'I’ve been sitting here like an egg. Hatch your first {c} question?'],
-  panic: ['{p}% ready for {c}. I’ve seen breadcrumbs with a better study plan.', '{c} is {d}. I’m not panicking. You should be, a little.', '{p}%? My rubber cousin in the bathtub knows more {c}.',
-    'Bold strategy: learning {c} by osmosis. Let me know how that goes.', 'I’m a duck and I can’t read. What’s your excuse for {c}?', '“Quack” means “please open a topic” in duck.'],
-  low: ['{p}% on {c}. We’re paddling, but mostly in circles.', 'Good news: you’ve hatched on {c}. Bad news: barely.', '{c} is {d}. That’s plenty of time if you stop poking me.',
-    'You know {p}% of {c}. The other {q}% knows you’re coming.', 'I believe in you. My belief is {p}% confident.', 'Every question you get right makes me 1% less nervous. Currently: very nervous.'],
-  mid: ['{p}% on {c}. Halfway to being insufferable about it.', '{c} is {d}, and you’re more ready than I was for my first migration.', '{p}% ready. The {c} exam just felt a little shiver.',
-    'If {c} were a pond, you’d be past the reeds. Keep paddling.', '{p}% is a C+ duck. Let’s make you an A duck.', 'Every miss now is one that can’t ambush you on exam day.'],
-  high: ['{p}% on {c}. I’d copy off you, but I don’t have thumbs.', 'You’re {p}% ready. The {c} exam should be studying for you.', '{c} is {d} and you’re barely sweating. Ducks don’t sweat either. We’re alike.',
-    'Flap-worthy. Clean up the weak topics and we fly south as champions.', 'Ready-ish, like a duck who’s seen bread but not touched it yet.'],
-  ready: ['{p}% on {c}. Teach me something, professor.', 'You’ve basically mastered {c}. I’m telling every duck in the pond.', '{p}%. At this point the {c} exam is a formality. Get some sleep.',
-    'Certified ready. The duck seal of approval: quack.', 'You could ace {c} with one wing tied behind your back.'],
-  soonLow: ['{c} is {d}. Do the red topics, drink water, sleep. In that order.', 'Emergency mode: smart run on {c}, right now. I’ll hold your snacks.', '{c} is {d} and you’re at {p}%. Deep breaths. Then deep studying.',
-    'Plan: cram the weak topics, then sleep. A tired brain forgets things. Ask me how I know.'],
-  soonHigh: ['{c} is {d} and you’re {p}% ready. Sleep counts as studying now.', 'Big day {d}. You’ve done the work. Eat breakfast. Quack.', '{p}% and {c} is {d}. Do a quick warm-up, then trust yourself.'],
-  done: ['{c} is done. I’m so proud I could molt.', '{c}: survived. Pond party, then the next exam.', 'That exam is over. Whatever happened, I still think you’re great. Quack.']
+  none: ['Ready to start {c} together? I’ll be right here cheering!', 'Every expert started with question one. Let’s do your first {c} question!', 'I saved you a spot by the pond. Want to try some {c}?'],
+  panic: ['Every big pond starts with one drop. One {c} question at a time!', 'Starting is the hardest part, and you’re here. I’m proud of you!', '{c} is {d}. That’s plenty of time to grow. Let’s go!',
+    'Little steps still get you there. Want to try a few questions?', 'You’ve got this. I believe in you a whole bunch!'],
+  low: ['{p}% on {c} and climbing! Every question counts.', 'Look at you go! {p}% already. Keep paddling!', '{c} is {d}. You’re building something great.',
+    'Mistakes are just practice in disguise. You’re doing great!', 'Small steps every day add up. I’m cheering for you!'],
+  mid: ['{p}% on {c}! You’re making real progress.', 'Look how far you’ve come! Keep that momentum going.', '{p}% ready. Your hard work is really showing!',
+    'You’re doing amazing. A few more rounds and you’ll be soaring!', 'Proud of you! Every question makes you stronger.'],
+  high: ['{p}% on {c}! You should be so proud of yourself.', 'Wow, {p}%! You’re really getting the hang of this.', '{c} is {d} and you’re ready to shine!',
+    'Almost there! A little review and you’ll be unstoppable.', 'Your hard work is paying off. I’m so proud of you!'],
+  ready: ['{p}% on {c}! You’re a superstar!', 'You’ve worked so hard. You’re ready for {c}!', 'Look at you, all ready! Remember to rest too.',
+    'Certified amazing. You’ve totally got this!', 'You did it! Keep it fresh and get some good sleep.'],
+  soonLow: ['{c} is {d}. Focus on your weakest topics, then rest. You can do this!', 'One last push! Try a smart run, then get some sleep.', 'Deep breath. Every question you do now helps. I believe in you!',
+    'Remember to drink water and sleep well. A rested brain remembers more!'],
+  soonHigh: ['{c} is {d} and you’re {p}% ready. You’ve totally got this!', 'Big day {d}! Eat a good breakfast and trust yourself.', 'You’ve prepared so well. Rest up, superstar!'],
+  done: ['{c} is done! I’m so proud of you!', 'You made it through {c}! Time for a little celebration.', 'Whatever happened, you worked hard. I’m proud of you!']
 };
 function birdReadyLine() {
   var c = CUR || (typeof sortedCourses === 'function' ? sortedCourses() : COURSES).filter(function (x) { var d = daysTo(x); return d != null && d >= 0; })[0];
