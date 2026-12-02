@@ -49,6 +49,7 @@ Put Alfie on a good song for a treat: in Settings, write a song rec in the envel
 - **Difficulty tags:** every question shows how hard it is: Very easy, Easy, Medium or Hard. Each unit has at least one question at every level. The levels come from how much work a question takes (the kind of question, how many answers it needs, how long the worked solution is, and whether it is an exam-style problem), ranked within its own unit.
 - **You can't game the multiple choice.** I noticed the right answer was often just the longest option, so every option set was rewritten and checked by a script. Across the 574 multiple-choice questions with three or more options, the right answer is the longest one 16% of the time, no better than guessing.
 - **It only covers what's on the exam.** Anything that didn't fit a category on the course outline was removed. Once a final's coverage is posted, the gym follows it: MATH 115 drops the optional sections 1.8, 6.4 and 6.5, and MTE 100 drops AutoCAD, which isn't on Term Test 2. Courses with no final coverage posted keep everything.
+- **MATH 116 trimmed to 350:** 157 questions that repeat a skill another one already covers, or are the easiest drill of their kind, are switched off with `OFF_Q` in `data/math116.js` (which also hides practice-set and tutorial ids). The final is cumulative, so every topic keeps its core; the topics after the midterm keep the most.
 - **The real tutorial problems, while they're allowed.** Every MATH 115, MATH 116 and CHE 102 tutorial problem (and the MATH 116 practice sets) is mixed into the unit it practises, so it comes up alongside everything else on that topic. They turn off automatically after each final.
 - **Your next tutorial, highlighted.** On a course page, the topics the next tutorial covers get a yellow box, so you know what to warm up on. Units are labelled Unit 1, Unit 2 and so on in courses that use units.
 - **Past exams, one tap away.** Each course page lists the past and sample exams that course has posted on LEARN, with their solutions. The links open on LEARN after you sign in, so the exams themselves aren't copied into the gym.
@@ -96,7 +97,7 @@ GitHub Actions runs the non-browser checks on every push.
 | MATH 115 Linear Algebra | vectors to diagonalization (sections 1.1 to 8.5) | 276 | 15 |
 | MTE 121 Digital Computation (C++) | fundamentals, loops and files, functions, VEX IQ robots, arrays, structs, classes, operator overloading, pointers and dynamic memory | 199, plus 5 full programs | 23 |
 | CHE 102 Chemistry for Engineers | stoichiometry and gases (Units 1 and 2), kinetics, phase changes and solutions, equilibrium, electrochemistry | 272 | 42 |
-| MATH 116 Calculus 1 | functions to derivatives, applications of derivatives, integrals, integration by parts, areas, volumes, average value and work | 302 | 28 |
+| MATH 116 Calculus 1 | functions to derivatives, applications of derivatives, integrals, integration by parts, areas, volumes, average value and work | 177 (350 with the practice sets and tutorials, warm-up aside) | 28 |
 | MTE 100 Mechatronics Concepts | design, ethics, drawings, tolerancing and GD&T, SolidWorks features and mates, design for X, machine elements, actuators, sensors, project management | 254 | 13 |
 
 ## Tech

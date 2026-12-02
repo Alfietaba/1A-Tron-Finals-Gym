@@ -19,7 +19,7 @@ function TUT(courseId, topics, questions) {
     if (at < 0) at = c.topics.length;
     [].splice.apply(c.topics, [at, 0].concat(topics.map(function (t) { t.tut = true; return t; })));
   }
-  questions.forEach(function (q) { q.tut = true; c.Q.push(q); });
+  questions.forEach(function (q) { if (c.offQ && c.offQ[q.id]) return; q.tut = true; c.Q.push(q); });   /* c.offQ: ids the course has switched off */
 }
 
 /* TUT_NEXT(courseId, n, topicIds): the course page highlights the topics that the next tutorial
