@@ -444,7 +444,7 @@ function drawCard(q, o, body, api, st, mode) {
     var fig = null;
     if (hasFig) {
       fig = h('div', 'dw-in'); fig.innerHTML = q.svg;
-      var figW = h('div', 'dw-fig'); figW.appendChild(fig);
+      var figW = h('div', 'dw-fig'); figW.appendChild(fig); if (q.box) figW.style.setProperty('--ar', (q.box[0] / q.box[1]).toFixed(3));
       q.targets.forEach(function (t, i) {
         var b = h('button', 'dw-pin', String(i + 1)); b.type = 'button'; b.setAttribute('data-pin', i);
         b.style.left = (t[0] / q.box[0] * 100) + '%'; b.style.top = (t[1] / q.box[1] * 100) + '%';
@@ -555,7 +555,7 @@ function drawCard(q, o, body, api, st, mode) {
       '<div class="dw-fr"><div><div class="pf-lab">Tolerance zone</div><div class="dw-seg"><button type="button" data-dia="0">Width</button><button type="button" data-dia="1">Ø diameter</button></div></div>' +
       '<div><div class="pf-lab">Tolerance</div><input class="cell dw-tol" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="Tolerance value"></div></div>' +
       '<div class="pf-lab">Material condition</div><div class="dw-seg"><button type="button" data-mod="">None (RFS)</button><button type="button" data-mod="M"><span class="md">M</span> MMC</button><button type="button" data-mod="L"><span class="md">L</span> LMC</button></div>' +
-      ['Primary', 'Secondary', 'Tertiary'].map(function (nm, di) { return '<div class="pf-lab">' + nm + ' datum</div><div class="dw-seg dat" data-di="' + di + '"><button type="button" data-dat="">None</button>' + letters.map(function (L2) { return '<button type="button" data-dat="' + L2 + '">' + L2 + '</button>'; }).join('') + '</div>'; }).join('');
+      '<div class="dw-dats">' + ['Primary', 'Secondary', 'Tertiary'].map(function (nm, di) { return '<div><div class="pf-lab">' + nm + ' datum</div><div class="dw-seg dat" data-di="' + di + '"><button type="button" data-dat="">None</button>' + letters.map(function (L2) { return '<button type="button" data-dat="' + L2 + '">' + L2 + '</button>'; }).join('') + '</div></div>'; }).join('') + '</div>';
     var tolI = ctl.querySelector('.dw-tol'); tolI.value = R.tol || '';
     var paintF = function () {
       prev.innerHTML = '<div class="pf-lab">Your frame</div>' + fcfHTML(R, marksF ? (marksF.every(Boolean) ? 'ok' : 'no') : '');

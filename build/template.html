@@ -1155,6 +1155,53 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .tv-more a:hover { text-decoration: underline; }
 @media (max-width: 30rem) { .tv-it { grid-template-columns: 6.6rem minmax(0, 1fr); gap: .6rem; } .tv-th .tv-yt { width: 1.8rem; height: 1.8rem; } }
 
+/* ---------- A tall question on a wide screen: two columns (fitCard in app.js decides) ---------- */
+@media (min-width: 64rem) {
+  html.run-wide .app:not([data-v]), html.run-wide .bar .in { max-width: min(80rem, 100%); }
+  .qbody.split:has(> .qL) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 1.8rem; align-items: start; }
+  .qbody.split[data-lay="fig"] { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .qbody.split[data-lay="bank"] { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+  .qbody.split > .qL, .qbody.split > .qR { min-width: 0; }
+  .qbody.split > .qR > :first-child { margin-top: .35rem; }
+  .qbody.split > .qR > .part:first-child { border-top: 0; padding-top: 0; }
+  .qbody.split .qL .dw-fig { margin-top: .5rem; }
+  .qbody.split > .qR > .pf:first-child > .pf-lab:first-child { margin-top: .35rem; }
+  .qbody.split[data-lay="opt2"] .opts:not(.chs) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .qbody.split[data-lay="parts2"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.8rem; align-items: start; }
+  .qbody.split[data-lay="parts2"] > :not(.part) { grid-column: 1 / -1; }
+  .qbody.split[data-lay="parts2"] > .part { border-top: 0; padding-top: 0; margin-top: .8rem; }
+  .qbody.split[data-lay="parts3"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1.5rem; align-items: start; }
+  .qbody.split[data-lay="parts3"] > :not(.part) { grid-column: 1 / -1; }
+  .qbody.split[data-lay="parts3"] > .part { border-top: 0; padding-top: 0; margin-top: .8rem; }
+  /* tighter text, and pictures no taller than the screen allows (tap one to see it full size) */
+  .qbody.split .qtext { line-height: 1.6; }
+  .qbody.split .qtext li { line-height: 1.45; margin: .12rem 0; }
+  .qbody.split img.qfig { max-height: calc(100vh - 25rem); object-fit: contain; }
+  .qbody.split .qfigs { margin-bottom: .3rem; }
+  .qbody.split .qfigs { display: flex; gap: .5rem; justify-content: center; align-items: flex-start; }
+  .qbody.split .qfigs img.qfig { display: block; margin: 0; flex: 1 1 0; min-width: 0; width: auto; max-height: calc(100vh - 19rem); }
+  .qbody.split .qfigs img.qfig.xs { flex: .55 1 0; }
+  .qbody.split:not([data-lay="pic"]) .qfigs img.qfig { max-height: calc(50vh - 5rem); }
+  .qbody.split .qL .dw-fig { max-width: min(30rem, calc((100vh - 19rem) * var(--ar, 1.3))); }
+  .qbody.split .tile { line-height: 1.5; padding: .35rem .65rem; }
+  .qbody.split .tile.code .tt { font-size: .78rem; line-height: 1.4; }
+  .qbody.split[data-lay="pf"] .qR .tiles:not(:has(.tile.code)) { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+  .qbody.split .dw-bank { gap: .35rem; }
+  .qbody.split .dw-bank .dw-chip { padding: .32rem .7rem; font-size: .86rem; }
+  .qbody.split .dw-rows.short .dw-row:has(.dw-desc) { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  .qbody.split .dw-rows.short .dw-row .dw-desc { grid-column: auto; }
+  .qbody.split .dw-rows.short .dw-row .dw-fix { grid-column: 2; }
+  /* a long program runs in two columns */
+  .qbody.split[data-lay="code3"] pre.code.tall { column-count: 3; column-gap: 1.4rem; column-rule: 1px solid var(--rule); font-size: .8rem; line-height: 1.45; overflow-x: visible; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .qbody.split[data-lay="code2"] pre.code.tall { column-count: 2; column-gap: 1.6rem; column-rule: 1px solid var(--rule); font-size: .8rem; line-height: 1.45; overflow-x: visible; white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* matching rows: the description beside its slot, when the rows have the wide column */
+  .qbody.split[data-lay="bank"] .dw-row:has(.dw-desc) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .qbody.split[data-lay="bank"] .dw-row .dw-desc { grid-column: auto; }
+  .qbody.split[data-lay="bank"] .dw-row .dw-fix { grid-column: 2; }
+  /* frame builder: the three datum pickers side by side */
+  .qbody.split[data-lay="fcf"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+  .qbody.split .dw-fcf .dw-seg.dat button { padding-inline: .5rem; }
+}
 /* ---------- Wide screens: use the space (laptops, desktops, big monitors) ---------- */
 @media (min-width: 80rem) {
   html { font-size: clamp(16px, calc(9px + .55vw), 19px); }
@@ -1423,6 +1470,7 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .dw-symname { font-size: .82rem; margin-top: .25rem; min-height: 1.1rem; }
 .dw-seg .md { width: 1.3em; height: 1.3em; font-size: .78em; }
 .dw-fr { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; align-items: flex-end; }
+.dw-dats { display: flex; flex-wrap: wrap; gap: 0 1rem; }   /* the three datum pickers sit side by side when they fit */
 .dw-tol { width: 6.5rem; }
 @media (prefers-reduced-motion: reduce) { .dw-pin, .dw-chip, .dw-slot { transition: none; } }
 

@@ -853,6 +853,106 @@ document.addEventListener('keydown', function (e) {
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
   keyFn(e, tag === 'BUTTON' || tag === 'SUMMARY');
 });
+/* ---------- Fit a tall question on one laptop screen ----------
+   On a wide screen, a practice card that would need scrolling is laid out in two columns: the question (and its picture)
+   on the left, the answer area on the right. Each type tries its own layouts and keeps the shortest; a card that already
+   fits is left alone. Phones and narrow windows keep the single column. */
+var FIT = { cur: null, minW: 1024 };
+var FIT_LEFT = {
+  lr: function (el) { return el.classList.contains('qtext'); },
+  fig: function (el) { return el.classList.contains('qtext') || el.classList.contains('dw-fig'); },
+  bank: function (el) { return el.classList.contains('qtext') || el.classList.contains('dw-fig') || el.classList.contains('dw-rows'); },
+  sort: function (el) { return el.classList.contains('qtext') || el.classList.contains('sr-lab') || el.classList.contains('sr-tray'); },
+  fcf: function (el) { return el.classList.contains('qtext') || el.classList.contains('dw-fig') || el.classList.contains('dw-fcfprev'); },
+  pf: function (el) { return el.classList.contains('qtext'); }
+};
+function fitLays(card) {
+  var q = card.el._q || {}, b = card.el.querySelector('.qbody'), L;
+  if (b.querySelector('.sr-bins')) L = ['sort', 'lr'];
+  else if (q.type === 'draw') L = q.kind === 'label' ? (b.querySelector('.dw-fig') ? ['fig', 'lr'] : ['bank', 'lr']) : q.kind === 'fcf' ? ['fcf', 'lr'] : ['lr'];
+  else if (q.type === 'proof' || q.type === 'order') L = ['pf', 'lr'];
+  else if (q.type === 'multi') L = ['lr', 'parts2'].concat(b.querySelectorAll(':scope > .part').length >= 3 ? ['parts3'] : []);
+  else if (q.type === 'mc') L = q.opts && q.opts.some(function (t) { return /^<svg/.test(t); }) ? ['lr'] : ['lr', 'opt2'];
+  else L = ['lr'];
+  /* a picture in the question can move to the top of the answer column; a long program can run in two columns */
+  if (b.querySelector('.qtext img.qfig')) L = L.concat(L.filter(function (x) { return x !== 'parts2' && x !== 'parts3' && x !== 'opt2'; }).map(function (x) { return x + '+i'; })).concat(['pic']);
+  if (fitTallCode(b).length) L.push('code2');
+  if ([].some.call(b.querySelectorAll('.qtext pre.code'), function (p) { return p.textContent.split('\n').length >= 30 && fitCodeW(p) <= 40; })) L.push('code3');
+  /* a program with long lines would be cut off in half the width, so it keeps the full width */
+  if ([].some.call(b.querySelectorAll('.qtext pre.code'), function (p) { return fitCodeW(p) > 58; })) L = L.filter(function (x) { return !/^(lr|pic)/.test(x); });
+  return L;
+}
+function fitCodeW(p) { return Math.max.apply(null, p.textContent.split('\n').map(function (x) { return x.length; })); }
+function fitTallCode(b) {   /* programs long enough to need two columns (an odd long line wraps inside its column) */
+  return [].filter.call(b.querySelectorAll('.qtext pre.code'), function (p) { return p.textContent.split('\n').length >= 22 && fitCodeW(p) <= 110; });
+}
+function fitSplit(card, lay) {
+  var body = card.el.querySelector('.qbody'), html = document.documentElement;
+  var moveImg = /\+i$/.test(lay); lay = lay.replace(/\+i$/, '');
+  html.classList.add('run-wide'); body.classList.add('split'); body.setAttribute('data-lay', lay);
+  if (lay === 'code2' || lay === 'code3') fitTallCode(body).forEach(function (p) { p.classList.add('tall'); });
+  /* short descriptions sit beside their slots */
+  [].forEach.call(body.querySelectorAll('.dw-rows'), function (r) { var d = r.querySelectorAll('.dw-desc'); if (d.length && [].every.call(d, function (x) { return x.textContent.length <= 34; })) r.classList.add('short'); });
+  if (lay === 'opt2' || lay === 'parts2' || lay === 'parts3' || lay === 'code2' || lay === 'code3') { card._fit = { lay: lay }; return; }
+  var kids = [].slice.call(body.children), L = h('div', 'qL'), R = h('div', 'qR'), pf = null, pL = null;
+  if (lay === 'pic') { kids.forEach(function (el) { L.appendChild(el); }); moveImg = true; }   /* everything on the left, the pictures beside it */
+  else kids.forEach(function (el) {
+    if (lay === 'pf' && el.classList.contains('pf') && el.children.length >= 4) {   /* your order on the left, the tiles on the right */
+      pf = el; pL = h('div', 'pf'); pL.appendChild(el.children[0]); pL.appendChild(el.children[0]); L.appendChild(pL); R.appendChild(el); return;
+    }
+    (FIT_LEFT[lay](el) ? L : R).appendChild(el);
+  });
+  body.appendChild(L); body.appendChild(R);
+  var moved = [];
+  if (moveImg) {
+    var box = h('div', 'qfigs');
+    [].forEach.call(L.querySelectorAll('.qtext img.qfig'), function (im) { var ph = document.createComment('qfig'); im.parentNode.insertBefore(ph, im); box.appendChild(im); moved.push([im, ph]); });
+    if (moved.length) R.insertBefore(box, R.firstChild);
+  }
+  /* anything added later (feedback, hints) goes under the question on the left */
+  body.appendChild = function (el) { return Node.prototype.appendChild.call(L, el); };
+  card._fit = { lay: lay, kids: kids, L: L, R: R, pf: pf, pL: pL, moved: moved };
+}
+function fitUnsplit(card) {
+  var f = card._fit, body = card.el.querySelector('.qbody'); if (!f || !body) return;
+  card._fit = null;
+  document.documentElement.classList.remove('run-wide'); body.classList.remove('split'); body.removeAttribute('data-lay');
+  [].forEach.call(body.querySelectorAll('pre.code.tall'), function (p) { p.classList.remove('tall'); });
+  [].forEach.call(body.querySelectorAll('.dw-rows.short'), function (r) { r.classList.remove('short'); });
+  if (!f.L) return;
+  (f.moved || []).forEach(function (m) { m[1].parentNode.insertBefore(m[0], m[1]); m[1].remove(); });
+  delete body.appendChild;
+  if (f.pf && f.pL) while (f.pL.lastChild) f.pf.insertBefore(f.pL.lastChild, f.pf.firstChild);
+  var later = [].slice.call(f.L.children).filter(function (el) { return f.kids.indexOf(el) < 0 && el !== f.pL; });
+  f.kids.forEach(function (el) { body.appendChild(el); });
+  later.forEach(function (el) { body.appendChild(el); });
+  f.L.remove(); f.R.remove();
+}
+function fitCard(card, bar) {
+  FIT.cur = { card: card, bar: bar };
+  if (!card || !card.el.isConnected) return;
+  var imgs = [].filter.call(card.el.querySelectorAll('img'), function (i) { return !i.complete; });
+  if (imgs.length) {   /* measure once the pictures have their size */
+    var left = imgs.length, done = function () { if (--left === 0) fitCard(card, bar); };
+    imgs.forEach(function (i) { i.addEventListener('load', done, { once: true }); i.addEventListener('error', done, { once: true }); });
+    return;
+  }
+  fitUnsplit(card);
+  if (window.innerWidth < FIT.minW || card.locked) return;
+  var need = function () { return card.el.getBoundingClientRect().bottom + window.scrollY + (bar && bar.isConnected ? bar.offsetHeight : 0) + 12; };
+  var h0 = need(); if (h0 <= window.innerHeight) return;
+  var best = null;
+  fitLays(card).forEach(function (lay) {
+    if (best && best.h <= window.innerHeight) return;
+    fitSplit(card, lay); var hh = need(); fitUnsplit(card);
+    if (!best || hh < best.h) best = { lay: lay, h: hh };
+  });
+  if (best && best.h < h0 - 24) fitSplit(card, best.lay);
+}
+window.addEventListener('resize', function () {
+  clearTimeout(FIT.t);
+  FIT.t = setTimeout(function () { if (FIT.cur && FIT.cur.card.el.isConnected && !FIT.cur.card.locked) fitCard(FIT.cur.card, FIT.cur.bar); }, 160);
+});
 /* point at a part of the question that still needs an answer, without choosing anything in it (Enter on a focused button would pick it) */
 function nudge(el) {
   if (!el) return;
@@ -1853,6 +1953,7 @@ function runNext() {
   var main = h('button', 'btn wide', q.type === 'mc' ? 'Pick an answer' : 'Check'); main.type = 'button'; main.disabled = true;
   if (q.type === 'mc') stuck.hidden = true;
   inner.appendChild(stuck); inner.appendChild(main); bar.appendChild(inner); document.body.appendChild(bar);
+  fitCard(card, bar);
   function cleanup() { if (bar.parentNode) bar.parentNode.removeChild(bar); }
   var q0 = document.getElementById('quit'), qArm = 0;
   bindPv(run.res.length);
@@ -2171,6 +2272,7 @@ function infNext() {
   var main = h('button', 'btn wide', q.type === 'mc' ? 'Pick an answer' : 'Check'); main.type = 'button'; main.disabled = true;
   if (q.type === 'mc') stuck.hidden = true;
   inner.appendChild(stuck); inner.appendChild(main); bar.appendChild(inner); document.body.appendChild(bar);
+  fitCard(card, bar);
   var q0 = document.getElementById('quit'), qArm = 0;
   bindPv(run.res.length);
   q0.addEventListener('click', function () {
