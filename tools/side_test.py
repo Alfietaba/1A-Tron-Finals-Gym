@@ -8,7 +8,11 @@ READ = "() => ({ c: document.getElementById('sd-cn').textContent, t: document.ge
 ANSWER = """(right) => {
   const card = document.querySelector('.stage .qcard'), q = card._q, g = window.__gym;
   if (q.type === 'mc') { const want = right ? q.a : (q.a + 1) % q.opts.length; [...card.querySelectorAll('.opt')].find(b => b._i === want).click(); return 'mc'; }
-  if (q.type === 'self') { card.querySelector('.self-show').click(); card.querySelectorAll('.self-mark .btn')[right ? 0 : 1].click(); return 'self'; }
+  if (q.type === 'draw') {
+    if (!right || q.kind !== 'label') { document.querySelector('.bar .link').click(); return 'giveup'; }
+    q.targets.forEach((t, i) => { const lab = t[t.length - 1], chip = [...card.querySelectorAll('.dw-chip')].find(c => c.textContent.trim() === lab); if (chip) { chip.click(); card.querySelector('[data-slot="' + i + '"]').click(); } });
+    document.querySelector('.bar .btn.wide').click(); return 'draw';
+  }
   if (!right || q.type === 'proof' || q.type === 'order') { document.querySelector('.bar .link').click(); return 'giveup'; }
   const set = (inp, v) => { inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); };
   const inputs = [...card.querySelectorAll('input.cell')];

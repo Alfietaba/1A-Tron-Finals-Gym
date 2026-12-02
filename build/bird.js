@@ -244,6 +244,37 @@ function thudSound(at) {
   o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + 0.25);
 }
 var BIRD_SAYS = ['Quack!', 'Quack!', 'Quack!', 'Quack quack!', 'Quack! Keep going.', 'Quack! One more question?'];
+/* What the duck says about how ready you are, from the course you're in (or your next exam on the main page):
+   {c} course code, {p} mastery %, {q} the rest of the way to 100, {d} when the exam is ("in 3 days", "tomorrow", "today"). */
+var BIRD_READY = {
+  none: ['You haven’t started {c} yet. I’m not mad, just disappointed. Quack.', '{c} is {d} and we haven’t done one question. Bold. Very bold.', 'I’ve been sitting here like an egg. Hatch your first {c} question?'],
+  panic: ['{p}% ready for {c}. I’ve seen breadcrumbs with a better study plan.', '{c} is {d}. I’m not panicking. You should be, a little.', '{p}%? My rubber cousin in the bathtub knows more {c}.',
+    'Bold strategy: learning {c} by osmosis. Let me know how that goes.', 'I’m a duck and I can’t read. What’s your excuse for {c}?', '“Quack” means “please open a topic” in duck.'],
+  low: ['{p}% on {c}. We’re paddling, but mostly in circles.', 'Good news: you’ve hatched on {c}. Bad news: barely.', '{c} is {d}. That’s plenty of time if you stop poking me.',
+    'You know {p}% of {c}. The other {q}% knows you’re coming.', 'I believe in you. My belief is {p}% confident.', 'Every question you get right makes me 1% less nervous. Currently: very nervous.'],
+  mid: ['{p}% on {c}. Halfway to being insufferable about it.', '{c} is {d}, and you’re more ready than I was for my first migration.', '{p}% ready. The {c} exam just felt a little shiver.',
+    'If {c} were a pond, you’d be past the reeds. Keep paddling.', '{p}% is a C+ duck. Let’s make you an A duck.', 'Every miss now is one that can’t ambush you on exam day.'],
+  high: ['{p}% on {c}. I’d copy off you, but I don’t have thumbs.', 'You’re {p}% ready. The {c} exam should be studying for you.', '{c} is {d} and you’re barely sweating. Ducks don’t sweat either. We’re alike.',
+    'Flap-worthy. Clean up the weak topics and we fly south as champions.', 'Ready-ish, like a duck who’s seen bread but not touched it yet.'],
+  ready: ['{p}% on {c}. Teach me something, professor.', 'You’ve basically mastered {c}. I’m telling every duck in the pond.', '{p}%. At this point the {c} exam is a formality. Get some sleep.',
+    'Certified ready. The duck seal of approval: quack.', 'You could ace {c} with one wing tied behind your back.'],
+  soonLow: ['{c} is {d}. Do the red topics, drink water, sleep. In that order.', 'Emergency mode: smart run on {c}, right now. I’ll hold your snacks.', '{c} is {d} and you’re at {p}%. Deep breaths. Then deep studying.',
+    'Plan: cram the weak topics, then sleep. A tired brain forgets things. Ask me how I know.'],
+  soonHigh: ['{c} is {d} and you’re {p}% ready. Sleep counts as studying now.', 'Big day {d}. You’ve done the work. Eat breakfast. Quack.', '{p}% and {c} is {d}. Do a quick warm-up, then trust yourself.'],
+  done: ['{c} is done. I’m so proud I could molt.', '{c}: survived. Pond party, then the next exam.', 'That exam is over. Whatever happened, I still think you’re great. Quack.']
+};
+function birdReadyLine() {
+  var c = CUR || (typeof sortedCourses === 'function' ? sortedCourses() : COURSES).filter(function (x) { var d = daysTo(x); return d != null && d >= 0; })[0];
+  if (!c || !c.S) return null;
+  var d = daysTo(c), m = mastery(null, c), p = Math.round(m * 100), key;
+  var seen = coreQ(c).some(function (q) { return c.S.q[q.id]; });
+  if (d != null && d < 0) key = 'done';
+  else if (!seen) key = 'none';
+  else if (d != null && d <= 1) key = m < 0.5 ? 'soonLow' : 'soonHigh';
+  else key = m < 0.15 ? 'panic' : m < 0.4 ? 'low' : m < 0.7 ? 'mid' : m < 0.9 ? 'high' : 'ready';
+  var list = BIRD_READY[key];
+  return list[Math.floor(Math.random() * list.length)].replace(/\{c\}/g, c.code).replace(/\{p\}/g, p).replace(/\{q\}/g, 100 - p).replace(/\{d\}/g, cdText(d));
+}
 function birdPoke(wrap, quiet) {
   var b = birdCfg(), two = false, oops = !quiet && Math.random() < 0.2;
   if (b.q && !quiet) { two = quackSound(); if (oops) thudSound(0.62); }
@@ -256,8 +287,9 @@ function birdPoke(wrap, quiet) {
   }
   var bub = wrap.querySelector('.bird-bub');
   if (bub) {
-    bub.textContent = oops ? 'Quack! Ow.' : two ? 'Quack quack!' : BIRD_SAYS[Math.floor(Math.random() * BIRD_SAYS.length)];
-    bub.classList.add('on'); clearTimeout(bub._t); bub._t = setTimeout(function () { bub.classList.remove('on'); }, oops ? 1900 : 1500);
+    var say = oops ? 'Quack! Ow.' : two ? 'Quack quack!' : (Math.random() < 0.75 && birdReadyLine()) || BIRD_SAYS[Math.floor(Math.random() * BIRD_SAYS.length)];
+    bub.textContent = say;
+    bub.classList.add('on'); clearTimeout(bub._t); bub._t = setTimeout(function () { bub.classList.remove('on'); }, oops ? 1900 : Math.min(5200, 1300 + 45 * say.length));
   }
 }
 

@@ -1009,15 +1009,16 @@ draw('d8-s1', 'd8', 'spot', 'This section cuts lengthwise through the bracket\'s
 /* The final follows the Fall 2026 final review session. Topics from before the midterm that the review did not cover
    are switched off here; their questions stay in the file, so deleting an id brings a topic back. Threads, holes and shop
    tools stay (the review covered thread callouts and the drill press, mill and lathe), and so does Engineering in Canada
-   (licensing was on the review, and the duty to consult came after the midterm). */
-var OFF = { d1: 1, d2: 1, d4: 1, d5: 1, d6: 1, d7: 1, d8: 1 }, OFF_Q = { 'w-2': 1, 'w-10': 1, 'w-12': 1 };
+   (licensing was on the review, and the duty to consult came after the midterm). The design cycle, dimensioning and section
+   views stay too: the Fall 2025 final quiz put marks on all three. */
+var OFF = { d2: 1, d4: 1, d5: 1, d6: 1 }, OFF_Q = { 'w-2': 1, 'w-12': 1 };
 T = T.filter(function (t) { return !OFF[t.id]; });
 Q = Q.filter(function (q) { return !OFF[q.t] && !OFF_Q[q.id]; });
 
 COURSES.push({
   id: 'mte100', code: 'MTE 100', name: 'Mechatronics Engineering', key: 'mte100-midterm-gym-v1', hue: 'c5',
   exam: { at: '2026-12-03T10:00:00-05:00', label: 'Thu Dec 3, 10:00 AM', name: 'Test' },
-  scope: 'EGAD: tolerancing, GD&T, design methods, SolidWorks and some pre-midterm drawing (views, threads, dimensioning, sections). All of DCAP',
+  scope: 'Follows the final review session: GD&T, design methods, SolidWorks, IP and machine elements, plus tolerancing, threads, dimensioning, sections, the design cycle, ethics and the later DCAP decks',
   topics: T, Q: Q,
   titles: ['Sketch Rookie', 'Line Weight Lifter', 'Iso Artist', 'View Projector', 'Datum Setter', 'Section Slicer', 'Thread Counter', 'Layer Manager', 'Ethics Steward', 'Design Cycle Pro'],
   formula: null,

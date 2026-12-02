@@ -856,7 +856,7 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .bird-dock[hidden] { display: none; }
 .bird-btn { all: unset; display: block; width: 100%; cursor: pointer; border-radius: 1rem; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .12)); }
 .bird-btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
-.bird-bub { position: absolute; bottom: calc(100% - .2rem); right: .2rem; white-space: nowrap; background: var(--surface); color: var(--ink); font-weight: 700; font-size: .85rem; padding: .35rem .7rem; border-radius: 1rem; box-shadow: 0 6px 18px rgba(0, 0, 0, .16); opacity: 0; transform: translateY(6px) scale(.9); transform-origin: 85% 100%; transition: opacity .18s, transform .18s; pointer-events: none; }
+.bird-bub { position: absolute; bottom: calc(100% - .2rem); right: .2rem; white-space: normal; width: max-content; max-width: min(15rem, 70vw); line-height: 1.3; background: var(--surface); color: var(--ink); font-weight: 700; font-size: .85rem; padding: .35rem .7rem; border-radius: 1rem; box-shadow: 0 6px 18px rgba(0, 0, 0, .16); opacity: 0; transform: translateY(6px) scale(.9); transform-origin: 85% 100%; transition: opacity .18s, transform .18s; pointer-events: none; }
 .bird-bub::after { content: ""; position: absolute; top: 100%; right: 1.3rem; border: .4rem solid transparent; border-top-color: var(--surface); }
 .bird-bub.on { opacity: 1; transform: none; }
 .bird-dock.left .bird-bub { right: auto; left: .2rem; transform-origin: 15% 100%; }
@@ -1450,16 +1450,7 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .dif.d1 { --dc: var(--d1); } .dif.d2 { --dc: var(--d2); } .dif.d3 { --dc: var(--d3); } .dif.d4 { --dc: var(--d4); }
 
 
-/* ---------- self-marked written answers and question figures ---------- */
-.self-in { width: 100%; box-sizing: border-box; margin-top: .6rem; padding: .6rem .7rem; border: 1.5px solid var(--rule); border-radius: .6rem; background: var(--surface-2); color: var(--ink); font: inherit; font-size: .95rem; line-height: 1.5; resize: vertical; }
-.self-in:focus { outline: none; border-color: var(--brand); }
-.self-in:disabled { opacity: .8; }
-.self-show { margin-top: .6rem; }
-.self-mark { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .6rem; }
-.self-mark .muted { flex-basis: 100%; font-size: .9rem; }
-.self-box:not(:empty) { margin-top: .7rem; padding: .7rem .9rem; border-radius: .7rem; background: var(--part-soft); }
-.self-model { margin-top: .2rem; line-height: 1.65; }
-.self-model ul, .self-model ol { margin: .3rem 0; padding-left: 1.2rem; }
+/* ---------- question figures ---------- */
 .qfig { display: block; max-width: 100%; height: auto; margin: .6rem auto .2rem; border-radius: .5rem; background: #fff; padding: .25rem; box-sizing: border-box; border: 1px solid var(--rule); }
 .qfig.sm { width: 100%; max-width: 340px; }
 .qfig.md { width: 100%; max-width: 480px; }

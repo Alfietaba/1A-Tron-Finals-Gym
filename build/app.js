@@ -16,7 +16,7 @@ COURSES.forEach(function (c) {
 var DIFF = ['', 'Very easy', 'Easy', 'Medium', 'Hard'];
 function plainLen(s) { return String(s || '').replace(/<[^>]+>/g, '').replace(/[\u0001-\u0004]/g, '').length; }
 function diffScore(q) {
-  var base = { mc: 1, txt: 1.6, order: 1.6, num: 2, proof: 2.2, multi: 2.4, self: 2.2 }[q.type];
+  var base = { mc: 1, txt: 1.6, order: 1.6, num: 2, proof: 2.2, multi: 2.4 }[q.type];
   if (q.type === 'draw') base = { label: 1.4, spot: 1.2, fcf: 2.2, grid: 2.6 }[q.kind] || 2;
   if (base == null) base = 2;
   var s = base, why = q.why;
@@ -331,7 +331,6 @@ function orders(q) { var base = q.steps.map(function (_, i) { return i; }); retu
 function gradeQ(q, resp) {
   if (q.type === 'draw') return gradeDraw(q, resp);
   if (q.type === 'mc') { var ok = resp === q.a; return { ok: ok, frac: ok ? 1 : 0 }; }
-  if (q.type === 'self') { var okS = !!resp && resp.self === 1; return { ok: okS, frac: okS ? 1 : 0 }; }
   if (q.type === 'txt') {
     var acc = [].concat(q.ans), r = normOut(resp), hit = r !== '' && acc.some(function (x) { return normOut(x) === r; });
     return { ok: hit, frac: hit ? 1 : 0 };
@@ -357,7 +356,7 @@ function bestOrder(q, b) {
 }
 function xpBase(q) {
   if (q.type === 'mc') return 10;
-  if (q.type === 'num' || q.type === 'txt' || q.type === 'self') return 15;
+  if (q.type === 'num' || q.type === 'txt') return 15;
   if (q.type === 'proof' || q.type === 'order') return 25;
   if (q.type === 'draw') return drawXP(q);
   return 10 * q.parts.length;
@@ -659,41 +658,6 @@ function qCard(q, o) {
       var html = '<span class="ans-lab">Correct order</span><ol class="proof' + (isCode ? ' code' : '') + '">' + steps.map(function (s) { return '<li>' + show(s) + '</li>'; }).join('') + '</ol>';
       if (q.type === 'order' && q.why) html += '<div style="margin-top:.4rem">' + fmt(q.why) + '</div>';
       body.appendChild(fbBox(res.ok, head, html));
-    };
-  } else if (q.type === 'self') {
-    /* written answer: write it (optional), show the model answer, then mark yourself; marking submits */
-    body.appendChild(h('div', 'qtext', fmt(q.q)));
-    if (!st.resp || typeof st.resp !== 'object') st.resp = { t: '', self: null };
-    var ta = document.createElement('textarea');
-    ta.className = 'self-in'; ta.rows = 4; ta.value = st.resp.t || ''; ta.setAttribute('aria-label', 'Your answer');
-    ta.placeholder = 'Write your answer the way you would on the test, then check it against the model answer.';
-    body.appendChild(ta);
-    var sBox = h('div', 'self-box'), sMark = h('div', 'self-mark'), sSlot = h('div', 'pfb'), shown = false;
-    var showModel = function () { if (shown) return; shown = true; sBox.innerHTML = '<span class="ans-lab">Model answer</span><div class="self-model">' + fmt(q.model) + '</div>'; };
-    body.appendChild(sBox);
-    if (mode === 'practice') {
-      var sShow = h('button', 'btn self-show', 'Show model answer'); sShow.type = 'button';
-      sShow.addEventListener('click', function () {
-        if (api.locked) return;
-        Snd.tap(); st.resp.t = ta.value; showModel(); sShow.remove();
-        sMark.innerHTML = '<span class="muted">Be honest: did your answer make the same key points?</span>';
-        [['I got it', 1], ['Not yet', 0]].forEach(function (x) {
-          var b = h('button', 'btn' + (x[1] ? '' : ' ghost'), x[0]); b.type = 'button';
-          b.addEventListener('click', function () { if (api.locked) return; st.resp = { t: ta.value, self: x[1] }; if (o.onAuto) o.onAuto(); else if (api.onChange) api.onChange(); });
-          sMark.appendChild(b);
-        });
-      });
-      body.appendChild(sShow);
-    }
-    body.appendChild(sMark); body.appendChild(sSlot);
-    ta.addEventListener('input', function () { st.resp.t = ta.value; });
-    api.canSubmit = function () { return !!st.resp && st.resp.self != null; };
-    api.focus = function () { ta.focus(); };
-    api.reveal = function (res, giveUp) {
-      api.locked = true; ta.disabled = true; showModel(); sMark.remove();
-      var sb2 = body.querySelector('.self-show'); if (sb2) sb2.remove();
-      var head = res.ok ? 'Marked as got it.' : (giveUp ? 'Here is a model answer.' : 'Marked as not yet. It will come back.');
-      sSlot.appendChild(fbBox(res.ok, head, fmt(q.why || '')));
     };
   } else if (q.type === 'txt') {
     body.appendChild(h('div', 'qtext', fmt(q.q)));
@@ -1881,7 +1845,6 @@ function runNext() {
       if (q.type === 'proof' || q.type === 'order') { st.resp = { built: [] }; res = { ok: false, frac: 0 }; }
       else if (q.type === 'draw') { res = { ok: false, frac: 0 }; }
       else if (q.type === 'txt') { st.resp = ''; res = { ok: false, frac: 0 }; }
-      else if (q.type === 'self') { st.resp = { t: (st.resp && st.resp.t) || '', self: 0 }; res = { ok: false, frac: 0 }; }
       else { st.resp = partsOf(q).map(function () { return []; }); res = { ok: false, frac: 0, parts: partsOf(q).map(function () { return 0; }) }; }
     } else res = gradeQ(q, st.resp);
     card.reveal(res, giveUp);
@@ -2200,7 +2163,6 @@ function infNext() {
       if (q.type === 'proof' || q.type === 'order') { st.resp = { built: [] }; res = { ok: false, frac: 0 }; }
       else if (q.type === 'draw') { res = { ok: false, frac: 0 }; }
       else if (q.type === 'txt') { st.resp = ''; res = { ok: false, frac: 0 }; }
-      else if (q.type === 'self') { st.resp = { t: (st.resp && st.resp.t) || '', self: 0 }; res = { ok: false, frac: 0 }; }
       else { st.resp = partsOf(q).map(function () { return []; }); res = { ok: false, frac: 0, parts: partsOf(q).map(function () { return 0; }) }; }
     } else res = gradeQ(q, st.resp);
     card.reveal(res, giveUp);
@@ -2305,9 +2267,9 @@ function pickMock() {
   CUR.mock.sections.forEach(function (s, si) {
     var got = [];
     if (s.lps) {
-      s.lps.forEach(function (lp) { var pool = shuffle(coreQ().filter(function (q) { return q.lp === lp && q.type !== 'self' && !used[q.id]; })); if (pool.length) { got.push(pool[0]); used[pool[0].id] = 1; } });
+      s.lps.forEach(function (lp) { var pool = shuffle(coreQ().filter(function (q) { return q.lp === lp && !used[q.id]; })); if (pool.length) { got.push(pool[0]); used[pool[0].id] = 1; } });
     } else {
-      var pool = shuffle(coreQ().filter(function (q) { return q.type !== 'self' && s.pick(q) && !used[q.id]; })), seen = {};   /* self-marked answers need feedback, so they stay out of mocks */
+      var pool = shuffle(coreQ().filter(function (q) { return s.pick(q) && !used[q.id]; })), seen = {};
       pool.forEach(function (q) { if (got.length < s.n && !seen[q.t]) { seen[q.t] = 1; got.push(q); used[q.id] = 1; } });
       pool.forEach(function (q) { if (got.length < s.n && !used[q.id]) { got.push(q); used[q.id] = 1; } });
     }

@@ -20,8 +20,6 @@ function num(id, t, q, ans, hint, why, labels, lp, x) { return ext({ id: id, t: 
 function multi(id, t, stem, parts, lp, x) { return ext({ id: id, t: t, type: 'multi', q: stem, parts: parts, lp: lp }, x); }
 function proof(id, t, q, steps, extra, why) { return { id: id, t: t, type: 'proof', q: q, steps: steps, extra: extra, why: why, lp: 'proof' }; }
 function order(id, t, q, steps, extra, why, x) { return ext({ id: id, t: t, type: 'order', q: q, steps: steps, extra: extra || [], why: why, lp: 'order' }, x); }
-/* self-marked written answer: write it, compare with the model answer, then mark yourself (never in mock exams) */
-function selfq(id, t, q, model, why, x) { return ext({ id: id, t: t, type: 'self', q: q, model: model, why: why, lp: 'self' }, x); }
 function txt(id, t, q, ans, hint, why, x) { return ext({ id: id, t: t, type: 'txt', q: q, ans: ans, hint: hint, why: why, lp: 'txt' }, x); }
 /* interactive drawing questions (rendered and marked by build/draw.js): kind is 'grid', 'label', 'fcf' or 'spot' */
 function draw(id, t, kind, q, spec, why, x) { return ext(ext({ id: id, t: t, type: 'draw', kind: kind, q: q, why: why, lp: 'draw' }, spec), x); }
