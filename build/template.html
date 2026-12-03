@@ -1012,6 +1012,58 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
   .oops .bd .bd-all, .oops .bd .bd-tilt, .oops .bd .bd-fl, .oops .bd .bd-fr, .oops .bd .bd-sh, .flap .bd .bd-fl, .flap .bd .bd-fr, .flap .bd .bd-sh { animation: none; }
   .oops .bd .bd-wing { animation: bd-flap .3s ease-in-out 1; }
 }
+/* pick the duck up: it dangles and kicks, drops, lands on its bum, gets up and waddles home */
+.bird-btn { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.bird-dock.away { z-index: 60; }
+.bird-dock.held .bird-btn { cursor: grabbing; transform-origin: 50% 8%; filter: drop-shadow(0 18px 14px rgba(0, 0, 0, .2)); }
+.bird-dock.falling .bird-btn { transition: rotate .25s ease-out; }
+.bird-dock.held .bd .bd-sh, .bird-dock.falling .bd .bd-sh { opacity: 0; }
+.bird-dock.held .bd .bd-all, .bird-dock.falling .bd .bd-all { animation: none; }
+.bird-dock.held .bd .bd-wing { animation: bd-flap .22s ease-in-out infinite; }
+.bird-dock.held .bd .bd-fl { animation: bd-kick .42s ease-in-out infinite alternate; }
+.bird-dock.held .bd .bd-fr { animation: bd-kick .42s ease-in-out -.21s infinite alternate; }
+@keyframes bd-kick { from { transform: rotate(-18deg); } to { transform: translateY(2px) rotate(18deg); } }
+.bird-dock.falling .bd .bd-wing { animation: bd-flap .13s ease-in-out infinite; }
+.bird-dock.falling .bd .bd-tilt { animation: bd-fallt .3s ease-out both; }
+.bird-dock.falling .bd .bd-fl { animation: bd-falll .3s ease-out both; }
+.bird-dock.falling .bd .bd-fr { animation: bd-fallr .3s ease-out both; }
+@keyframes bd-fallt { to { transform: rotate(-26deg); } }
+@keyframes bd-falll { to { transform: translate(14px, 0) rotate(-50deg); } }
+@keyframes bd-fallr { to { transform: translate(18px, -2px) rotate(-62deg); } }
+.bird-dock.bum .bd .bd-all { animation: bd-bump .7s ease-out both; }
+.bird-dock.bum .bd .bd-tilt { animation: bd-sit 1.2s ease-out both; }
+.bird-dock.bum .bd .bd-fl { animation: bd-sitl 1.2s ease-out both; }
+.bird-dock.bum .bd .bd-fr { animation: bd-sitr 1.2s ease-out both; }
+.bird-dock.bum .bd .bd-eye { animation: bd-daze 1.2s ease-out; }
+.bird-dock.bum .bd .bd-wing { animation: bd-flap .19s ease-in-out .6s 3; }
+.bird-dock.bum .bd .bd-sh { animation: bd-shbump .6s ease-out; }
+@keyframes bd-bump { 0% { transform: translateY(2px) scale(1.12, .8); } 14% { transform: translateY(-9px) scale(.95, 1.05); } 28% { transform: translateY(1px) scale(1.05, .94); } 40%, 100% { transform: none; } }
+@keyframes bd-sit { 0% { transform: rotate(-30deg); } 12% { transform: rotate(-46deg); } 26% { transform: rotate(-34deg); } 38%, 100% { transform: rotate(-39deg); } }
+@keyframes bd-sitl { 0%, 55% { transform: translate(20px, 0) rotate(-62deg); } 65% { transform: translate(18px, -3px) rotate(-76deg); } 75%, 100% { transform: translate(20px, 0) rotate(-62deg); } }
+@keyframes bd-sitr { 0%, 60% { transform: translate(26px, -3px) rotate(-78deg); } 70% { transform: translate(24px, -6px) rotate(-92deg); } 80%, 100% { transform: translate(26px, -3px) rotate(-78deg); } }
+@keyframes bd-shbump { 0% { transform: scale(1.3, 1); } 100% { transform: none; } }
+.bird-dock.getup .bd .bd-tilt { animation: bd-up .4s ease-out both; }
+.bird-dock.getup .bd .bd-fl { animation: bd-upl .4s ease-out both; }
+.bird-dock.getup .bd .bd-fr { animation: bd-upr .4s ease-out both; }
+@keyframes bd-up { 0% { transform: rotate(-39deg); } 60% { transform: rotate(7deg); } 82% { transform: rotate(-3deg); } 100% { transform: none; } }
+@keyframes bd-upl { 0% { transform: translate(20px, 0) rotate(-62deg); } 60% { transform: translate(-1px, 1px) rotate(8deg); } 100% { transform: none; } }
+@keyframes bd-upr { 0% { transform: translate(26px, -3px) rotate(-78deg); } 60% { transform: translate(1px, 1px) rotate(-6deg); } 100% { transform: none; } }
+.bird-dock.walk .bd .bd-all { animation: bd-wad var(--wd, .34s) ease-in-out infinite; }
+.bird-dock.walk .bd .bd-fl { animation: bd-step var(--wd, .34s) ease-in-out infinite; }
+.bird-dock.walk .bd .bd-fr { animation: bd-step var(--wd, .34s) ease-in-out calc(var(--wd, .34s) / -2) infinite; }
+@keyframes bd-wad { 0%, 100% { transform: rotate(-5deg); } 25%, 75% { transform: translateY(-2.5px); } 50% { transform: rotate(5deg); } }
+@keyframes bd-step { 0%, 100% { transform: rotate(-22deg); } 25% { transform: translateY(-3px); } 50% { transform: rotate(22deg); } 75% { transform: none; } }
+.bird-dock.walk-r .bd.flip { transform: none; }
+.bird-dock.walk-l .bd.flip { transform: scaleX(-1); }
+.bird-dock.away.bub-r .bird-bub { right: auto; left: .2rem; transform-origin: 15% 100%; }
+.bird-dock.away.bub-r .bird-bub::after { right: auto; left: 1.3rem; }
+.bird-dock.away.bub-l .bird-bub { left: auto; right: .2rem; transform-origin: 85% 100%; }
+.bird-dock.away.bub-l .bird-bub::after { left: auto; right: 1.3rem; }
+.bird-dock.away.bub-dn .bird-bub { bottom: auto; top: calc(100% + .35rem); }
+.bird-dock.away.bub-dn .bird-bub::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--surface); }
+@media (prefers-reduced-motion: reduce) {
+  .bird-dock.held .bd .bd-wing, .bird-dock.held .bd .bd-fl, .bird-dock.held .bd .bd-fr { animation: none; }
+}
 /* duck milestones */
 .bs-x.ach { white-space: normal; text-align: center; line-height: 1.25; align-items: flex-start; max-width: 7.5rem; }
 .bs-x.ach svg { margin-top: .1rem; flex: none; }

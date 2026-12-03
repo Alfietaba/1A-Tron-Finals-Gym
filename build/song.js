@@ -135,7 +135,7 @@ function songCookie(fresh) {
 }
 function songFeed(c) {
   var s = songCfg(), w = document.getElementById('bird'), b = birdCfg();
-  if (songBusy || !w) return;
+  if (songBusy || !w || w._away) return;
   songBusy = true; s.cookie = 0; s.fed = 1; save();
   var btn = w.querySelector('.bird-btn'), jaw = w.querySelector('.bd-jaw'), bub = w.querySelector('.bird-bub');
   var done = function () {

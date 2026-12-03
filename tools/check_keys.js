@@ -72,7 +72,8 @@ COURSES.forEach(c => {
   }); });
   console.log(c.code, c.Q.length, 'questions;', c.topics.map(t => t.id + ':' + c.Q.filter(q => q.t === t.id).length).join(' '));
   // mock feasibility
-  c.mock.sections.forEach(s => { const k = s.lps ? s.lps.filter(lp => c.Q.some(q => q.lp === lp)).length : c.Q.filter(s.pick).length; const need = s.lps ? s.lps.length : s.n; if (k < need) { bad++; console.log('MOCK short', c.code, s.label, k, need); } else console.log('  mock', s.label, 'pool', k, 'need', need); });
+  const over = c.exam && Date.now() > Date.parse(c.exam.at) + 3 * 3600 * 1000;   /* after the final its tutorial problems switch off, so the mock no longer has to fill */
+  c.mock.sections.forEach(s => { const k = s.lps ? s.lps.filter(lp => c.Q.some(q => q.lp === lp)).length : c.Q.filter(s.pick).length; const need = s.lps ? s.lps.length : s.n; if (k < need && !over) { bad++; console.log('MOCK short', c.code, s.label, k, need); } else console.log('  mock', s.label, 'pool', k, 'need', need, over ? '(final is over)' : ''); });
 });
 // parser spot checks
 const T = [['1.0E4',10000],['50.E5',5e6],['8sqrt(2)',8*Math.SQRT2],['5pi/6',5*Math.PI/6],['e^3',Math.exp(3)],['-x^2+1',-3,2],['ln(2)',Math.log(2)],['pi/2+1/2',Math.PI/2+0.5],['2(3+1)',8],['(x+3)/(1-2x)',-5/3,2],['sqrt(16.0)',4],['−1/2',-0.5]];
