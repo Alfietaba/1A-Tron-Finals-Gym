@@ -1070,8 +1070,121 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .bird-dock.away.bub-l .bird-bub::after { left: auto; right: 1.3rem; }
 .bird-dock.away.bub-dn .bird-bub { bottom: auto; top: calc(100% + .35rem); }
 .bird-dock.away.bub-dn .bird-bub::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--surface); }
+/* thrown: tumbles through the air, bursts into feathers at the wall, comes back together sad */
+.bird-dock.thrown .bird-btn { transform-origin: 50% 58%; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .16)); }
+.bird-dock.thrown .bd .bd-sh { opacity: 0; }
+.bird-dock.thrown .bd .bd-all { animation: none; }
+.bird-dock.thrown .bd .bd-wing { animation: bd-flap .1s ease-in-out infinite; }
+.bird-dock.thrown .bd .bd-fl, .bird-dock.thrown .bd .bd-fr { animation: bd-kick .2s ease-in-out infinite alternate; }
+.bird-dock.thrown .bd .bd-eye { transform-box: fill-box; transform-origin: center; transform: scale(1.18); }
+.bird-dock.poofed .bird-btn, .bird-dock.poofed .bird-bub { visibility: hidden; }
+.bd-poof { position: fixed; inset: 0; z-index: 61; pointer-events: none; overflow: hidden; }
+.bd-fth { position: absolute; left: 0; top: 0; display: block; will-change: transform; transition: opacity .12s; }
+.bd-fth svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .12)); }
+.bd-cloud { position: absolute; width: 0; height: 0; }
+.bd-cloud::before, .bd-cloud::after { content: ""; position: absolute; left: -46px; top: -46px; width: 92px; height: 92px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .95) 0 38%, rgba(240, 236, 228, .85) 39% 56%, transparent 57%); animation: bd-cloud .55s ease-out forwards; }
+.bd-cloud::after { left: -30px; top: -58px; width: 70px; height: 70px; animation-delay: .04s; }
+@keyframes bd-cloud { 0% { transform: scale(.2); opacity: 1; } 60% { opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+.bird-dock.reform .bird-btn { animation: bd-reform .6s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes bd-reform { 0% { transform: scale(.35); opacity: .2; } 55% { transform: scale(1.12); opacity: 1; } 100% { transform: none; } }
+.bd .bd-sadf { display: none; }
+.bird-dock.sad .bd .bd-sadf { display: inline; }
+.bird-dock.sad .bd .bd-all { animation: bd-mope 3.6s ease-in-out infinite; }
+.bird-dock.sad .bd .bd-tilt { transform: rotate(6deg); }
+.bird-dock.sad .bd .bd-wing { transform: rotate(9deg) translateY(1.5px); }
+.bird-dock.sad .bd .bd-tear { transform-box: fill-box; transform-origin: 50% 0; animation: bd-tear 2.2s ease-in infinite; }
+@keyframes bd-mope { 0%, 100% { transform: translateY(1.5px); } 50% { transform: translateY(3.5px) scaleY(.98); } }
+@keyframes bd-tear { 0%, 8% { transform: scale(.3); opacity: 0; } 22% { transform: scale(1); opacity: 1; } 78% { transform: translateY(15px); opacity: 1; } 100% { transform: translateY(19px) scale(.8); opacity: 0; } }
+.bird-dock.turned .bd.flip { transform: none; }
+.bird-dock.left.turned .bd.flip, .bird-dock.turned .bd:not(.flip) { transform: scaleX(-1); }
+.bd { transition: transform .22s ease; }
 @media (prefers-reduced-motion: reduce) {
   .bird-dock.held .bd .bd-wing, .bird-dock.held .bd .bd-fl, .bird-dock.held .bd .bd-fr { animation: none; }
+}
+/* leaderboard: the Summary card, the board (rankings + progress graph) */
+.hl-tag.lbt { color: var(--gold); }
+.lb-card { display: grid; gap: .35rem; margin-top: .7rem; text-align: left; width: 100%; }
+.lb-cm { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+.lb-card .hl-n { margin: 0; }
+.lb-av { display: inline-block; width: 2.3rem; flex: none; line-height: 0; }
+.lb-av svg { width: 100%; height: auto; display: block; }
+.lb-top3 { display: inline-flex; }
+.lb-top3 .lb-av { width: 2.6rem; margin-left: -.7rem; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .12)); }
+.lb-top3 .lb-av:first-child { margin-left: 0; }
+.modal.lb-modal { width: min(66rem, 100%); }
+.lb .mhead { margin-bottom: .7rem; }
+.lb-k { display: inline-flex; align-items: center; gap: .35rem; color: var(--gold); }
+.lt-k.lb-k { background: var(--gold-soft); }
+.lb-k svg { width: 1.05rem; height: 1.05rem; }
+.lb-seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface-2); border-radius: .7rem; padding: .2rem; gap: .2rem; margin-bottom: .9rem; max-width: 22rem; }
+.lb-seg button { all: unset; text-align: center; padding: .45rem .6rem; border-radius: .55rem; font-weight: 600; font-size: .92rem; cursor: pointer; color: var(--muted); }
+.lb-seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.lb-seg button:focus-visible { outline: 2px solid var(--brand); }
+.lb-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .9rem; align-items: center; }
+.lb-chips .chip { all: unset; display: inline-flex; align-items: center; gap: .35rem; padding: .32rem .7rem; border-radius: 99px; border: 1px solid var(--rule); font-size: .85rem; font-weight: 600; cursor: pointer; color: var(--ink); background: var(--surface); }
+.lb-chips .chip i, .lb-hd i, .lb-det i { width: .55rem; height: .55rem; border-radius: 50%; display: inline-block; flex: none; }
+.lb-chips .chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.lb-chips .chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.lb-sp { flex: 1; }
+.lb-pod { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: .6rem; max-width: 30rem; margin: .4rem auto 1rem; text-align: center; }
+.lb-p { display: grid; justify-items: center; gap: .15rem; min-width: 0; }
+.lb-p b { font-size: .92rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-p em, .lb-nm em { font-style: normal; font-size: .7rem; font-weight: 700; color: var(--brand); background: var(--brand-soft); border-radius: 99px; padding: .05rem .4rem; margin-left: .3rem; vertical-align: .1em; }
+.lb-pav { width: 3.8rem; line-height: 0; } .lb-pav svg { width: 100%; height: auto; }
+.lb-p.p1 .lb-pav { width: 4.8rem; }
+.lb-pv { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lb-step { width: 100%; border-radius: .6rem .6rem .2rem .2rem; display: grid; place-items: center; font-weight: 800; font-size: 1.25rem; color: #fff; margin-top: .25rem; }
+.lb-p.p1 .lb-step { height: 4.2rem; background: linear-gradient(#ffd54a, #e6a800); }
+.lb-p.p2 .lb-step { height: 3rem; background: linear-gradient(#d9dee6, #a9b2bf); }
+.lb-p.p3 .lb-step { height: 2.2rem; background: linear-gradient(#e7a873, #b86f35); }
+.lb-tab { display: grid; border-top: 1px solid var(--rule); }
+.lb-row { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 2.4rem minmax(9rem, 1.6fr) 5.4rem repeat(var(--nc), minmax(3.6rem, 1fr)) 5rem; align-items: center; gap: .5rem;
+  padding: .4rem .5rem; border-bottom: 1px solid var(--rule); font-size: .92rem; cursor: default; }
+.lb-row:not(.lb-hd):hover { background: var(--surface-2); }
+.lb-row.me { background: var(--brand-soft); position: sticky; top: 0; bottom: -1.4rem; z-index: 1; box-shadow: 0 -1px 0 var(--rule), 0 1px 0 var(--rule); }
+.lb-row:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.lb-hd { font-size: .75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; padding-block: .55rem; }
+.lb-hd .lb-n { display: flex; align-items: center; justify-content: flex-end; gap: .3rem; }
+.lb-hd .on { color: var(--ink); }
+.lb-rk { font-weight: 700; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+.lb-medal { display: inline-grid; place-items: center; width: 1.55rem; height: 1.55rem; border-radius: 50%; color: #fff; font-size: .8rem; }
+.lb-medal.m1 { background: #e6a800; } .lb-medal.m2 { background: #a9b2bf; } .lb-medal.m3 { background: #b86f35; }
+.lb-who { display: flex; align-items: center; gap: .55rem; min-width: 0; }
+.lb-nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-n { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.lb-n.on { color: var(--ink); font-weight: 700; }
+.lb-tot { color: var(--ink); }
+.lb-big, .lb-det { display: none; }
+.lb-foot, .lb-note, .lb-sum { font-size: .85rem; color: var(--muted); margin: .8rem 0 0; }
+.lb-sum { color: var(--ink); font-size: .95rem; }
+.lb-chart { position: relative; }
+.lb-chart > svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.lb-gl { stroke: var(--rule); stroke-width: 1; }
+.lb-gl.v { stroke-dasharray: 2 4; }
+.lb-yt, .lb-xt { fill: var(--muted); font-size: 11px; font-family: var(--font-ui); }
+.lb-yt { text-anchor: end; } .lb-xt { text-anchor: middle; }
+.lb-ln { fill: none; stroke: var(--muted); stroke-opacity: .28; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; transition: stroke-opacity .12s; }
+.lb-ln.hi { stroke: var(--lc); stroke-opacity: 1; stroke-width: 2.6; }
+.lb-ln.me { stroke: var(--lc); stroke-opacity: 1; stroke-width: 3.4; }
+.lb-guide { stroke: var(--muted); stroke-dasharray: 3 3; opacity: 0; }
+.lb-guide.on { opacity: .55; }
+.lb-hit { fill: transparent; cursor: crosshair; }
+.lb-tip { position: absolute; z-index: 2; display: flex; align-items: center; gap: .45rem; background: var(--surface); border: 1px solid var(--rule); border-radius: .7rem; padding: .35rem .6rem .35rem .4rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .12); pointer-events: none; font-size: .82rem; white-space: nowrap; }
+.lb-tip[hidden] { display: none; }
+.lb-tip span { display: grid; } .lb-tip .lb-av { width: 1.9rem; }
+.bs-lbn { font-size: .78rem; color: var(--muted); margin: .3rem 0 .2rem; }
+.bs-lbn.bad { color: var(--bad); }
+@media (max-width: 44rem) {
+  .lb-row { grid-template-columns: 2rem minmax(0, 1fr) auto; cursor: pointer; }
+  .lb-hd, .lb-tot, .lb-c, .lb-m { display: none; }
+  .lb-big { display: block; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .lb-big small { font-weight: 500; color: var(--muted); font-size: .75rem; }
+  .lb-row.open .lb-det { display: flex; flex-wrap: wrap; gap: .3rem .9rem; grid-column: 2 / -1; font-size: .8rem; color: var(--muted); padding: .1rem 0 .3rem; }
+  .lb-det span { display: inline-flex; align-items: center; gap: .3rem; }
+  .lb-det b { color: var(--ink); }
+  .lb-pod { gap: .4rem; } .lb-pav { width: 3.2rem; } .lb-p.p1 .lb-pav { width: 4rem; }
 }
 /* duck milestones */
 .bs-x.ach { white-space: normal; text-align: center; line-height: 1.25; align-items: flex-start; max-width: 7.5rem; }
@@ -1288,12 +1401,13 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 @media (min-width: 64rem) {
   .app[data-v] { max-width: min(96rem, 100%); padding-inline: clamp(.25rem, 1.5vw, 1.5rem); }
   /* Summary: rings on the left, tiles + duck + infinite mix on the right, courses in a grid */
-  .app[data-v="home"] { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 1.1rem; align-items: start; }
+  .app[data-v="home"] { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto auto 1fr; column-gap: 1.1rem; align-items: start; }
   .app[data-v="home"] > * { grid-column: 1 / -1; }
-  .app[data-v="home"] > .hl-act { grid-column: 1; grid-row: 2 / span 3; }
+  .app[data-v="home"] > .hl-act { grid-column: 1; grid-row: 2 / span 4; }
   .app[data-v="home"] > .hl-tiles { grid-column: 2; grid-row: 2; margin-top: 0; }
   .app[data-v="home"] > .hl-bird { grid-column: 2; grid-row: 3; }
-  .app[data-v="home"] > .hl-mix { grid-column: 2; grid-row: 4; margin-top: .7rem; }
+  .app[data-v="home"] > .lb-card { grid-column: 2; grid-row: 4; }
+  .app[data-v="home"] > .hl-mix { grid-column: 2; grid-row: 5; margin-top: .7rem; }
   .app[data-v="home"] .hl-ringbox { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); }
   .app[data-v="home"] .courses { grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: .9rem; }
   .app[data-v="home"] .hl-list { columns: 2 24rem; column-gap: 2.4rem; }
@@ -12731,6 +12845,8 @@ function birdSVG(b, cls) {
     (c.shine ? '<path d="M38 74l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5Z" fill="#fff" opacity=".85"/>' : '') +
     '<ellipse cx="77.5" cy="57" rx="4.6" ry="3" fill="#ff6f8e" opacity=".45"/>' +
     eyeRing + '<g class="bd-eye"><circle cx="72" cy="43.5" r="6.7" fill="#1f2233"/><circle cx="74.4" cy="41.2" r="2.4" fill="#fff"/><circle cx="69.6" cy="46.3" r="1" fill="#fff" opacity=".7"/></g>' +
+    '<g class="bd-sadf"><path d="M62.6 35.2Q70.5 34.6 78.6 28.4" fill="none" stroke="#1f2233" stroke-width="2" stroke-linecap="round"/><circle cx="69.6" cy="47.6" r="1.9" fill="#fff" opacity=".9"/>' +
+      '<path class="bd-tear" d="M68.6 50.4Q65 55.8 68.6 58Q72.2 55.8 68.6 50.4Z" fill="#7cc8ff"/></g>' +
     '<path d="M84 49Q98 46 103 51Q100.5 55.5 85 55Z" fill="#ff9a1f"/>' +
     '<g class="bd-jaw"><path d="M85 55Q98 55.5 101.5 55Q97.5 61 86 59.5Z" fill="#e3700f"/></g>' +
     '<g class="bd-scuff"><path d="M30 93C34 90 41 91 44 95C41 99 34 100 30 97Z" fill="#7a5a3c" opacity=".35"/><path d="M32 94.5l8 1.5M33 97l6 1" stroke="#7a5a3c" stroke-width="1.1" stroke-linecap="round" opacity=".55"/></g>' +
@@ -12801,6 +12917,7 @@ function birdReadyLine() {
   return list[Math.floor(Math.random() * list.length)].replace(/\{c\}/g, c.code).replace(/\{p\}/g, p).replace(/\{q\}/g, 100 - p).replace(/\{d\}/g, cdText(d));
 }
 function birdPoke(wrap, quiet) {
+  if (birdSadNow()) { birdSulk(wrap); return; }
   var b = birdCfg(), two = false, oops = !quiet && Math.random() < 0.2;
   if (b.q && !quiet) { two = quackSound(); if (oops) thudSound(0.62); }
   buzz(oops ? [15, 600, 45] : 15);
@@ -12823,6 +12940,7 @@ function birdPoke(wrap, quiet) {
 function birdCheer() {
   birdFoodAdd();   /* every right answer adds a seed to the duck's pile */
   var w = document.getElementById('bird'); if (!w || w._away || reduced || exam || !(birdCfg().show || songWantsDuck())) return;
+  if (birdSadNow()) birdSadTick(w);
   var peek = w.hidden && !document.documentElement.classList.contains('docked');
   if (w.hidden && !peek) return;
   if (peek) { w._peek = true; birdPlace(); w.classList.remove('peek'); void w.offsetWidth; w.classList.add('peek'); }
@@ -12843,6 +12961,7 @@ function birdBoot() {
   btn.addEventListener('click', function () { if (w._dragged || w._away) return; birdPoke(w); });
   birdDragBind(w, btn);
   birdDraw();
+  birdSadDraw(w);
   var fresh = [];
   birdCheck().forEach(function (a) { birdItemsFor(a.id).forEach(function (u) { fresh.push({ u: u, why: a.done }); }); });
   if (fresh.length) birdToast(fresh, 1500);
@@ -12912,7 +13031,8 @@ function birdAt(w, x, y) {
 }
 function birdClear(w) {   /* stop whatever it was doing away from the corner */
   cancelAnimationFrame(w._raf); clearTimeout(w._tm);
-  w.classList.remove('held', 'falling', 'bum', 'getup', 'walk', 'walk-l', 'walk-r');
+  if (w._lay) { w._lay.remove(); w._lay = null; }
+  w.classList.remove('held', 'falling', 'bum', 'getup', 'walk', 'walk-l', 'walk-r', 'thrown', 'poofed');
   var btn = w.querySelector('.bird-btn'); if (btn) btn.style.rotate = '';
 }
 function birdGoHome(w) {   /* home again: hand the position back to the corner styles */
@@ -12939,9 +13059,10 @@ function birdGrab(w) {
   buzz(10);
   birdSay(w, DUCK_UP[Math.floor(Math.random() * DUCK_UP.length)], 1600);
 }
-function birdDrop(w, vx) {
+function birdDrop(w, vx, vy) {
   birdClear(w);
   if (reduced || !w._pos) { birdGoHome(w); return; }
+  if (Math.sqrt(vx * vx + (vy || 0) * (vy || 0)) > DUCK_FLING) { birdFling(w, vx, vy || 0); return; }
   var y0 = w._pos.y, gy = w._home.y, fall = gy - y0;
   if (fall < 14) { birdAt(w, w._pos.x, gy); birdWalk(w); return; }   /* barely off the ground: just walk */
   w.classList.add('falling');
@@ -12980,7 +13101,7 @@ function birdDragBind(w, btn) {
   var d = null;
   var swing = function () {   /* it dangles from where you hold it and swings behind the way you move */
     if (!d || !d.on) return;
-    d.vx *= 0.86;
+    d.vx *= 0.86; d.vy *= 0.86;
     var tgt = Math.max(-24, Math.min(24, -d.vx / 55));
     d.rot += (tgt - d.rot) * 0.3;
     btn.style.rotate = d.rot.toFixed(2) + 'deg';
@@ -12992,12 +13113,13 @@ function birdDragBind(w, btn) {
     if (!d.on) {
       if (Math.abs(ev.clientX - d.x0) + Math.abs(ev.clientY - d.y0) < 6) return;
       d.on = true; birdGrab(w);
-      d.ox = d.x0 - w._pos.x; d.oy = d.y0 - w._pos.y; d.lx = ev.clientX; d.lt = now; d.vx = 0; d.rot = 0;
+      d.ox = d.x0 - w._pos.x; d.oy = d.y0 - w._pos.y; d.lx = ev.clientX; d.ly = ev.clientY; d.lt = now; d.vx = 0; d.vy = 0; d.rot = 0;
       w._raf = requestAnimationFrame(swing);
     }
     ev.preventDefault();
     var dt = Math.max(8, now - d.lt);
-    d.vx = d.vx * 0.5 + (ev.clientX - d.lx) / dt * 1000 * 0.5; d.lx = ev.clientX; d.lt = now;
+    d.vx = d.vx * 0.5 + (ev.clientX - d.lx) / dt * 1000 * 0.5; d.vy = d.vy * 0.5 + (ev.clientY - d.ly) / dt * 1000 * 0.5;
+    d.lx = ev.clientX; d.ly = ev.clientY; d.lt = now;
     var x = Math.max(0, Math.min(window.innerWidth - w.offsetWidth, ev.clientX - d.ox)), y = Math.max(0, Math.min(w._home.y, ev.clientY - d.oy));
     birdAt(w, x, y);
   };
@@ -13006,7 +13128,7 @@ function birdDragBind(w, btn) {
     var dd = d; d = null; stop();
     if (!dd.on) return;
     w._dragged = true; clearTimeout(w._dg); w._dg = setTimeout(function () { w._dragged = false; }, 400);
-    birdDrop(w, dd.vx);
+    birdDrop(w, dd.vx, dd.vy);
   };
   var cancel = function (ev) { if (d && ev.pointerId === d.id) { var dd = d; d = null; stop(); if (dd.on) birdDrop(w, 0); } };
   var stop = function () { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); };
@@ -13017,6 +13139,134 @@ function birdDragBind(w, btn) {
     try { btn.setPointerCapture(ev.pointerId); } catch (e) { /* not supported */ }
     window.addEventListener('pointermove', move, { passive: false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', cancel);
   });
+}
+
+/* ---------- throw the duck ----------
+   Let go while moving fast and it doesn't drop: it flies, tumbling, until it hits the edge of the screen
+   (bouncing along the ground on the way if it has to), bursts into a cloud of feathers that drift down
+   to the ground, then the feathers sweep back to its corner and put the duck back together. It's sad
+   about it for a while: droopy eyes, a tear, and it turns its back if you tap it. Three right answers
+   or a snack cheer it up (or a few minutes). */
+var DUCK_FLING = 1600;   /* px/s release speed that counts as a throw */
+var DUCK_SAD = ['…why would you do that?', 'That really hurt.', 'I’m back together. Barely.', 'Sniff. I thought we were friends.', 'I’m not talking to you right now.'];
+var DUCK_HMPH = ['Hmph.', 'Not talking to you.', 'Sniff.', 'Still sad.'];
+var DUCK_OK = ['Okay… I forgive you.', 'Fine. We’re friends again.', 'Feeling better now. No more throwing!'];
+function birdFling(w, vx, vy) {
+  var btn = w.querySelector('.bird-btn'), maxX = window.innerWidth - w.offsetWidth, gy = w._home.y;
+  var x = w._pos.x, y = w._pos.y, last = performance.now(), spin = 0, hops = 0;
+  vx = Math.max(-4200, Math.min(4200, vx * 1.15)); vy = Math.max(-4200, Math.min(4200, vy * 1.15));
+  w.classList.add('thrown');
+  if (typeof songWhoosh === 'function' && birdCfg().q) songWhoosh();
+  var step = function (now) {
+    var dt = Math.min(0.032, (now - last) / 1000); last = now;
+    vy += 900 * dt; x += vx * dt; y += vy * dt; spin += (vx >= 0 ? 1 : -1) * Math.min(1500, 260 + Math.abs(vx) * 0.45) * dt;
+    var hit = x <= 0 ? 'l' : x >= maxX ? 'r' : y <= 0 ? 't' : '';
+    if (!hit && y >= gy) {   /* the ground: skip along it, or splat if there's no sideways speed left */
+      y = gy;
+      if (Math.abs(vx) < 350 || hops >= 2) hit = 'b';
+      else { vy = -Math.abs(vy) * 0.42; vx *= 0.85; hops++; if (birdCfg().q) thudSound(0); }
+    }
+    birdAt(w, Math.max(0, Math.min(maxX, x)), Math.max(0, Math.min(gy, y)));
+    btn.style.rotate = spin.toFixed(1) + 'deg';
+    if (hit) { birdPoof(w, hit); return; }
+    w._raf = requestAnimationFrame(step);
+  };
+  w._raf = requestAnimationFrame(step);
+}
+function birdFeatherSVG(fill, rib) {
+  return '<svg viewBox="0 0 10 24" aria-hidden="true"><path d="M5 .8C9.3 6 9.6 14.5 5.6 22.6 .9 15.2 .8 6.8 5 .8Z" fill="' + fill + '"/>' +
+    '<path d="M5.1 2.6V23.4" stroke="' + rib + '" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".6"/></svg>';
+}
+function birdPoof(w, side) {
+  var btn = w.querySelector('.bird-btn'), r = btn.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * 0.58;
+  var b = birdCfg(), c = birdFind(BIRD_COLS, b.col), body = c.body || (c.grad && c.grad[0]) || '#ffc93c';
+  var cols = [body, body, body, c.dark, c.belly], ground = w._home.y + w.offsetHeight * 0.93;
+  w.classList.remove('thrown'); w.classList.add('poofed'); btn.style.rotate = '';
+  birdSad(w, true);
+  if (b.q) { thudSound(0); if (typeof songNoise === 'function') songNoise(0, 0.42, 'lowpass', 2600, 240, 0.45, 0.7); }
+  buzz([45, 40, 25]);
+  var lay = h('div', 'bd-poof'); w._lay = lay; document.body.appendChild(lay);
+  var ring = h('div', 'bd-cloud'); ring.style.left = cx + 'px'; ring.style.top = cy + 'px'; lay.appendChild(ring);
+  var base = side === 'r' ? Math.PI : side === 'l' ? 0 : side === 't' ? Math.PI / 2 : -Math.PI / 2, F = [];
+  for (var i = 0; i < 28; i++) {
+    var el = document.createElement('i'), sz = 0.75 + Math.random() * 0.6, a = base + (Math.random() - 0.5) * 2.7, sp = 200 + Math.random() * 480;
+    el.className = 'bd-fth'; el.style.width = (10 * sz).toFixed(1) + 'px'; el.style.height = (24 * sz).toFixed(1) + 'px';
+    el.innerHTML = birdFeatherSVG(cols[i % cols.length], c.dark);
+    lay.appendChild(el);
+    F.push({ el: el, x: cx - 5 * sz, y: cy - 12 * sz, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 70, rot: Math.random() * 360, vr: (Math.random() - 0.5) * 1100,
+      ph: Math.random() * 6.28, f: 0.9 + Math.random() * 0.9, amp: 22 + Math.random() * 30, term: 95 + Math.random() * 70,
+      gy: ground - 24 * sz * 0.55 - Math.random() * 7, rest: (Math.random() < 0.5 ? -1 : 1) * (72 + Math.random() * 30), on: false, h: 24 * sz });
+  }
+  var t0 = performance.now(), last = t0, settled = 0;
+  var step = function (now) {
+    var dt = Math.min(0.032, (now - last) / 1000), t = (now - t0) / 1000, left = 0; last = now;
+    F.forEach(function (f) {
+      if (!f.on) {
+        f.vx *= Math.exp(-3.4 * dt); f.vy = f.vy * Math.exp(-2.6 * dt) + 680 * dt;
+        if (f.vy > f.term) f.vy += (f.term - f.vy) * Math.min(1, 7 * dt);
+        var sw = Math.sin(t * f.f * 6.283 + f.ph), drift = f.vy > 0 ? sw * f.amp : 0;
+        f.x = Math.max(2, Math.min(window.innerWidth - 14, f.x + (f.vx + drift) * dt)); f.y += f.vy * dt;
+        f.vr *= Math.exp(-2.2 * dt); f.rot += f.vr * dt;
+        var show = f.rot + (f.vy > 0 ? sw * 38 : 0);
+        if (f.y >= f.gy && f.vy > 0) { f.y = f.gy; f.on = true; f.land = now; f.from = show; }
+        else left++;
+        f.el.style.transform = 'translate(' + f.x.toFixed(1) + 'px,' + f.y.toFixed(1) + 'px) rotate(' + show.toFixed(1) + 'deg)';
+      } else if (now - f.land < 260) {   /* tips over flat as it lands */
+        var k = (now - f.land) / 260, from = ((f.from % 360) + 540) % 360 - 180;
+        f.el.style.transform = 'translate(' + f.x.toFixed(1) + 'px,' + f.y.toFixed(1) + 'px) rotate(' + (from + (f.rest - from) * k).toFixed(1) + 'deg)';
+      }
+    });
+    if (left && t < 4.6) { w._raf = requestAnimationFrame(step); return; }
+    if (!settled) { settled = now; }
+    if (now - settled < 650) { w._raf = requestAnimationFrame(step); return; }
+    birdGather(w, F);
+  };
+  w._raf = requestAnimationFrame(step);
+}
+function birdGather(w, F) {   /* the feathers sweep back to the corner and the duck pops back together */
+  var hx = w._home.x + w.offsetWidth / 2 - 5, hy = w._home.y + w.offsetHeight * 0.55 - 12, t0 = performance.now();
+  F.forEach(function (f) { f.sx = f.x; f.sy = f.y; f.d = Math.hypot(hx - f.x, hy - f.y); f.r0 = f.rest; });
+  var far = Math.max.apply(null, F.map(function (f) { return f.d; })) || 1;
+  F.forEach(function (f, i) { f.delay = (1 - f.d / far) * 260 + Math.random() * 120; f.dur = 520 + f.d / far * 420; });
+  if (birdCfg().q && typeof songSwish === 'function') songSwish(0);
+  var step = function (now) {
+    var done = 0;
+    F.forEach(function (f) {
+      var k = Math.max(0, Math.min(1, (now - t0 - f.delay) / f.dur)), e = k * k * (3 - 2 * k);
+      if (k >= 1) { done++; f.el.style.opacity = '0'; return; }
+      var x = f.sx + (hx - f.sx) * e, y = f.sy + (hy - f.sy) * e - Math.sin(Math.PI * e) * (40 + f.d * 0.12);
+      f.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + (f.r0 + e * 540).toFixed(1) + 'deg) scale(' + (1 - 0.5 * e).toFixed(2) + ')';
+    });
+    if (done < F.length) { w._raf = requestAnimationFrame(step); return; }
+    birdGoHome(w);
+    w.classList.remove('reform'); void w.offsetWidth; w.classList.add('reform');
+    clearTimeout(w._rf); w._rf = setTimeout(function () { w.classList.remove('reform'); }, 700);
+    if (birdCfg().q) thudSound(0);
+    birdSay(w, DUCK_SAD[Math.floor(Math.random() * DUCK_SAD.length)], 2600);
+  };
+  w._raf = requestAnimationFrame(step);
+}
+function birdSadNow() { var b = birdCfg(); return !!(b.sadUntil && Date.now() < b.sadUntil); }
+function birdSad(w, on) {
+  var b = birdCfg();
+  if (on) { b.sadUntil = Date.now() + 4 * 60 * 1000; b.sadLeft = 3; } else { b.sadUntil = 0; b.sadLeft = 0; }
+  save(); birdSadDraw(w);
+}
+function birdSadDraw(w) {
+  if (!w) return;
+  var on = birdSadNow(); w.classList.toggle('sad', on);
+  clearTimeout(w._sadT); if (on) w._sadT = setTimeout(function () { birdSadDraw(w); }, birdCfg().sadUntil - Date.now() + 80);
+}
+function birdSadTick(w) {   /* a right answer while it's sad: three of them and it forgives you */
+  var b = birdCfg(); b.sadLeft = (b.sadLeft || 1) - 1;
+  if (b.sadLeft <= 0) { birdSad(w, false); birdSay(w, DUCK_OK[Math.floor(Math.random() * DUCK_OK.length)], 2400); }
+  else save();
+}
+function birdCheerUp(w) { if (w && birdSadNow()) { birdSad(w, false); birdSay(w, DUCK_OK[Math.floor(Math.random() * DUCK_OK.length)], 2400); } }
+function birdSulk(w) {   /* tapped while sad: it turns its back on you for a moment */
+  w.classList.remove('turned'); void w.offsetWidth; w.classList.add('turned');
+  clearTimeout(w._tn); w._tn = setTimeout(function () { w.classList.remove('turned'); }, 1600);
+  birdSay(w, DUCK_HMPH[Math.floor(Math.random() * DUCK_HMPH.length)], 1500);
 }
 
 /* ---------- a little pile of food beside the duck ----------
@@ -13097,7 +13347,8 @@ function birdFeed(ghost) {
   var pile = w.querySelector('.bd-food'), btn = w.querySelector('.bird-btn'), jaw = w.querySelector('.bd-jaw') || btn, bub = w.querySelector('.bird-bub');
   var thanks = function () {
     if (b.q) quackSound();
-    if (bub) { var say = FOOD_THX[Math.floor(Math.random() * FOOD_THX.length)]; bub.textContent = say; bub.classList.add('on'); clearTimeout(bub._t); bub._t = setTimeout(function () { bub.classList.remove('on'); }, 3600); }
+    var wasSad = birdSadNow(); if (wasSad) birdSad(w, false);   /* a snack makes up for being thrown */
+    if (bub) { var say = wasSad ? DUCK_OK[Math.floor(Math.random() * DUCK_OK.length)] : FOOD_THX[Math.floor(Math.random() * FOOD_THX.length)]; bub.textContent = say; bub.classList.add('on'); clearTimeout(bub._t); bub._t = setTimeout(function () { bub.classList.remove('on'); }, 3600); }
   };
   var done = function () {
     foodBusy = false;
@@ -13210,7 +13461,7 @@ function showBirdShop() {
   var m = overlay(
     '<div class="mhead"><div><h3>Dress up ' + birdEsc(b.name) + '</h3><p class="sheet-note">' + t.toLocaleString('en-CA') + ' XP earned in total, across every course. Things unlock as your XP grows and as you reach milestones. Nothing is spent.</p></div><button class="btn ghost" type="button" id="bs-x">Done</button></div>' +
     '<div class="bs-top"><button type="button" class="bs-big" id="bs-big" aria-label="Say hi"><span class="bird-bub" role="status" aria-live="polite"></span><span id="bs-pv">' + birdSVG(b) + '</span></button>' +
-      '<div class="bs-side"><label class="bs-lab" for="bs-name">Name</label><input id="bs-name" class="bs-in" type="text" maxlength="16" autocomplete="off" spellcheck="false">' +
+      '<div class="bs-side"><label class="bs-lab" for="bs-name">Name</label><input id="bs-name" class="bs-in" type="text" maxlength="16" autocomplete="off" spellcheck="false" aria-describedby="bs-lbn"><p class="bs-lbn" id="bs-lbn"></p>' +
       '<div class="hl-li"><span>Quack sound</span><button class="tgl sw" type="button" id="bs-q" aria-pressed="' + b.q + '" aria-label="Quack sound"><i></i></button></div>' +
       '<div class="hl-li"><span>Show in the corner</span><button class="tgl sw" type="button" id="bs-show" aria-pressed="' + b.show + '" aria-label="Show the duck in the corner"><i></i></button></div></div></div>' +
     '<h4 class="bs-h">Feathers</h4>' + grid('col', BIRD_COLS) + '<h4 class="bs-h">Hat</h4>' + grid('hat', BIRD_HATS) + '<h4 class="bs-h">Extra</h4>' + grid('acc', BIRD_EXTRAS) +
@@ -13229,7 +13480,7 @@ function showBirdShop() {
       el.classList.toggle('on', on); el.setAttribute('aria-pressed', on);
       if (k !== 'col') { var look = { col: b.col, hat: b.hat, acc: b.acc }; look[k] = id; var sv = el.querySelector('svg'); if (sv) sv.outerHTML = birdSVG(look, 'mini'); }
     });
-    save(); birdDraw();
+    save(); birdDraw(); if (typeof lbSoon === 'function') lbSoon();
   };
   root.querySelectorAll('.bs-opt').forEach(function (el) {
     el.addEventListener('click', function () {
@@ -13238,7 +13489,12 @@ function showBirdShop() {
       birdPoke(root.querySelector('#bs-big'), true);
     });
   });
-  name.addEventListener('input', function () { var v = name.value.replace(/\s+/g, ' ').trim(); b.name = v || 'Moxie'; b.named = true; save(); birdDraw(); });
+  var lbn = root.querySelector('#bs-lbn'), lbNote = function () {   /* the name is also your leaderboard name */
+    if (typeof lbClean !== 'function') return;
+    var ok = lbClean(b.name); lbn.textContent = ok ? 'This is your name on the leaderboard.' : 'That name can\'t go on the leaderboard, so it will show as a number.'; lbn.classList.toggle('bad', !ok);
+  };
+  lbNote();
+  name.addEventListener('input', function () { var v = name.value.replace(/\s+/g, ' ').trim(); b.name = v || 'Moxie'; b.named = true; save(); birdDraw(); lbNote(); if (typeof lbSoon === 'function') lbSoon(); });
   root.querySelector('#bs-big').addEventListener('click', function (e) { birdPoke(e.currentTarget); });
   [['#bs-q', 'q'], ['#bs-show', 'show']].forEach(function (p) {
     var el = root.querySelector(p[0]);
@@ -13246,6 +13502,334 @@ function showBirdShop() {
   });
   root.querySelector('#bs-x').addEventListener('click', m.close);
 }
+
+/* ============================================================
+   Leaderboard: every duck in the gym on one board.
+   Your duck is your name and picture: the name you gave it in Dress up and the look you put on it.
+   Rankings: total XP, XP in each course and questions mastered, sortable by any of them.
+   Progress: everyone's total XP day by day, your line bold in your duck's colour, everyone else faint.
+   Everyone is on it unless they switch "Show my duck on the leaderboard" off in Settings.
+   The rows will live in a shared table; until that is connected, sample ducks fill the board.
+   ============================================================ */
+var LB = { rows: null, tab: 'rank', sort: 'total', range: 'term', course: 'all', sample: true,
+  url: 'https://sllvrtmfmbjehdxvdwdh.supabase.co', key: 'sb_publishable_IdWLkrsF3FmiH7Pe7xS66g_lGqBj2nd',   /* the public key: anyone may read the board, and each device may only write its own duck */
+  at: 0, busy: null, err: '' };
+var LB_TERM0 = '2026-09-08';
+function lbOn() { return !G.lbOff; }
+function lbRng(seed) { return function () { seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function lbDays(from, to) {
+  var out = [], d = new Date(from + 'T12:00:00'), end = new Date(to + 'T12:00:00');
+  while (d <= end) { out.push(dayKey(d)); d.setDate(d.getDate() + 1); }
+  return out;
+}
+function lbFmt(n) { return Math.round(n || 0).toLocaleString('en-CA'); }
+
+/* names people type go through a filter before they show: leetspeak folded, then whole words and longer stems checked */
+var LB_BAD_W = ['nff', 'phz', 'gvg', 'gvgf', 'snt', 'sntf', 'wvm', 'ubr', 'ubrf', 'fcvp', 'pbba', 'qlxr', 'gjng', 'encr', 'avt', 'xlf', 'xzf', 'xxx', 'frk', 'nany', 'ubzb', 'qvpx', 'pbpx', 'qvpxf', 'pbpxf', 'cbeab', 'anmv', 'fyhg'];
+var LB_BAD_S = ['shpx', 'fuvg', 'ovgpu', 'phag', 'chffl', 'juber', 'onfgneq', 'nffubyr', 'snttbg', 'avtt', 'ergneq', 'uvgyre', 'cbea', 'cravf', 'intvan', 'gvggl', 'obbo', 'qvyqb', 'jnax', 'puvax', 'xvxr', 'genaal', 'zbyrfg', 'crqb', 'ahqr', 'fpebghz', 'ohggubyr', 'encvfg', 'oybjwbo', 'unaqwbo', 'wvmm', 'qvpxurnq', 'pbpxfhpx', 'zbgures', 'ubeal', 'betnfz', 'frzra', 'grfgvpyr', 'pyvg', 'arteb', 'ornare', 'jrgonpx', 'tbbx', 'enturnq', 'gbjryurnq', 'fyhggl', 'fyhgf', 'anmvf'];
+function lbRot(s) { return s.replace(/[a-z]/g, function (c) { return String.fromCharCode((c.charCodeAt(0) - 84) % 26 + 97); }); }
+function lbFold(s) { return String(s).toLowerCase().replace(/[0@4]/g, function (c) { return c === '0' ? 'o' : 'a'; }).replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/[5$]/g, 's').replace(/7/g, 't').replace(/8/g, 'b'); }
+function lbClean(name) {
+  var f = lbFold(name), squash = f.replace(/[^a-z]/g, ''), words = f.split(/[^a-z]+/);
+  var bad = LB_BAD_S.some(function (w) { return squash.indexOf(lbRot(w)) >= 0; }) || LB_BAD_W.some(function (w) { return words.indexOf(lbRot(w)) >= 0; });
+  return !bad;
+}
+function lbName(r) { return lbClean(r.name) && String(r.name).trim() ? r.name : 'Duck ' + String(r.id).slice(-4).toUpperCase(); }
+
+/* your own row, from what this browser has saved */
+function lbMine() {
+  var b = birdCfg(), xp = { total: 0 }, m = 0, keys = lbDays(LB_TERM0, dayKey()), xd = G.xd || {}, run = {}, days = {};
+  COURSES.forEach(function (c) { xp[c.id] = c.S.xp || 0; xp.total += xp[c.id]; m += solidN(c); run[c.id] = xp[c.id]; });
+  var first = Object.keys(xd).sort()[0] || dayKey();   /* the graph starts where this browser's day-by-day history starts */
+  for (var i = keys.length - 1; i >= 0 && keys[i] >= first; i--) {   /* walk back from today, taking off each day's XP */
+    var day = { t: 0 }; COURSES.forEach(function (c) { day[c.id] = Math.max(0, run[c.id]); day.t += day[c.id]; }); days[keys[i]] = day;
+    var d = xd[keys[i]]; if (d) COURSES.forEach(function (c) { run[c.id] -= d[c.id] || 0; });
+  }
+  return { id: 'me', me: true, name: b.name, look: { col: b.col, hat: b.hat, acc: b.acc }, xp: xp, mastered: m, days: days };
+}
+/* sample ducks for the mockup: looks only from what their XP would have unlocked */
+var LB_SAMPLE = ['Quackers', 'Sir Waddles', 'duckzilla', 'Professor Quack', 'Bread Bandit', 'Puddles', 'Waffles', 'Captain Quack', 'Nugget', 'Quackintosh', 'Webby', 'Breadcrumb',
+  'Mx. Paddles', 'Noodle', 'Tofu', 'Pickles', 'Biscuit', 'Beakon', 'Splash', 'Drizzle', 'Mallard', 'Ducktape', 'Pond Life'];
+function lbSample() {
+  var R = lbRng(1204), keys = lbDays(LB_TERM0, dayKey()), core = COURSES.reduce(function (s, c) { return s + coreQ(c).length; }, 0);
+  var pick = function (list, t) { var ok = list.filter(function (x) { return !x.ach && (x.xp || 0) <= t; }); return ok[Math.floor(R() * ok.length)].id; };
+  return LB_SAMPLE.map(function (name, i) {
+    var target = 300 + Math.pow(R(), 1.6) * 9500, w = COURSES.map(function () { return 0.25 + R(); }), ws = w.reduce(function (a, b) { return a + b; }, 0), xp = { total: 0 };
+    COURSES.forEach(function (c, j) { xp[c.id] = Math.round(target * w[j] / ws); xp.total += xp[c.id]; });
+    var act = keys.map(function (k) {
+      var d = new Date(k + 'T12:00:00'), mo = d.getMonth(), da = d.getDate(), busy = (mo === 9 && da >= 8 && da <= 24) || (mo === 10 && da >= 24) || mo === 11;
+      return R() < (busy ? 0.8 : 0.25 + R() * 0.3) ? (busy ? 2 : 1) * (0.2 + R()) : 0;
+    });
+    var as = act.reduce(function (a, b) { return a + b; }, 0) || 1, run = 0, days = {};
+    keys.forEach(function (k, j) { run += act[j] / as; var day = { t: 0 }; COURSES.forEach(function (c) { day[c.id] = Math.round(run * xp[c.id]); day.t += day[c.id]; }); days[k] = day; });
+    var hat = R() < 0.35 ? 'none' : pick(BIRD_HATS, xp.total), acc = R() < 0.5 ? 'none' : pick(BIRD_EXTRAS, xp.total);
+    return { id: 's' + (1000 + i * 37), name: name, look: { col: pick(BIRD_COLS, xp.total), hat: hat, acc: acc }, xp: xp, mastered: Math.min(core, Math.round(xp.total / (20 + R() * 16))), days: days };
+  });
+}
+function lbRows() {   /* the board as last fetched (sample ducks until the shared table is connected), with your row fresh from this browser */
+  if (!LB.url) { if (!LB.rows) LB.rows = lbSample(); LB.sample = true; }
+  else { LB.sample = false; if (!LB.rows) { var c = lbLS(LB_CACHE); LB.rows = (c && c.rows) || []; LB.at = (c && c.at) || 0; } }
+  var rows = (LB.rows || []).filter(function (r) { return !r.me; }), mine = lbMine();
+  if (lbOn()) { var srv = (LB.rows || []).filter(function (r) { return r.me; })[0]; if (srv) mine.days = lbMergeDays(srv.days, mine.days); rows.push(mine); }
+  return rows;
+}
+
+/* ---------- the shared table (Supabase, no library: plain fetch) ----------
+   Each device signs in anonymously once, so the table's rules can let it write only its own row.
+   Days are stored sparsely as { "2026-12-04": [total, xp in each LB_CI course] }, only on days the numbers moved. */
+var LB_CI = ['math115', 'mte121', 'che102', 'math116', 'mte100'];
+var LB_SES = 'finals-gym-lb-session', LB_CACHE = 'finals-gym-lb-cache';
+function lbLS(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+function lbCacheGet() { var c = lbLS(LB_CACHE); return c && c.rows ? c.rows : []; }
+function lbMergeDays(a, b) { var o = {}; Object.keys(a || {}).forEach(function (k) { o[k] = a[k]; }); Object.keys(b || {}).forEach(function (k) { o[k] = b[k]; }); return o; }
+function lbFetch(path, opt, tok) {
+  opt = opt || {}; var hd = { apikey: LB.key, 'Content-Type': 'application/json' };
+  if (tok) hd.Authorization = 'Bearer ' + tok;
+  Object.keys(opt.headers || {}).forEach(function (k) { hd[k] = opt.headers[k]; });
+  return fetch(LB.url + path, { method: opt.method || 'GET', headers: hd, body: opt.body ? JSON.stringify(opt.body) : undefined, keepalive: !!opt.keepalive })
+    .then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error(r.status + ' ' + t.slice(0, 200)); }); return r.status === 204 ? null : r.text().then(function (t) { return t ? JSON.parse(t) : null; }); });
+}
+function lbSession() {   /* an anonymous account for this device, refreshed before it expires; callers at the same moment share one sign-in */
+  if (LB.sesP) return LB.sesP;
+  LB.sesP = lbSession1().then(function (s) { LB.sesP = null; return s; }, function (e) { LB.sesP = null; throw e; });
+  return LB.sesP;
+}
+function lbSession1() {
+  var s = lbLS(LB_SES), now = Date.now() / 1000;
+  var keep = function (d) { if (!d || !d.access_token) throw new Error('no session'); s = { t: d.access_token, r: d.refresh_token, exp: d.expires_at || (now + (d.expires_in || 3600)), id: d.user && d.user.id }; lbLS(LB_SES, s); return s; };
+  if (s && s.t && s.exp - 90 > now) return Promise.resolve(s);
+  if (s && s.r) return lbFetch('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.r } }).then(keep).catch(function (e) {
+    if (/^4\d\d /.test(String(e.message))) { lbLS(LB_SES, null); return lbSession1(); }   /* only a refused token starts a new duck, not being offline */
+    throw e;
+  });
+  return lbFetch('/auth/v1/signup', { method: 'POST', body: { data: {} } }).then(keep);
+}
+function lbPack(days) {   /* {date: {t, course...}} -> sparse {date: [t, ...LB_CI]} */
+  var out = {}, prev = '';
+  Object.keys(days || {}).sort().forEach(function (k) { var d = days[k], a = [d.t || 0].concat(LB_CI.map(function (c) { return d[c] || 0; })), j = a.join(); if (j !== prev) out[k] = a; prev = j; });
+  return out;
+}
+function lbUnpack(days) {
+  var out = {};
+  Object.keys(days || {}).forEach(function (k) { var a = days[k]; if (!/^\d{4}-\d\d-\d\d$/.test(k) || !Array.isArray(a)) return; var d = { t: Math.max(0, +a[0] || 0) }; LB_CI.forEach(function (c, i) { d[c] = Math.max(0, +a[i + 1] || 0); }); out[k] = d; });
+  return out;
+}
+function lbFromRow(x, me) {   /* everything from the table is someone else's typing: numbers forced, looks only from known ids */
+  var known = function (list, id) { return list.some(function (it) { return it.id === id; }) ? id : list[0].id; }, look = x.look || {}, xp = { total: Math.max(0, +x.total || 0) };
+  LB_CI.forEach(function (c) { xp[c] = Math.max(0, +((x.xp || {})[c]) || 0); });
+  return { id: String(x.id), me: !!(me && x.id === me), name: String(x.name || '').slice(0, 16), look: { col: known(BIRD_COLS, look.col), hat: known(BIRD_HATS, look.hat), acc: known(BIRD_EXTRAS, look.acc) },
+    xp: xp, mastered: Math.max(0, +x.mastered || 0), days: lbUnpack(x.days) };
+}
+function lbLoad(force) {   /* fetch the board (at most once a minute unless forced) */
+  if (!LB.url) return Promise.resolve(lbRows());
+  if (!force && LB.rows && Date.now() - LB.at < 60000) return Promise.resolve(lbRows());
+  var ses = lbLS(LB_SES);
+  return lbFetch('/rest/v1/ducks?select=id,name,look,xp,total,mastered,days&order=total.desc&limit=1000', {}, ses && ses.t && ses.exp > Date.now() / 1000 ? ses.t : null)
+    .then(function (list) {
+      var me = ses && ses.id; LB.rows = (list || []).map(function (x) { return lbFromRow(x, me); }); LB.at = Date.now(); LB.sample = false; LB.err = '';
+      lbLS(LB_CACHE, { at: LB.at, rows: LB.rows }); return lbRows();
+    }).catch(function (e) { LB.err = String(e.message || e); return lbRows(); });
+}
+function lbPush(keepalive) {   /* save your duck's row: look, name, XP, mastered and its day-by-day history */
+  if (!LB.url) return Promise.resolve();
+  if (LB.busy) { LB.again = true; return LB.busy; }   /* one at a time; a change made meanwhile goes in a second save */
+  var m = lbMine(), srv = (LB.rows || []).filter(function (r) { return r.me; })[0];
+  LB.busy = lbSession().then(function (s) {
+    var xp = {}; LB_CI.forEach(function (c) { xp[c] = m.xp[c] || 0; });
+    var row = { id: s.id, name: lbName(m).slice(0, 16), look: m.look, xp: xp, total: m.xp.total, mastered: m.mastered,
+      days: lbPack(lbMergeDays(srv && srv.days, m.days)), hidden: !lbOn(), updated_at: new Date().toISOString() };
+    return lbFetch('/rest/v1/ducks?on_conflict=id', { method: 'POST', body: row, keepalive: keepalive, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } }, s.t)
+      .then(function () { G.lbPushed = Date.now(); LB.err = ''; });
+  }).catch(function (e) { LB.err = String(e.message || e); }).then(function () { LB.busy = null; if (LB.again) { LB.again = false; return lbPush(keepalive); } });
+  return LB.busy;
+}
+var lbPushT = 0;
+function lbSoon() { if (!LB.url) return; clearTimeout(lbPushT); lbPushT = setTimeout(function () { lbPush(); }, 15000); }   /* after XP changes, quietly */
+function lbBoot() {
+  if (!LB.url) return;
+  setTimeout(function () { lbPush().then(function () { return lbLoad(true); }).then(function () { var c = document.getElementById('lb-open'); if (c) { c.outerHTML = lbCardHTML(); lbCardBind(); } }); }, 2500);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && lbPushT) { clearTimeout(lbPushT); lbPushT = 0; lbPush(true); } });
+}
+function lbVal(r, k) { return k === 'total' ? r.xp.total : k === 'mastered' ? r.mastered : (r.xp[k] || 0); }
+function lbSorted(rows, k) { return rows.slice().sort(function (a, b) { return lbVal(b, k) - lbVal(a, k) || (lbName(a) < lbName(b) ? -1 : 1); }); }
+function lbDark(look) { var c = birdFind(BIRD_COLS, look.col); return c.dark || '#888'; }
+function lbAv(look) { return '<span class="lb-av" aria-hidden="true">' + birdSVG(look) + '</span>'; }
+function trophyIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm10 4v3a2 2 0 0 0 1-1.7V7h-1zM6 7v1.3A2 2 0 0 0 7 10V7H6z"/></svg>'; }
+
+/* ---------- the Summary card ---------- */
+function lbCardHTML() {
+  var S = lbSorted(lbRows(), 'total'), i = -1;
+  S.forEach(function (r, k) { if (r.me) i = k; });
+  var top = '<span class="lb-top3">' + S.slice(0, 3).map(function (r) { return lbAv(r.look); }).join('') + '</span>';
+  var line = i < 0 ? 'Your duck is hidden. You can still see the board.' : i === 0 ? 'Your duck is on top. Stay there!' :
+    lbFmt(lbVal(S[i - 1], 'total') - lbVal(S[i], 'total') + 1) + ' XP to pass ' + esc(lbName(S[i - 1])) + '.';
+  return '<button type="button" class="hl-card hl-tap lb-card" id="lb-open" aria-label="Leaderboard' + (i >= 0 ? ': number ' + (i + 1) + ' of ' + S.length : '') + '">' +
+    '<span class="hl-tag lbt">' + trophyIcon() + 'Leaderboard<span class="hl-chev" aria-hidden="true">›</span></span>' +
+    '<span class="lb-cm"><span class="hl-n">' + (i >= 0 ? '#' + (i + 1) + '<small> of ' + S.length + ' ducks</small>' : S.length + '<small> ducks</small>') + '</span>' + top + '</span>' +
+    '<span class="hl-s">' + line + '</span></button>';
+}
+
+/* ---------- the board ---------- */
+function lbAgo() {
+  if (LB.sample) return '<b>sample ducks for now</b>';
+  if (LB.err && !LB.at) return 'couldn\'t reach the leaderboard right now';
+  var m = Math.round((Date.now() - LB.at) / 60000);
+  return (LB.err ? 'offline, ' : '') + 'updated ' + (m < 1 ? 'just now' : m + ' min ago');
+}
+function showLeaderboard(tab) {
+  if (tab) LB.tab = tab;
+  var rows = lbRows();
+  var m = overlay(
+    '<div class="lb">' +
+      '<div class="mhead"><div><p class="lt-k lb-k">' + trophyIcon() + 'Leaderboard</p><h3>Every duck in the gym</h3></div><button class="hl-link" type="button" id="lb-x">Done</button></div>' +
+      '<div class="lb-seg" role="tablist" aria-label="Leaderboard view">' +
+        '<button type="button" role="tab" data-tab="rank" aria-selected="' + (LB.tab === 'rank') + '">Rankings</button>' +
+        '<button type="button" role="tab" data-tab="prog" aria-selected="' + (LB.tab === 'prog') + '">Progress</button></div>' +
+      '<div class="lb-body"></div>' +
+      '<p class="lb-foot"><span id="lb-cnt">' + rows.length + ' ducks · ' + lbAgo() + '</span>' +
+        ' · Your duck shows as <b>' + esc(lbName(lbMine())) + '</b> · <button class="hl-link" type="button" id="lb-name">Change name or look</button>' +
+        (lbOn() ? '' : ' · You are hidden (Settings)') + '</p>' +
+    '</div>', 'lb-modal');
+  var body = m.m.querySelector('.lb-body');
+  var draw = function () {
+    m.m.querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === LB.tab); });
+    if (LB.tab === 'rank') { body.innerHTML = lbRankHTML(rows); lbRankBind(body, draw); }
+    else { body.innerHTML = lbProgHTML(rows, body.clientWidth || 600); lbProgBind(body, rows, draw); }
+  };
+  m.m.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); LB.tab = b.getAttribute('data-tab'); draw(); }); });
+  m.m.querySelector('#lb-x').addEventListener('click', m.close);
+  m.m.querySelector('#lb-name').addEventListener('click', function () { m.close(); showBirdShop(); });
+  draw();
+  if (LB.url) lbLoad().then(function (fresh) { if (!document.body.contains(m.m)) return; rows = fresh; draw(); var c = m.m.querySelector('#lb-cnt'); if (c) c.innerHTML = rows.length + ' ducks · ' + lbAgo(); });
+  return m;
+}
+function lbRankHTML(rows) {
+  var k = LB.sort, S = lbSorted(rows, k), cs = sortedCourses(), unit = k === 'mastered' ? ' mastered' : ' XP';
+  var col = function (c) { return (RINGC[c.hue] || RINGC.c1)[0]; };
+  var chips = '<div class="lb-chips" role="group" aria-label="Rank by">' +
+    [['total', 'Total XP', '']].concat(cs.map(function (c) { return [c.id, c.code, col(c)]; })).concat([['mastered', 'Mastered', '']]).map(function (x) {
+      return '<button type="button" class="chip" data-sort="' + x[0] + '" aria-pressed="' + (k === x[0]) + '">' + (x[2] ? '<i style="background:' + x[2] + '"></i>' : '') + x[1] + '</button>';
+    }).join('') + '</div>';
+  var pod = S.length >= 3 ? '<div class="lb-pod">' + [1, 0, 2].map(function (i) {
+    var r = S[i];
+    return '<div class="lb-p p' + (i + 1) + (r.me ? ' me' : '') + '"><span class="lb-pav">' + birdSVG(r.look) + '</span><b>' + esc(lbName(r)) + (r.me ? ' <em>you</em>' : '') + '</b>' +
+      '<span class="lb-pv">' + lbFmt(lbVal(r, k)) + unit + '</span><span class="lb-step">' + (i + 1) + '</span></div>';
+  }).join('') + '</div>' : '';
+  var head = '<div class="lb-row lb-hd" aria-hidden="true"><span class="lb-rk">#</span><span class="lb-who">Duck</span><span class="lb-n lb-tot' + (k === 'total' ? ' on' : '') + '">Total XP</span>' +
+    cs.map(function (c) { return '<span class="lb-n lb-c' + (k === c.id ? ' on' : '') + '"><i style="background:' + col(c) + '"></i>' + c.code + '</span>'; }).join('') +
+    '<span class="lb-n lb-m' + (k === 'mastered' ? ' on' : '') + '">Mastered</span></div>';
+  var list = S.map(function (r, i) {
+    return '<button type="button" class="lb-row' + (r.me ? ' me' : '') + '" aria-expanded="false">' +
+      '<span class="lb-rk">' + (i < 3 ? '<span class="lb-medal m' + (i + 1) + '">' + (i + 1) + '</span>' : i + 1) + '</span>' +
+      '<span class="lb-who">' + lbAv(r.look) + '<span class="lb-nm">' + esc(lbName(r)) + (r.me ? '<em>you</em>' : '') + '</span></span>' +
+      '<span class="lb-n lb-tot' + (k === 'total' ? ' on' : '') + '" data-k="Total">' + lbFmt(r.xp.total) + '</span>' +
+      cs.map(function (c) { return '<span class="lb-n lb-c' + (k === c.id ? ' on' : '') + '" data-k="' + c.code + '" style="--cc:' + col(c) + '">' + lbFmt(r.xp[c.id]) + '</span>'; }).join('') +
+      '<span class="lb-n lb-m' + (k === 'mastered' ? ' on' : '') + '" data-k="Mastered">' + lbFmt(r.mastered) + '</span>' +
+      '<span class="lb-big">' + lbFmt(lbVal(r, k)) + '<small>' + unit + '</small></span>' +
+      '<span class="lb-det">' + [['Total', lbFmt(r.xp.total) + ' XP', '']].concat(cs.map(function (c) { return [c.code, lbFmt(r.xp[c.id]) + ' XP', col(c)]; })).concat([['Mastered', lbFmt(r.mastered), '']]).map(function (x) {
+        return '<span>' + (x[2] ? '<i style="background:' + x[2] + '"></i>' : '') + x[0] + ' <b>' + x[1] + '</b></span>'; }).join('') + '</span></button>';
+  }).join('');
+  return chips + pod + '<div class="lb-tab" style="--nc:' + cs.length + '">' + head + list + '</div>';
+}
+function lbRankBind(body, draw) {
+  body.querySelectorAll('[data-sort]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); LB.sort = b.getAttribute('data-sort'); draw(); }); });
+  body.querySelectorAll('.lb-row:not(.lb-hd)').forEach(function (r) {   /* on a phone, tap a duck for its details */
+    r.addEventListener('click', function () { var o = r.getAttribute('aria-expanded') !== 'true'; r.setAttribute('aria-expanded', o); r.classList.toggle('open', o); });
+  });
+}
+
+/* ---------- progress: total XP over time ---------- */
+function lbSeries(r, keys, ck) {   /* carries each duck's last known value forward; null before its history starts */
+  var last = null;
+  return keys.map(function (k) { var d = r.days && r.days[k]; if (d && d[ck] != null) last = d[ck]; return last; });
+}
+function lbNice(v) { var p = Math.pow(10, Math.floor(Math.log10(Math.max(1, v)))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+function lbProgHTML(rows, W) {
+  var cs = sortedCourses(), all = lbDays(LB_TERM0, dayKey()), keys = LB.range === '30' ? all.slice(-30) : all, ck = LB.course === 'all' ? 't' : LB.course;
+  var ser = rows.map(function (r) { return lbSeries(r, keys, ck); }), max = 0;
+  ser.forEach(function (s) { s.forEach(function (v) { if (v > max) max = v; }); });
+  var step = lbNice(max / 4) || 1, top = Math.max(step, Math.ceil(max / step) * step);
+  W = Math.max(300, Math.min(900, W)); var H = Math.round(Math.max(230, Math.min(360, W * 0.5))), pl = 46, pr = 40, pt = 12, pb = 28, n = keys.length;
+  var X = function (i) { return pl + (n > 1 ? i / (n - 1) : 0) * (W - pl - pr); }, Y = function (v) { return pt + (1 - v / top) * (H - pt - pb); };
+  var grid = '';
+  for (var v = 0; v <= top + 1e-9; v += step) grid += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" class="lb-gl"/><text x="' + (pl - 7) + '" y="' + (Y(v) + 4).toFixed(1) + '" class="lb-yt">' + (v >= 1000 ? (v / 1000).toLocaleString('en-CA', { maximumFractionDigits: 1 }) + 'k' : v) + '</text>';
+  keys.forEach(function (k, i) {   /* a date label at the start of each month, or each week in the last 30 days */
+    var d = new Date(k + 'T12:00:00'), lab = LB.range === '30' ? (d.getDay() === 1 ? d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }) : '') : (d.getDate() === 1 || i === 0 ? d.toLocaleDateString('en-CA', { month: 'short' }) : '');
+    if (lab) grid += '<line x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="' + pt + '" y2="' + (H - pb) + '" class="lb-gl v"/><text x="' + X(i).toFixed(1) + '" y="' + (H - 9) + '" class="lb-xt">' + lab + '</text>';
+  });
+  var path = function (s) { var on = false; return s.map(function (v, i) { if (v == null) return ''; var c = on ? 'L' : 'M'; on = true; return c + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); }).join(''); };
+  var me = -1, lines = '';
+  rows.forEach(function (r, i) { if (r.me) { me = i; return; } lines += '<path class="lb-ln" data-i="' + i + '" d="' + path(ser[i]) + '" style="--lc:' + lbDark(r.look) + '"/>'; });
+  if (me >= 0) {
+    var ms = ser[me], ex = X(n - 1), ey = Y(ms[n - 1]);
+    lines += '<path class="lb-ln me" data-i="' + me + '" d="' + path(ms) + '" style="--lc:' + lbDark(rows[me].look) + '"/>' +
+      '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="4.5" class="lb-dot" style="fill:' + lbDark(rows[me].look) + '"/>' +
+      birdSVG(rows[me].look).replace('<svg ', '<svg x="' + (ex + 2).toFixed(1) + '" y="' + (ey - 30).toFixed(1) + '" width="30" height="36" ');
+  }
+  var chips = '<div class="lb-chips" role="group" aria-label="Course">' + [['all', 'All courses', '']].concat(cs.map(function (c) { return [c.id, c.code, (RINGC[c.hue] || RINGC.c1)[0]]; })).map(function (x) {
+    return '<button type="button" class="chip" data-lbc="' + x[0] + '" aria-pressed="' + (LB.course === x[0]) + '">' + (x[2] ? '<i style="background:' + x[2] + '"></i>' : '') + x[1] + '</button>';
+  }).join('') + '<span class="lb-sp"></span>' + [['30', 'Last 30 days'], ['term', 'Whole term']].map(function (x) {
+    return '<button type="button" class="chip" data-range="' + x[0] + '" aria-pressed="' + (LB.range === x[0]) + '">' + x[1] + '</button>';
+  }).join('') + '</div>';
+  /* where you stand, and how that changed in a week */
+  var rankAt = function (j) { if (me < 0) return 0; var mine = ser[me][j] || 0, above = 0; ser.forEach(function (s, i) { if (i !== me && (s[j] || 0) > mine) above++; }); return above + 1; };
+  var now = rankAt(n - 1), wk = rankAt(Math.max(0, n - 8)), mv = wk - now;
+  var sum = me < 0 ? 'Your duck is hidden, so it isn\'t on the graph.' :
+    'You: <b>' + lbFmt(ser[me][n - 1]) + ' XP</b>' + (ck === 't' ? '' : ' in ' + esc(CBY[ck].code)) + ' · <b>#' + now + '</b> of ' + rows.length +
+    ' · ' + (mv > 0 ? 'up ' + mv + ' place' + (mv === 1 ? '' : 's') + ' this week' : mv < 0 ? 'down ' + (-mv) + ' place' + (mv === -1 ? '' : 's') + ' this week' : 'same place as a week ago');
+  return chips + '<div class="lb-chart"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Total XP over time for every duck">' + grid + lines +
+    '<line class="lb-guide" x1="0" x2="0" y1="' + pt + '" y2="' + (H - pb) + '"/><rect class="lb-hit" x="' + pl + '" y="0" width="' + (W - pl - pr) + '" height="' + H + '"/></svg>' +
+    '<div class="lb-tip" hidden></div></div><p class="lb-sum">' + sum + '</p>' +
+    '<p class="lb-note">Each line is one duck\'s XP at the end of each day. Hover or tap the graph to see whose line is whose.</p>';
+}
+function lbProgBind(body, rows, draw) {
+  body.querySelectorAll('[data-lbc]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); LB.course = b.getAttribute('data-lbc'); draw(); }); });
+  body.querySelectorAll('[data-range]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); LB.range = b.getAttribute('data-range'); draw(); }); });
+  var svg = body.querySelector('.lb-chart > svg'), tip = body.querySelector('.lb-tip'), guide = body.querySelector('.lb-guide'), box = body.querySelector('.lb-chart');
+  if (!svg) return;
+  var all = lbDays(LB_TERM0, dayKey()), keys = LB.range === '30' ? all.slice(-30) : all, ck = LB.course === 'all' ? 't' : LB.course;
+  var ser = rows.map(function (r) { return lbSeries(r, keys, ck); }), lines = [].slice.call(svg.querySelectorAll('.lb-ln'));
+  var vb = svg.viewBox.baseVal, hi = null;
+  var at = function (ev) {   /* the duck whose line is closest to the pointer, on the day under it */
+    var r = svg.getBoundingClientRect(), sx = vb.width / r.width, x = (ev.clientX - r.left) * sx, y = (ev.clientY - r.top) * sx;
+    var pl = 46, pr = 40, n = keys.length, i = Math.max(0, Math.min(n - 1, Math.round((x - pl) / (vb.width - pl - pr) * (n - 1)))), best = -1, bd = 1e9;
+    lines.forEach(function (ln) {
+      var j = +ln.getAttribute('data-i'); if (ser[j][i] == null) return;
+      var yy = 12 + (1 - ser[j][i] / svg._top) * (vb.height - 12 - 28);
+      if (Math.abs(yy - y) < bd) { bd = Math.abs(yy - y); best = j; }
+    });
+    return { i: i, j: best, x: pl + (n > 1 ? i / (n - 1) : 0) * (vb.width - pl - pr) };
+  };
+  var mx = 0; ser.forEach(function (s) { s.forEach(function (v) { if (v > mx) mx = v; }); });
+  var st = lbNice(mx / 4) || 1; svg._top = Math.max(st, Math.ceil(mx / st) * st);
+  var show = function (ev) {
+    var a = at(ev); if (a.j < 0) return;
+    if (hi !== a.j) { lines.forEach(function (ln) { ln.classList.toggle('hi', +ln.getAttribute('data-i') === a.j); }); hi = a.j; }
+    var hl = svg.querySelector('.lb-ln.hi'); if (hl) svg.insertBefore(hl, guide);
+    guide.setAttribute('x1', a.x); guide.setAttribute('x2', a.x); guide.classList.add('on');
+    var r = rows[a.j], d = new Date(keys[a.i] + 'T12:00:00');
+    tip.innerHTML = lbAv(r.look) + '<span><b>' + esc(lbName(r)) + (r.me ? ' (you)' : '') + '</b>' + lbFmt(ser[a.j][a.i]) + ' XP · ' + d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }) + '</span>';
+    tip.hidden = false;
+    var br = box.getBoundingClientRect(), px = ev.clientX - br.left, py = ev.clientY - br.top;
+    tip.style.left = Math.max(4, Math.min(br.width - tip.offsetWidth - 4, px + 14)) + 'px'; tip.style.top = Math.max(4, py - tip.offsetHeight - 12) + 'px';
+  };
+  var hide = function () { tip.hidden = true; guide.classList.remove('on'); lines.forEach(function (ln) { ln.classList.remove('hi'); }); hi = null; };
+  svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show); svg.addEventListener('pointerleave', hide);
+}
+
+/* ---------- Settings ---------- */
+function lbSetRowsHTML() {
+  return '<div class="hl-li"><span>Show my duck on the leaderboard<small>Shows your duck, its name, your XP and how many questions you\'ve mastered. Nothing else.</small></span>' +
+    '<button class="tgl sw" type="button" id="lb-show" aria-pressed="' + lbOn() + '" aria-label="Show my duck on the leaderboard"><i></i></button></div>' +
+    '<div class="hl-li"><span>Leaderboard name<small>Your duck\'s name: <b>' + esc(lbName(lbMine())) + '</b>' + (lbClean(birdCfg().name) ? '' : '. That name can\'t go on the board, so it shows a number.') + '</small></span>' +
+    '<button class="hl-link" type="button" id="lb-ren">Change</button></div>';
+}
+function lbSetBind() {
+  var t = document.getElementById('lb-show');
+  if (t) t.addEventListener('click', function () { G.lbOff = lbOn(); save(); Snd.tap(); t.setAttribute('aria-pressed', lbOn()); var c = document.getElementById('lb-open'); if (c) c.outerHTML = lbCardHTML(); lbCardBind(); lbPush(); });
+  var r = document.getElementById('lb-ren'); if (r) r.addEventListener('click', function () { Snd.tap(); showBirdShop(); });
+}
+function lbCardBind() { var c = document.getElementById('lb-open'); if (c) c.addEventListener('click', function () { Snd.tap(); showLeaderboard(); }); }
 
 /* ============================================================
    LATENT INVITE: a one-time pop-up on the Summary page inviting people to study with Alfie and the
@@ -13448,6 +14032,7 @@ function songFeed(c) {
     birdPlace();
   };
   var thanks = function () {
+    if (typeof birdCheerUp === 'function') birdCheerUp(w);
     if (b.q) quackSound();
     if (bub) { bub.textContent = 'Thanks! – Alfie'; bub.classList.add('on', 'sg-thx'); clearTimeout(bub._t); bub._t = setTimeout(function () { bub.classList.remove('on', 'sg-thx'); }, 4600); }
   };
@@ -15225,6 +15810,7 @@ function addXP(n) {
   var after = lvlInfo(CUR.S.xp);
   if (after.L > before) levelUp(after);
   birdAfter(t0, rang ? 3000 : 600);
+  lbSoon();   /* the leaderboard row catches up a little after you stop answering */
 }
 function levelUp(li) {
   Snd.level(); buzz([30, 50, 30, 50, 90]); FX.burst(120, 0.5, 0.35);
@@ -15733,7 +16319,7 @@ function showGym() {
       '<div class="hl-card hl-tile"><span class="hl-tag qs">' + boltIcon() + 'Questions</span><div class="hl-n">' + tn + '<small>/' + GOAL + '</small></div><p class="hl-s">Today\'s goal across every course.</p></div>' +
       '<div class="hl-card hl-tile"><span class="hl-tag tm">' + candleIcon() + 'Focus</span><div class="hl-n" id="tmr-big">' + (cd ? fmtClock(cdLeft(cd)) : '25:00') + '</div><button class="hl-link" type="button" id="tmr-pill">' + (cd ? 'Open timer' : 'Start the study timer') + '</button></div>' +
     '</section>' +
-    birdCardHTML() +
+    birdCardHTML() + lbCardHTML() +
     '<button class="btn big inf hl-mix" type="button" id="mix"><span class="bl">' + infIcon() + 'Infinite mix</span><small>' + (mixRec.st ? 'best streak ' + mixRec.st : 'sooner exams first') + '</small></button>' +
     '<h2 class="hl-sec">Courses</h2><div class="courses">' + cards + '</div>' +
     '<h2 class="hl-sec" id="settings">Settings</h2>' +
@@ -15745,6 +16331,7 @@ function showGym() {
       '<div class="hl-li"><span>Extra colour<small>Fills each course card with its class colour.</small></span><button class="tgl sw" type="button" data-tgl="xcol" aria-pressed="' + !!G.xcol + '" aria-label="Extra colour"><i></i></button></div>' +
       '<div class="hl-li"><span>Let Infinite mode create new questions<small>When off, generated questions only come once everything you picked is mastered.</small></span><button class="tgl sw" type="button" data-tgl="infGen" aria-pressed="' + !!G.infGen + '" aria-label="Let Infinite mode create new questions"><i></i></button></div>' +
       '<div class="hl-li"><span>Study with me on Latent<small>An invite to my study group on the Latent app.</small></span><button class="hl-link" type="button" id="lt-open">Invite</button></div>' +
+      lbSetRowsHTML() +
       songRowHTML() +
     '</div>' +
     '<details class="how"><summary>How this works</summary><ul><li>You answer before you see anything. Pulling the answer out of your head is what builds memory.</li><li>Missed questions come back in the same run, then again after 8 hours, 1 day, 2 days and 4 days.</li><li>When a calculation question you have already seen comes back, it usually comes back with new numbers (tagged New numbers), and that counts toward the original. So a question is mastered by solving it again, not by remembering its answer.</li><li>Answers too long to type comfortably (big derivatives and antiderivatives, long exact vectors) are four choices instead of a box. The wrong ones are near misses (a flipped sign, a changed number, sin for cos), so you still have to work it out.</li><li>Each ring is one course. It fills with the XP you earn in that course today, and closes at your daily XP goal (change it in Settings). A ring streak counts the days in a row you closed it.</li><li>Smart runs mix topics, like the exam does. Tap a topic on a course page to drill just that topic.</li><li>Infinite mode never runs out. It asks questions you haven\'t done first, then ones you missed, then the ones you know least, and mastered questions last. Once everything is mastered, generators write new versions of the calculation questions with fresh numbers. Turn on Let Infinite mode create new questions in Settings to mix them in from the start.</li><li>The formula sheet button sits at the top of every question for courses that have one.</li><li>On a keyboard: 1 to 5 picks an option, Enter checks or moves on, H opens a hint, F opens the formula sheet.</li></ul></details>' +
@@ -15757,7 +16344,7 @@ function showGym() {
       app.querySelectorAll('[data-thm]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
     });
   });
-  birdCardBind(); birdDraw();
+  birdCardBind(); birdDraw(); lbCardBind(); lbSetBind();
   app.querySelectorAll('[data-course]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); showHome(CBY[b.getAttribute('data-course')]); }); });
   document.getElementById('mix').addEventListener('click', function () { Snd.tap(); showInfIntro(true); });
   document.getElementById('hl-set').addEventListener('click', function () { document.getElementById('settings').scrollIntoView({ behavior: 'smooth' }); });
@@ -16950,6 +17537,7 @@ function openFigZoom(im) {
 }
 candleBoot();
 birdBoot();
+lbBoot();
 showGym();
 songCookie(false);
 songMaybeOpen();

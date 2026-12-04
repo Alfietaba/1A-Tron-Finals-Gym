@@ -145,6 +145,7 @@ function songFeed(c) {
     birdPlace();
   };
   var thanks = function () {
+    if (typeof birdCheerUp === 'function') birdCheerUp(w);
     if (b.q) quackSound();
     if (bub) { bub.textContent = 'Thanks! – Alfie'; bub.classList.add('on', 'sg-thx'); clearTimeout(bub._t); bub._t = setTimeout(function () { bub.classList.remove('on', 'sg-thx'); }, 4600); }
   };

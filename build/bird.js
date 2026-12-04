@@ -206,6 +206,8 @@ function birdSVG(b, cls) {
     (c.shine ? '<path d="M38 74l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5Z" fill="#fff" opacity=".85"/>' : '') +
     '<ellipse cx="77.5" cy="57" rx="4.6" ry="3" fill="#ff6f8e" opacity=".45"/>' +
     eyeRing + '<g class="bd-eye"><circle cx="72" cy="43.5" r="6.7" fill="#1f2233"/><circle cx="74.4" cy="41.2" r="2.4" fill="#fff"/><circle cx="69.6" cy="46.3" r="1" fill="#fff" opacity=".7"/></g>' +
+    '<g class="bd-sadf"><path d="M62.6 35.2Q70.5 34.6 78.6 28.4" fill="none" stroke="#1f2233" stroke-width="2" stroke-linecap="round"/><circle cx="69.6" cy="47.6" r="1.9" fill="#fff" opacity=".9"/>' +
+      '<path class="bd-tear" d="M68.6 50.4Q65 55.8 68.6 58Q72.2 55.8 68.6 50.4Z" fill="#7cc8ff"/></g>' +
     '<path d="M84 49Q98 46 103 51Q100.5 55.5 85 55Z" fill="#ff9a1f"/>' +
     '<g class="bd-jaw"><path d="M85 55Q98 55.5 101.5 55Q97.5 61 86 59.5Z" fill="#e3700f"/></g>' +
     '<g class="bd-scuff"><path d="M30 93C34 90 41 91 44 95C41 99 34 100 30 97Z" fill="#7a5a3c" opacity=".35"/><path d="M32 94.5l8 1.5M33 97l6 1" stroke="#7a5a3c" stroke-width="1.1" stroke-linecap="round" opacity=".55"/></g>' +
@@ -276,6 +278,7 @@ function birdReadyLine() {
   return list[Math.floor(Math.random() * list.length)].replace(/\{c\}/g, c.code).replace(/\{p\}/g, p).replace(/\{q\}/g, 100 - p).replace(/\{d\}/g, cdText(d));
 }
 function birdPoke(wrap, quiet) {
+  if (birdSadNow()) { birdSulk(wrap); return; }
   var b = birdCfg(), two = false, oops = !quiet && Math.random() < 0.2;
   if (b.q && !quiet) { two = quackSound(); if (oops) thudSound(0.62); }
   buzz(oops ? [15, 600, 45] : 15);
@@ -298,6 +301,7 @@ function birdPoke(wrap, quiet) {
 function birdCheer() {
   birdFoodAdd();   /* every right answer adds a seed to the duck's pile */
   var w = document.getElementById('bird'); if (!w || w._away || reduced || exam || !(birdCfg().show || songWantsDuck())) return;
+  if (birdSadNow()) birdSadTick(w);
   var peek = w.hidden && !document.documentElement.classList.contains('docked');
   if (w.hidden && !peek) return;
   if (peek) { w._peek = true; birdPlace(); w.classList.remove('peek'); void w.offsetWidth; w.classList.add('peek'); }
@@ -318,6 +322,7 @@ function birdBoot() {
   btn.addEventListener('click', function () { if (w._dragged || w._away) return; birdPoke(w); });
   birdDragBind(w, btn);
   birdDraw();
+  birdSadDraw(w);
   var fresh = [];
   birdCheck().forEach(function (a) { birdItemsFor(a.id).forEach(function (u) { fresh.push({ u: u, why: a.done }); }); });
   if (fresh.length) birdToast(fresh, 1500);
@@ -387,7 +392,8 @@ function birdAt(w, x, y) {
 }
 function birdClear(w) {   /* stop whatever it was doing away from the corner */
   cancelAnimationFrame(w._raf); clearTimeout(w._tm);
-  w.classList.remove('held', 'falling', 'bum', 'getup', 'walk', 'walk-l', 'walk-r');
+  if (w._lay) { w._lay.remove(); w._lay = null; }
+  w.classList.remove('held', 'falling', 'bum', 'getup', 'walk', 'walk-l', 'walk-r', 'thrown', 'poofed');
   var btn = w.querySelector('.bird-btn'); if (btn) btn.style.rotate = '';
 }
 function birdGoHome(w) {   /* home again: hand the position back to the corner styles */
@@ -414,9 +420,10 @@ function birdGrab(w) {
   buzz(10);
   birdSay(w, DUCK_UP[Math.floor(Math.random() * DUCK_UP.length)], 1600);
 }
-function birdDrop(w, vx) {
+function birdDrop(w, vx, vy) {
   birdClear(w);
   if (reduced || !w._pos) { birdGoHome(w); return; }
+  if (Math.sqrt(vx * vx + (vy || 0) * (vy || 0)) > DUCK_FLING) { birdFling(w, vx, vy || 0); return; }
   var y0 = w._pos.y, gy = w._home.y, fall = gy - y0;
   if (fall < 14) { birdAt(w, w._pos.x, gy); birdWalk(w); return; }   /* barely off the ground: just walk */
   w.classList.add('falling');
@@ -455,7 +462,7 @@ function birdDragBind(w, btn) {
   var d = null;
   var swing = function () {   /* it dangles from where you hold it and swings behind the way you move */
     if (!d || !d.on) return;
-    d.vx *= 0.86;
+    d.vx *= 0.86; d.vy *= 0.86;
     var tgt = Math.max(-24, Math.min(24, -d.vx / 55));
     d.rot += (tgt - d.rot) * 0.3;
     btn.style.rotate = d.rot.toFixed(2) + 'deg';
@@ -467,12 +474,13 @@ function birdDragBind(w, btn) {
     if (!d.on) {
       if (Math.abs(ev.clientX - d.x0) + Math.abs(ev.clientY - d.y0) < 6) return;
       d.on = true; birdGrab(w);
-      d.ox = d.x0 - w._pos.x; d.oy = d.y0 - w._pos.y; d.lx = ev.clientX; d.lt = now; d.vx = 0; d.rot = 0;
+      d.ox = d.x0 - w._pos.x; d.oy = d.y0 - w._pos.y; d.lx = ev.clientX; d.ly = ev.clientY; d.lt = now; d.vx = 0; d.vy = 0; d.rot = 0;
       w._raf = requestAnimationFrame(swing);
     }
     ev.preventDefault();
     var dt = Math.max(8, now - d.lt);
-    d.vx = d.vx * 0.5 + (ev.clientX - d.lx) / dt * 1000 * 0.5; d.lx = ev.clientX; d.lt = now;
+    d.vx = d.vx * 0.5 + (ev.clientX - d.lx) / dt * 1000 * 0.5; d.vy = d.vy * 0.5 + (ev.clientY - d.ly) / dt * 1000 * 0.5;
+    d.lx = ev.clientX; d.ly = ev.clientY; d.lt = now;
     var x = Math.max(0, Math.min(window.innerWidth - w.offsetWidth, ev.clientX - d.ox)), y = Math.max(0, Math.min(w._home.y, ev.clientY - d.oy));
     birdAt(w, x, y);
   };
@@ -481,7 +489,7 @@ function birdDragBind(w, btn) {
     var dd = d; d = null; stop();
     if (!dd.on) return;
     w._dragged = true; clearTimeout(w._dg); w._dg = setTimeout(function () { w._dragged = false; }, 400);
-    birdDrop(w, dd.vx);
+    birdDrop(w, dd.vx, dd.vy);
   };
   var cancel = function (ev) { if (d && ev.pointerId === d.id) { var dd = d; d = null; stop(); if (dd.on) birdDrop(w, 0); } };
   var stop = function () { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); };
@@ -492,6 +500,134 @@ function birdDragBind(w, btn) {
     try { btn.setPointerCapture(ev.pointerId); } catch (e) { /* not supported */ }
     window.addEventListener('pointermove', move, { passive: false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', cancel);
   });
+}
+
+/* ---------- throw the duck ----------
+   Let go while moving fast and it doesn't drop: it flies, tumbling, until it hits the edge of the screen
+   (bouncing along the ground on the way if it has to), bursts into a cloud of feathers that drift down
+   to the ground, then the feathers sweep back to its corner and put the duck back together. It's sad
+   about it for a while: droopy eyes, a tear, and it turns its back if you tap it. Three right answers
+   or a snack cheer it up (or a few minutes). */
+var DUCK_FLING = 1600;   /* px/s release speed that counts as a throw */
+var DUCK_SAD = ['…why would you do that?', 'That really hurt.', 'I’m back together. Barely.', 'Sniff. I thought we were friends.', 'I’m not talking to you right now.'];
+var DUCK_HMPH = ['Hmph.', 'Not talking to you.', 'Sniff.', 'Still sad.'];
+var DUCK_OK = ['Okay… I forgive you.', 'Fine. We’re friends again.', 'Feeling better now. No more throwing!'];
+function birdFling(w, vx, vy) {
+  var btn = w.querySelector('.bird-btn'), maxX = window.innerWidth - w.offsetWidth, gy = w._home.y;
+  var x = w._pos.x, y = w._pos.y, last = performance.now(), spin = 0, hops = 0;
+  vx = Math.max(-4200, Math.min(4200, vx * 1.15)); vy = Math.max(-4200, Math.min(4200, vy * 1.15));
+  w.classList.add('thrown');
+  if (typeof songWhoosh === 'function' && birdCfg().q) songWhoosh();
+  var step = function (now) {
+    var dt = Math.min(0.032, (now - last) / 1000); last = now;
+    vy += 900 * dt; x += vx * dt; y += vy * dt; spin += (vx >= 0 ? 1 : -1) * Math.min(1500, 260 + Math.abs(vx) * 0.45) * dt;
+    var hit = x <= 0 ? 'l' : x >= maxX ? 'r' : y <= 0 ? 't' : '';
+    if (!hit && y >= gy) {   /* the ground: skip along it, or splat if there's no sideways speed left */
+      y = gy;
+      if (Math.abs(vx) < 350 || hops >= 2) hit = 'b';
+      else { vy = -Math.abs(vy) * 0.42; vx *= 0.85; hops++; if (birdCfg().q) thudSound(0); }
+    }
+    birdAt(w, Math.max(0, Math.min(maxX, x)), Math.max(0, Math.min(gy, y)));
+    btn.style.rotate = spin.toFixed(1) + 'deg';
+    if (hit) { birdPoof(w, hit); return; }
+    w._raf = requestAnimationFrame(step);
+  };
+  w._raf = requestAnimationFrame(step);
+}
+function birdFeatherSVG(fill, rib) {
+  return '<svg viewBox="0 0 10 24" aria-hidden="true"><path d="M5 .8C9.3 6 9.6 14.5 5.6 22.6 .9 15.2 .8 6.8 5 .8Z" fill="' + fill + '"/>' +
+    '<path d="M5.1 2.6V23.4" stroke="' + rib + '" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".6"/></svg>';
+}
+function birdPoof(w, side) {
+  var btn = w.querySelector('.bird-btn'), r = btn.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * 0.58;
+  var b = birdCfg(), c = birdFind(BIRD_COLS, b.col), body = c.body || (c.grad && c.grad[0]) || '#ffc93c';
+  var cols = [body, body, body, c.dark, c.belly], ground = w._home.y + w.offsetHeight * 0.93;
+  w.classList.remove('thrown'); w.classList.add('poofed'); btn.style.rotate = '';
+  birdSad(w, true);
+  if (b.q) { thudSound(0); if (typeof songNoise === 'function') songNoise(0, 0.42, 'lowpass', 2600, 240, 0.45, 0.7); }
+  buzz([45, 40, 25]);
+  var lay = h('div', 'bd-poof'); w._lay = lay; document.body.appendChild(lay);
+  var ring = h('div', 'bd-cloud'); ring.style.left = cx + 'px'; ring.style.top = cy + 'px'; lay.appendChild(ring);
+  var base = side === 'r' ? Math.PI : side === 'l' ? 0 : side === 't' ? Math.PI / 2 : -Math.PI / 2, F = [];
+  for (var i = 0; i < 28; i++) {
+    var el = document.createElement('i'), sz = 0.75 + Math.random() * 0.6, a = base + (Math.random() - 0.5) * 2.7, sp = 200 + Math.random() * 480;
+    el.className = 'bd-fth'; el.style.width = (10 * sz).toFixed(1) + 'px'; el.style.height = (24 * sz).toFixed(1) + 'px';
+    el.innerHTML = birdFeatherSVG(cols[i % cols.length], c.dark);
+    lay.appendChild(el);
+    F.push({ el: el, x: cx - 5 * sz, y: cy - 12 * sz, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 70, rot: Math.random() * 360, vr: (Math.random() - 0.5) * 1100,
+      ph: Math.random() * 6.28, f: 0.9 + Math.random() * 0.9, amp: 22 + Math.random() * 30, term: 95 + Math.random() * 70,
+      gy: ground - 24 * sz * 0.55 - Math.random() * 7, rest: (Math.random() < 0.5 ? -1 : 1) * (72 + Math.random() * 30), on: false, h: 24 * sz });
+  }
+  var t0 = performance.now(), last = t0, settled = 0;
+  var step = function (now) {
+    var dt = Math.min(0.032, (now - last) / 1000), t = (now - t0) / 1000, left = 0; last = now;
+    F.forEach(function (f) {
+      if (!f.on) {
+        f.vx *= Math.exp(-3.4 * dt); f.vy = f.vy * Math.exp(-2.6 * dt) + 680 * dt;
+        if (f.vy > f.term) f.vy += (f.term - f.vy) * Math.min(1, 7 * dt);
+        var sw = Math.sin(t * f.f * 6.283 + f.ph), drift = f.vy > 0 ? sw * f.amp : 0;
+        f.x = Math.max(2, Math.min(window.innerWidth - 14, f.x + (f.vx + drift) * dt)); f.y += f.vy * dt;
+        f.vr *= Math.exp(-2.2 * dt); f.rot += f.vr * dt;
+        var show = f.rot + (f.vy > 0 ? sw * 38 : 0);
+        if (f.y >= f.gy && f.vy > 0) { f.y = f.gy; f.on = true; f.land = now; f.from = show; }
+        else left++;
+        f.el.style.transform = 'translate(' + f.x.toFixed(1) + 'px,' + f.y.toFixed(1) + 'px) rotate(' + show.toFixed(1) + 'deg)';
+      } else if (now - f.land < 260) {   /* tips over flat as it lands */
+        var k = (now - f.land) / 260, from = ((f.from % 360) + 540) % 360 - 180;
+        f.el.style.transform = 'translate(' + f.x.toFixed(1) + 'px,' + f.y.toFixed(1) + 'px) rotate(' + (from + (f.rest - from) * k).toFixed(1) + 'deg)';
+      }
+    });
+    if (left && t < 4.6) { w._raf = requestAnimationFrame(step); return; }
+    if (!settled) { settled = now; }
+    if (now - settled < 650) { w._raf = requestAnimationFrame(step); return; }
+    birdGather(w, F);
+  };
+  w._raf = requestAnimationFrame(step);
+}
+function birdGather(w, F) {   /* the feathers sweep back to the corner and the duck pops back together */
+  var hx = w._home.x + w.offsetWidth / 2 - 5, hy = w._home.y + w.offsetHeight * 0.55 - 12, t0 = performance.now();
+  F.forEach(function (f) { f.sx = f.x; f.sy = f.y; f.d = Math.hypot(hx - f.x, hy - f.y); f.r0 = f.rest; });
+  var far = Math.max.apply(null, F.map(function (f) { return f.d; })) || 1;
+  F.forEach(function (f, i) { f.delay = (1 - f.d / far) * 260 + Math.random() * 120; f.dur = 520 + f.d / far * 420; });
+  if (birdCfg().q && typeof songSwish === 'function') songSwish(0);
+  var step = function (now) {
+    var done = 0;
+    F.forEach(function (f) {
+      var k = Math.max(0, Math.min(1, (now - t0 - f.delay) / f.dur)), e = k * k * (3 - 2 * k);
+      if (k >= 1) { done++; f.el.style.opacity = '0'; return; }
+      var x = f.sx + (hx - f.sx) * e, y = f.sy + (hy - f.sy) * e - Math.sin(Math.PI * e) * (40 + f.d * 0.12);
+      f.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + (f.r0 + e * 540).toFixed(1) + 'deg) scale(' + (1 - 0.5 * e).toFixed(2) + ')';
+    });
+    if (done < F.length) { w._raf = requestAnimationFrame(step); return; }
+    birdGoHome(w);
+    w.classList.remove('reform'); void w.offsetWidth; w.classList.add('reform');
+    clearTimeout(w._rf); w._rf = setTimeout(function () { w.classList.remove('reform'); }, 700);
+    if (birdCfg().q) thudSound(0);
+    birdSay(w, DUCK_SAD[Math.floor(Math.random() * DUCK_SAD.length)], 2600);
+  };
+  w._raf = requestAnimationFrame(step);
+}
+function birdSadNow() { var b = birdCfg(); return !!(b.sadUntil && Date.now() < b.sadUntil); }
+function birdSad(w, on) {
+  var b = birdCfg();
+  if (on) { b.sadUntil = Date.now() + 4 * 60 * 1000; b.sadLeft = 3; } else { b.sadUntil = 0; b.sadLeft = 0; }
+  save(); birdSadDraw(w);
+}
+function birdSadDraw(w) {
+  if (!w) return;
+  var on = birdSadNow(); w.classList.toggle('sad', on);
+  clearTimeout(w._sadT); if (on) w._sadT = setTimeout(function () { birdSadDraw(w); }, birdCfg().sadUntil - Date.now() + 80);
+}
+function birdSadTick(w) {   /* a right answer while it's sad: three of them and it forgives you */
+  var b = birdCfg(); b.sadLeft = (b.sadLeft || 1) - 1;
+  if (b.sadLeft <= 0) { birdSad(w, false); birdSay(w, DUCK_OK[Math.floor(Math.random() * DUCK_OK.length)], 2400); }
+  else save();
+}
+function birdCheerUp(w) { if (w && birdSadNow()) { birdSad(w, false); birdSay(w, DUCK_OK[Math.floor(Math.random() * DUCK_OK.length)], 2400); } }
+function birdSulk(w) {   /* tapped while sad: it turns its back on you for a moment */
+  w.classList.remove('turned'); void w.offsetWidth; w.classList.add('turned');
+  clearTimeout(w._tn); w._tn = setTimeout(function () { w.classList.remove('turned'); }, 1600);
+  birdSay(w, DUCK_HMPH[Math.floor(Math.random() * DUCK_HMPH.length)], 1500);
 }
 
 /* ---------- a little pile of food beside the duck ----------
@@ -572,7 +708,8 @@ function birdFeed(ghost) {
   var pile = w.querySelector('.bd-food'), btn = w.querySelector('.bird-btn'), jaw = w.querySelector('.bd-jaw') || btn, bub = w.querySelector('.bird-bub');
   var thanks = function () {
     if (b.q) quackSound();
-    if (bub) { var say = FOOD_THX[Math.floor(Math.random() * FOOD_THX.length)]; bub.textContent = say; bub.classList.add('on'); clearTimeout(bub._t); bub._t = setTimeout(function () { bub.classList.remove('on'); }, 3600); }
+    var wasSad = birdSadNow(); if (wasSad) birdSad(w, false);   /* a snack makes up for being thrown */
+    if (bub) { var say = wasSad ? DUCK_OK[Math.floor(Math.random() * DUCK_OK.length)] : FOOD_THX[Math.floor(Math.random() * FOOD_THX.length)]; bub.textContent = say; bub.classList.add('on'); clearTimeout(bub._t); bub._t = setTimeout(function () { bub.classList.remove('on'); }, 3600); }
   };
   var done = function () {
     foodBusy = false;
@@ -685,7 +822,7 @@ function showBirdShop() {
   var m = overlay(
     '<div class="mhead"><div><h3>Dress up ' + birdEsc(b.name) + '</h3><p class="sheet-note">' + t.toLocaleString('en-CA') + ' XP earned in total, across every course. Things unlock as your XP grows and as you reach milestones. Nothing is spent.</p></div><button class="btn ghost" type="button" id="bs-x">Done</button></div>' +
     '<div class="bs-top"><button type="button" class="bs-big" id="bs-big" aria-label="Say hi"><span class="bird-bub" role="status" aria-live="polite"></span><span id="bs-pv">' + birdSVG(b) + '</span></button>' +
-      '<div class="bs-side"><label class="bs-lab" for="bs-name">Name</label><input id="bs-name" class="bs-in" type="text" maxlength="16" autocomplete="off" spellcheck="false">' +
+      '<div class="bs-side"><label class="bs-lab" for="bs-name">Name</label><input id="bs-name" class="bs-in" type="text" maxlength="16" autocomplete="off" spellcheck="false" aria-describedby="bs-lbn"><p class="bs-lbn" id="bs-lbn"></p>' +
       '<div class="hl-li"><span>Quack sound</span><button class="tgl sw" type="button" id="bs-q" aria-pressed="' + b.q + '" aria-label="Quack sound"><i></i></button></div>' +
       '<div class="hl-li"><span>Show in the corner</span><button class="tgl sw" type="button" id="bs-show" aria-pressed="' + b.show + '" aria-label="Show the duck in the corner"><i></i></button></div></div></div>' +
     '<h4 class="bs-h">Feathers</h4>' + grid('col', BIRD_COLS) + '<h4 class="bs-h">Hat</h4>' + grid('hat', BIRD_HATS) + '<h4 class="bs-h">Extra</h4>' + grid('acc', BIRD_EXTRAS) +
@@ -704,7 +841,7 @@ function showBirdShop() {
       el.classList.toggle('on', on); el.setAttribute('aria-pressed', on);
       if (k !== 'col') { var look = { col: b.col, hat: b.hat, acc: b.acc }; look[k] = id; var sv = el.querySelector('svg'); if (sv) sv.outerHTML = birdSVG(look, 'mini'); }
     });
-    save(); birdDraw();
+    save(); birdDraw(); if (typeof lbSoon === 'function') lbSoon();
   };
   root.querySelectorAll('.bs-opt').forEach(function (el) {
     el.addEventListener('click', function () {
@@ -713,7 +850,12 @@ function showBirdShop() {
       birdPoke(root.querySelector('#bs-big'), true);
     });
   });
-  name.addEventListener('input', function () { var v = name.value.replace(/\s+/g, ' ').trim(); b.name = v || 'Moxie'; b.named = true; save(); birdDraw(); });
+  var lbn = root.querySelector('#bs-lbn'), lbNote = function () {   /* the name is also your leaderboard name */
+    if (typeof lbClean !== 'function') return;
+    var ok = lbClean(b.name); lbn.textContent = ok ? 'This is your name on the leaderboard.' : 'That name can\'t go on the leaderboard, so it will show as a number.'; lbn.classList.toggle('bad', !ok);
+  };
+  lbNote();
+  name.addEventListener('input', function () { var v = name.value.replace(/\s+/g, ' ').trim(); b.name = v || 'Moxie'; b.named = true; save(); birdDraw(); lbNote(); if (typeof lbSoon === 'function') lbSoon(); });
   root.querySelector('#bs-big').addEventListener('click', function (e) { birdPoke(e.currentTarget); });
   [['#bs-q', 'q'], ['#bs-show', 'show']].forEach(function (p) {
     var el = root.querySelector(p[0]);

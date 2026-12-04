@@ -825,6 +825,7 @@ function addXP(n) {
   var after = lvlInfo(CUR.S.xp);
   if (after.L > before) levelUp(after);
   birdAfter(t0, rang ? 3000 : 600);
+  lbSoon();   /* the leaderboard row catches up a little after you stop answering */
 }
 function levelUp(li) {
   Snd.level(); buzz([30, 50, 30, 50, 90]); FX.burst(120, 0.5, 0.35);
@@ -1333,7 +1334,7 @@ function showGym() {
       '<div class="hl-card hl-tile"><span class="hl-tag qs">' + boltIcon() + 'Questions</span><div class="hl-n">' + tn + '<small>/' + GOAL + '</small></div><p class="hl-s">Today\'s goal across every course.</p></div>' +
       '<div class="hl-card hl-tile"><span class="hl-tag tm">' + candleIcon() + 'Focus</span><div class="hl-n" id="tmr-big">' + (cd ? fmtClock(cdLeft(cd)) : '25:00') + '</div><button class="hl-link" type="button" id="tmr-pill">' + (cd ? 'Open timer' : 'Start the study timer') + '</button></div>' +
     '</section>' +
-    birdCardHTML() +
+    birdCardHTML() + lbCardHTML() +
     '<button class="btn big inf hl-mix" type="button" id="mix"><span class="bl">' + infIcon() + 'Infinite mix</span><small>' + (mixRec.st ? 'best streak ' + mixRec.st : 'sooner exams first') + '</small></button>' +
     '<h2 class="hl-sec">Courses</h2><div class="courses">' + cards + '</div>' +
     '<h2 class="hl-sec" id="settings">Settings</h2>' +
@@ -1345,6 +1346,7 @@ function showGym() {
       '<div class="hl-li"><span>Extra colour<small>Fills each course card with its class colour.</small></span><button class="tgl sw" type="button" data-tgl="xcol" aria-pressed="' + !!G.xcol + '" aria-label="Extra colour"><i></i></button></div>' +
       '<div class="hl-li"><span>Let Infinite mode create new questions<small>When off, generated questions only come once everything you picked is mastered.</small></span><button class="tgl sw" type="button" data-tgl="infGen" aria-pressed="' + !!G.infGen + '" aria-label="Let Infinite mode create new questions"><i></i></button></div>' +
       '<div class="hl-li"><span>Study with me on Latent<small>An invite to my study group on the Latent app.</small></span><button class="hl-link" type="button" id="lt-open">Invite</button></div>' +
+      lbSetRowsHTML() +
       songRowHTML() +
     '</div>' +
     '<details class="how"><summary>How this works</summary><ul><li>You answer before you see anything. Pulling the answer out of your head is what builds memory.</li><li>Missed questions come back in the same run, then again after 8 hours, 1 day, 2 days and 4 days.</li><li>When a calculation question you have already seen comes back, it usually comes back with new numbers (tagged New numbers), and that counts toward the original. So a question is mastered by solving it again, not by remembering its answer.</li><li>Answers too long to type comfortably (big derivatives and antiderivatives, long exact vectors) are four choices instead of a box. The wrong ones are near misses (a flipped sign, a changed number, sin for cos), so you still have to work it out.</li><li>Each ring is one course. It fills with the XP you earn in that course today, and closes at your daily XP goal (change it in Settings). A ring streak counts the days in a row you closed it.</li><li>Smart runs mix topics, like the exam does. Tap a topic on a course page to drill just that topic.</li><li>Infinite mode never runs out. It asks questions you haven\'t done first, then ones you missed, then the ones you know least, and mastered questions last. Once everything is mastered, generators write new versions of the calculation questions with fresh numbers. Turn on Let Infinite mode create new questions in Settings to mix them in from the start.</li><li>The formula sheet button sits at the top of every question for courses that have one.</li><li>On a keyboard: 1 to 5 picks an option, Enter checks or moves on, H opens a hint, F opens the formula sheet.</li></ul></details>' +
@@ -1357,7 +1359,7 @@ function showGym() {
       app.querySelectorAll('[data-thm]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
     });
   });
-  birdCardBind(); birdDraw();
+  birdCardBind(); birdDraw(); lbCardBind(); lbSetBind();
   app.querySelectorAll('[data-course]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); showHome(CBY[b.getAttribute('data-course')]); }); });
   document.getElementById('mix').addEventListener('click', function () { Snd.tap(); showInfIntro(true); });
   document.getElementById('hl-set').addEventListener('click', function () { document.getElementById('settings').scrollIntoView({ behavior: 'smooth' }); });
@@ -2550,6 +2552,7 @@ function openFigZoom(im) {
 }
 candleBoot();
 birdBoot();
+lbBoot();
 showGym();
 songCookie(false);
 songMaybeOpen();

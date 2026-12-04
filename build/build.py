@@ -30,7 +30,7 @@ def main():
     page = (read('build/template.html')
             .replace('/*@HELPERS@*/', read('build/helpers.js'))
             .replace('/*@DATA@*/', data)
-            .replace('/*@APP@*/', read('build/bird.js') + '\n' + read('build/latent.js') + '\n' + read('build/song.js') + '\n' + read('build/videos.js') + '\n' + read('build/cal.js') + '\n' + read('build/draw.js') + '\n' + read('build/app.js')))
+            .replace('/*@APP@*/', read('build/bird.js') + '\n' + read('build/lb.js') + '\n' + read('build/latent.js') + '\n' + read('build/song.js') + '\n' + read('build/videos.js') + '\n' + read('build/cal.js') + '\n' + read('build/draw.js') + '\n' + read('build/app.js')))
     head = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
             '<meta name="description" content="1A-Tron Finals Gym: a learning-first study app for first-year engineering exams. '
@@ -43,7 +43,7 @@ def main():
     (ROOT / 'docs/index.html').write_text(head + page + '\n</body>\n</html>\n', encoding='utf-8')
 
     # test build: exposes a few internals on window.__gym so the browser tests can drive the app
-    hook = ("window.__gym = { COURSES: COURSES, totalXP: totalXP, showBirdShop: showBirdShop, qCard: qCard, setCur: function (c) { CUR = c; }, showHome: showHome, "
+    hook = ("window.__gym = { COURSES: COURSES, totalXP: totalXP, showBirdShop: showBirdShop, showLeaderboard: showLeaderboard, lbRows: lbRows, lbClean: lbClean, LB: LB, qCard: qCard, setCur: function (c) { CUR = c; }, showHome: showHome, "
             "showFormula: showFormula, gradeQ: gradeQ, curRun: function () { return run; }, gradeDraw: gradeDraw, drawAnswer: drawAnswer, viewSegs: viewSegs, voxModel: voxModel, partsOf: partsOf, structOf: structOf, G: function () { return G; }, "
             "candleTick: candleTick, birdSVG: birdSVG, Snd: Snd, quack: quackSound, SONG: SONG, showSong: showSong, songCookie: songCookie, infPick: infPick, infTier: infTier, startInf: startInf, Rand: Rand, genFor: genFor, repeatVariant: repeatVariant, longAns: longAns, choicesOf: choicesOf, exprHTML: exprHTML, gradePart: gradePart, choiceResp: choiceResp, choiceStem: choiceStem, tidyExpr: tidyExpr, pickMock: pickMock, birdReadyLine: birdReadyLine, showGym: showGym, startRun: startRun, fitCard: fitCard, fitSplit: fitSplit, fitUnsplit: fitUnsplit, fitLays: fitLays, FIT: FIT, birdFoodAdd: birdFoodAdd, birdFood: birdFood };\nshowGym();")
     test = page.replace('\nshowGym();\n', '\n' + hook + '\n')
