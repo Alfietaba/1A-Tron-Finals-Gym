@@ -1096,6 +1096,13 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 /* leaderboard: the Summary card, the board (rankings + progress graph) */
 .hl-tag.lbt { color: var(--gold); }
 .lb-card { display: grid; gap: .35rem; margin-top: .7rem; text-align: left; width: 100%; }
+.hl-tiles > .lb-card { grid-column: 1 / -1; margin-top: 0; }
+/* Infinite mix and the focus timer share a row under the duck */
+.hl-go { display: flex; gap: .7rem; margin-top: .9rem; align-items: stretch; }
+.hl-go .hl-mix { flex: 1; margin-top: 0; width: auto; min-width: 0; }
+.hl-go .hl-tmr { flex: none; width: auto; display: grid; align-content: center; gap: .1rem; min-width: 8.5rem; padding-block: .7rem; text-align: left; }
+.hl-tmr .hl-n { margin: 0; font-size: 1.7rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+@media (max-width: 30rem) { .hl-go .hl-mix small { display: none; } .hl-tmr { min-width: 7.2rem; } }
 .lb-cm { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
 .lb-card .hl-n { margin: 0; }
 .lb-av { display: inline-block; width: 2.3rem; flex: none; line-height: 0; }
@@ -1392,13 +1399,13 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 @media (min-width: 64rem) {
   .app[data-v] { max-width: min(96rem, 100%); padding-inline: clamp(.25rem, 1.5vw, 1.5rem); }
   /* Summary: rings on the left, tiles + duck + infinite mix on the right, courses in a grid */
-  .app[data-v="home"] { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto auto 1fr; column-gap: 1.1rem; align-items: start; }
+  .app[data-v="home"] { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; column-gap: 1.1rem; align-items: start; }
   .app[data-v="home"] > * { grid-column: 1 / -1; }
-  .app[data-v="home"] > .hl-act { grid-column: 1; grid-row: 2 / span 4; }
+  .app[data-v="home"] > .hl-act { grid-column: 1; grid-row: 2 / span 2; align-self: stretch; display: flex; flex-direction: column; }
+  .app[data-v="home"] > .hl-act .hl-ringbox { flex: 1; }
   .app[data-v="home"] > .hl-tiles { grid-column: 2; grid-row: 2; margin-top: 0; }
   .app[data-v="home"] > .hl-bird { grid-column: 2; grid-row: 3; }
-  .app[data-v="home"] > .lb-card { grid-column: 2; grid-row: 4; }
-  .app[data-v="home"] > .hl-mix { grid-column: 2; grid-row: 5; margin-top: .7rem; }
+  .app[data-v="home"] > .hl-go { grid-column: 1 / -1; grid-row: 4; }
   .app[data-v="home"] .hl-ringbox { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); }
   .app[data-v="home"] .courses { grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: .9rem; }
   .app[data-v="home"] .hl-list { columns: 2 24rem; column-gap: 2.4rem; }

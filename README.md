@@ -14,7 +14,7 @@ So I built the opposite: a tool that makes me attempt every question first, tell
 
 ## The home screen
 
-The home screen is modelled on Apple Health's activity rings. Each course gets its own coloured ring, which closes when you earn that day's XP goal in it (100 XP by default, and you can change it in Settings). Next to each ring is the date of that course's final. Below the rings are a week of past days, your study streak, the next exam and the daily question goal. Only the look changed: the practice works the same way.
+The home screen is modelled on Apple Health's activity rings. Each course gets its own coloured ring, which closes when you earn that day's XP goal in it (100 XP by default, and you can change it in Settings). Next to each ring is the date of that course's final. Below the rings is a week of past days. Beside them are your study streak, the next exam, your place on the leaderboard and your duck, lined up with the rings card, and under them Infinite mix with a small Focus tile that starts the study timer. Only the look changed: the practice works the same way.
 
 Settings also has **Appearance** (Auto follows your device, or pick Light or Dark) and **Extra colour**, off by default, which fills each course card on the Summary with its class colour.
 

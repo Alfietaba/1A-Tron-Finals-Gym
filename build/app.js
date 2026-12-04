@@ -1331,11 +1331,11 @@ function showGym() {
     '<section class="hl-tiles">' +
       '<button type="button" class="hl-card hl-tile hl-tap" id="st-open" aria-label="Streak: ' + G.streak + ' days. Open your study calendar"><span class="hl-tag fl">' + flame() + 'Streak<span class="hl-chev" aria-hidden="true">›</span></span><div class="hl-n">' + G.streak + '<small> day' + (G.streak === 1 ? '' : 's') + '</small></div><p class="hl-s">Study streak. Perfect days in a row: ' + ps + '. Tap for your calendar.</p></button>' +
       '<div class="hl-card hl-tile"><span class="hl-tag nx">' + calIcon() + 'Next exam</span>' + (next ? '<div class="hl-n">' + Math.max(0, daysTo(next)) + '<small> day' + (daysTo(next) === 1 ? '' : 's') + '</small></div><p class="hl-s">' + next.code + ' ' + (next.exam.name || 'exam').toLowerCase() + ', ' + next.exam.label + '.</p>' : '<div class="hl-n">–</div><p class="hl-s">No exams ahead.</p>') + '</div>' +
-      '<div class="hl-card hl-tile"><span class="hl-tag qs">' + boltIcon() + 'Questions</span><div class="hl-n">' + tn + '<small>/' + GOAL + '</small></div><p class="hl-s">Today\'s goal across every course.</p></div>' +
-      '<div class="hl-card hl-tile"><span class="hl-tag tm">' + candleIcon() + 'Focus</span><div class="hl-n" id="tmr-big">' + (cd ? fmtClock(cdLeft(cd)) : '25:00') + '</div><button class="hl-link" type="button" id="tmr-pill">' + (cd ? 'Open timer' : 'Start the study timer') + '</button></div>' +
+      lbCardHTML() +
     '</section>' +
-    birdCardHTML() + lbCardHTML() +
-    '<button class="btn big inf hl-mix" type="button" id="mix"><span class="bl">' + infIcon() + 'Infinite mix</span><small>' + (mixRec.st ? 'best streak ' + mixRec.st : 'sooner exams first') + '</small></button>' +
+    birdCardHTML() +
+    '<div class="hl-go"><button class="btn big inf hl-mix" type="button" id="mix"><span class="bl">' + infIcon() + 'Infinite mix</span><small>' + (mixRec.st ? 'best streak ' + mixRec.st : 'sooner exams first') + '</small></button>' +
+      '<button type="button" class="hl-card hl-tap hl-tmr" id="tmr-pill" aria-label="Focus timer: ' + (cd ? 'open the running timer' : 'start a 25 minute study timer') + '"><span class="hl-tag tm">' + candleIcon() + 'Focus</span><span class="hl-n" id="tmr-big">' + (cd ? fmtClock(cdLeft(cd)) : '25:00') + '</span></button></div>' +
     '<h2 class="hl-sec">Courses</h2><div class="courses">' + cards + '</div>' +
     '<h2 class="hl-sec" id="settings">Settings</h2>' +
     '<div class="hl-card hl-list">' +
