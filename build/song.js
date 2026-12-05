@@ -1,7 +1,8 @@
 /* ============================================================
-   SONG FOR A TREAT: the Settings row "Put Alfie on a good song for a treat" opens an envelope with a letter
-   to write a song rec on. Send seals it and posts it to Alfie (one per device). A glowing cookie then appears
-   by the duck; feeding it sets off a high double backflip, a splashdown and a thank-you bubble.
+   SONG OR FEEDBACK FOR A TREAT: the Settings row "Send Alfie a song or feedback" opens an envelope with a letter.
+   A switch picks a song rec (one per device) or feedback (any time). Send seals it and posts it to Alfie.
+   The song and the first feedback each earn a glowing cookie by the duck (they stack); feeding one sets off
+   a high double backflip, a splashdown and a thank-you bubble.
    SONG.via picks the delivery: 'formsubmit' (email), 'gform' (Google Form) or 'ntfy' (phone push).
    With no delivery set, or in a preview build, sending is pretended so the flow can be tried.
    ============================================================ */
@@ -11,18 +12,19 @@ function songReady() { return SONG.preview || !!SONG.via; }
 /* The Claude version runs in a sandbox that blocks requests to other sites, so it links to the public site instead */
 function songSandboxed() { try { return window.self !== window.top && !/github\.io$/.test(location.hostname) && !/^(localhost|127\.0\.0\.1|)$/.test(location.hostname); } catch (e) { return true; } }
 
-function songPost(rec, from) {
+function songPost(rec, from, kind) {   /* kind: 'song' (default) or 'fb' (feedback) */
   if (SONG.preview || !SONG.via) return new Promise(function (ok) { setTimeout(ok, 700); });
   if (!window.fetch) return Promise.reject(new Error('This browser cannot send.'));
-  var msg = rec + (from ? '\nFrom: ' + from : ''), p;
+  var fb = kind === 'fb', what = fb ? 'Feedback' : 'Song rec', msg = rec + (from ? '\nFrom: ' + from : ''), p, body;
   if (SONG.via === 'ntfy') {
-    p = fetch(SONG.url, { method: 'POST', body: msg, headers: { 'Title': 'Song rec from Finals Gym', 'Tags': 'musical_note' } });
+    p = fetch(SONG.url, { method: 'POST', body: msg, headers: { 'Title': what + ' from Finals Gym', 'Tags': fb ? 'speech_balloon' : 'musical_note' } });
   } else if (SONG.via === 'formsubmit') {
-    p = fetch(SONG.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ song: rec, from: from || 'Anonymous', _subject: 'Song rec from Finals Gym: ' + rec.slice(0, 60), _template: 'table', _captcha: 'false' }) })
+    body = { from: from || 'Anonymous', _subject: what + ' from Finals Gym: ' + rec.replace(/\s+/g, ' ').slice(0, 60), _template: 'table', _captcha: 'false' };
+    body[fb ? 'feedback' : 'song'] = rec;
+    p = fetch(SONG.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || String(j.success) === 'false') throw new Error('Not sent'); return r; }); });
   } else if (SONG.via === 'gform') {
-    var fd = new FormData(); fd.append(SONG.fields.song, rec); if (SONG.fields.from) fd.append(SONG.fields.from, from || '');
+    var fd = new FormData(); fd.append(SONG.fields.song, (fb ? 'Feedback: ' : '') + rec); if (SONG.fields.from) fd.append(SONG.fields.from, from || '');
     p = fetch(SONG.url, { method: 'POST', mode: 'no-cors', body: fd });   /* Google answers opaquely; reaching it counts */
   } else return Promise.reject(new Error('No delivery set up.'));
   var late = new Promise(function (ok, no) { setTimeout(function () { no(new Error('Timed out')); }, 15000); });
@@ -33,9 +35,13 @@ function songPost(rec, from) {
 function songRowHTML() {
   if (!songReady()) return '';
   var s = songCfg(), nm = '<span class="duck-nm">' + esc(birdCfg().name) + '</span>';
-  var sub = s.sent ? (s.cookie ? 'Sent. Your cookie is waiting by ' + nm + '.' : 'Sent from this device. Thank you!') : 'Send me a song rec and ' + nm + ' gets a cookie.';
-  return '<div class="hl-li sg-li"><span><span class="sg-lab">' + songEnvIcon() + 'Put Alfie on a good song for a treat</span><small>' + sub + '</small></span>' +
-    '<button class="hl-link" type="button" id="sg-open"' + (s.sent ? ' disabled' : '') + '>' + (s.sent ? 'Sent' : 'Open') + '</button></div>';
+  var sub = s.cookie ? 'Sent. Your cookie is waiting by ' + nm + '.' :
+    s.sent && s.fb ? 'Thanks for both! Feedback is always welcome.' :
+    s.sent ? 'Song sent, thank you! Feedback gets ' + nm + ' another cookie.' :
+    s.fb ? 'Thanks for the feedback! A song rec gets ' + nm + ' another cookie.' :
+    'A song rec or some feedback, and ' + nm + ' gets a cookie for each.';
+  return '<div class="hl-li sg-li"><span><span class="sg-lab">' + songEnvIcon() + 'Send Alfie a song or feedback</span><small>' + sub + '</small></span>' +
+    '<button class="hl-link" type="button" id="sg-open">Open</button></div>';
 }
 function songEnvIcon() {
   return '<svg class="sg-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 7l8.5 6.2L20.5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
@@ -46,11 +52,11 @@ function songBind() {
 }
 
 /* ---------- the envelope ---------- */
-function showSong() {
+function showSong(kind) {
   var s = songCfg(), b = birdCfg();
-  if (s.sent) return;
+  kind = kind === 'fb' || (kind !== 'song' && s.sent) ? 'fb' : 'song';   /* a song is one per device, so after that it opens on feedback */
   if (!SONG.preview && songSandboxed()) {
-    var q = overlay('<div class="sg"><h3>Put Alfie on a good song</h3><p>Songs send from the public site, so open it there. Your cookie shows up on that site too.</p>' +
+    var q = overlay('<div class="sg"><h3>Send Alfie a song or feedback</h3><p>These send from the public site, so open it there. Your cookie shows up on that site too.</p>' +
       '<p class="sg-site"><a href="' + SONG.site + '#song" target="_blank" rel="noopener">' + SONG.site.replace(/^https:\/\//, '') + '</a></p>' +
       '<div class="aid-acts"><button class="btn" type="button" id="sg-x">Close</button></div></div>', 'sg-modal');
     q.m.querySelector('#sg-x').addEventListener('click', q.close);
@@ -59,14 +65,16 @@ function showSong() {
   var m = overlay(
     '<div class="sg">' +
       '<p class="lt-k sg-k">For a treat</p>' +
-      '<h3>Put Alfie on a good song</h3>' +
+      '<h3 id="sg-h"></h3>' +
+      '<div class="sg-seg" role="tablist" aria-label="What to send">' +
+        '<button type="button" role="tab" data-k="song">Song rec</button><button type="button" role="tab" data-k="fb">Feedback</button></div>' +
       '<div class="env" id="sg-env">' +
         '<div class="env-back"></div>' +
         '<div class="env-flap"><i></i></div>' +
         '<form class="env-letter" id="sg-form" autocomplete="off" novalidate>' +
-          '<p class="env-dear">Dear Alfie, you need to hear:</p>' +
-          '<label class="sg-sr" for="sg-song">Song and artist</label>' +
-          '<textarea id="sg-song" rows="2" maxlength="300" placeholder="Song – artist" required></textarea>' +
+          '<p class="env-dear" id="sg-dear"></p>' +
+          '<label class="sg-sr" for="sg-song" id="sg-lab"></label>' +
+          '<textarea id="sg-song" rows="2" maxlength="1500" required></textarea>' +
           '<label class="env-from"><span>From</span><input id="sg-from" maxlength="40" placeholder="your name (optional)"></label>' +
         '</form>' +
         '<div class="env-front"></div>' +
@@ -74,32 +82,54 @@ function showSong() {
       '</div>' +
       '<p class="sg-err" id="sg-err" role="alert"></p>' +
       '<div class="aid-acts sg-acts"><button class="btn ghost" type="button" id="sg-x">Not now</button><button class="btn sg-go" type="submit" form="sg-form" id="sg-go">Send</button></div>' +
-      '<p class="sg-note">One per device. <span class="duck-nm">' + esc(b.name) + '</span> gets a cookie for it.</p>' +
+      '<p class="sg-note" id="sg-note"></p>' +
     '</div>', 'sg-modal');
-  m.m.setAttribute('aria-label', 'Put Alfie on a good song');
   var env = m.m.querySelector('#sg-env'), ta = m.m.querySelector('#sg-song'), from = m.m.querySelector('#sg-from');
-  var err = m.m.querySelector('#sg-err'), go = m.m.querySelector('#sg-go'), x = m.m.querySelector('#sg-x'), busy = false;
-  if (s.draft) ta.value = s.draft;
-  ta.addEventListener('input', function () { s.draft = ta.value.slice(0, 300); err.textContent = ''; save(); });
+  var err = m.m.querySelector('#sg-err'), go = m.m.querySelector('#sg-go'), x = m.m.querySelector('#sg-x'), busy = false, nm = '<span class="duck-nm">' + esc(b.name) + '</span>';
+  var drafts = { song: s.draft || '', fb: s.fbDraft || '' }, shown = false;
+  var set = function (k) {   /* switch the letter between a song rec and feedback, each keeping its own draft */
+    if (shown && !ta.disabled) drafts[kind] = ta.value;
+    shown = true; kind = k;
+    var fb = k === 'fb', done = !fb && s.sent;
+    m.m.querySelectorAll('[data-k]').forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('data-k') === k); });
+    m.m.querySelector('#sg-h').textContent = fb ? 'Tell Alfie what you think' : 'Put Alfie on a good song';
+    m.m.setAttribute('aria-label', fb ? 'Send Alfie feedback' : 'Put Alfie on a good song');
+    m.m.querySelector('#sg-dear').textContent = fb ? 'Dear Alfie, about the gym:' : done ? 'Dear Alfie, song sent!' : 'Dear Alfie, you need to hear:';
+    m.m.querySelector('#sg-lab').textContent = fb ? 'Your feedback' : 'Song and artist';
+    ta.placeholder = fb ? 'What works, what’s broken, what you’d add…' : done ? 'Thanks again!' : 'Song – artist';
+    ta.maxLength = fb ? 1500 : 300; ta.rows = fb ? 3 : 2; ta.disabled = done; from.disabled = done;
+    ta.value = done ? '' : drafts[k];
+    env.classList.toggle('env-fb', fb);
+    go.disabled = done; go.textContent = done ? 'Sent' : 'Send'; err.textContent = '';
+    m.m.querySelector('#sg-note').innerHTML = fb ? (s.fb ? 'Already got ' + nm + ' a cookie for feedback, but more is always welcome.' : 'Bugs, ideas, a wrong answer, anything. ' + nm + ' gets a cookie for your first one.')
+      : done ? 'One song per device, and this one’s sent. Feedback still gets ' + nm + ' a cookie.' : 'One per device. ' + nm + ' gets a cookie for it.';
+  };
+  m.m.querySelectorAll('[data-k]').forEach(function (t) { t.addEventListener('click', function () { if (busy || t.getAttribute('data-k') === kind) return; Snd.tap(); set(t.getAttribute('data-k')); try { ta.focus({ preventScroll: true }); } catch (e) { /* older browsers */ } }); });
+  set(kind);
+  ta.addEventListener('input', function () { if (kind === 'fb') s.fbDraft = ta.value.slice(0, 1500); else s.draft = ta.value.slice(0, 300); err.textContent = ''; save(); });
   x.addEventListener('click', function () { if (!busy) m.close(); });
   setTimeout(function () { env.classList.add('open'); }, reduced ? 0 : 280);
-  setTimeout(function () { if (env.isConnected) try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); } }, reduced ? 50 : 1050);
+  setTimeout(function () { if (env.isConnected && !ta.disabled) try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); } }, reduced ? 50 : 1050);
   m.m.querySelector('#sg-form').addEventListener('submit', function (e) {
     e.preventDefault();
-    if (busy) return;
-    var rec = ta.value.trim(), who = from.value.trim();
-    if (rec.length < 2) { err.textContent = 'Write a song first.'; ta.focus(); return; }
+    if (busy || ta.disabled) return;
+    var rec = ta.value.trim(), who = from.value.trim(), fb = kind === 'fb';
+    if (rec.length < 2) { err.textContent = fb ? 'Write something first.' : 'Write a song first.'; ta.focus(); return; }
     busy = true; go.disabled = true; x.disabled = true; go.textContent = 'Sending…'; err.textContent = '';
     Snd.tap(); buzz(12);
     env.classList.remove('open'); env.classList.add('sealed');
     var anim = new Promise(function (ok) { setTimeout(ok, reduced ? 200 : 1250); });
-    Promise.all([songPost(rec, who), anim]).then(function () {
-      s.sent = dayKey(); s.cookie = 1; delete s.draft; save();
+    Promise.all([songPost(rec, who, kind), anim]).then(function () {
+      var treat = fb ? !s.fb : !s.sent;   /* one cookie for the song, one for the first feedback */
+      if (fb) { s.fb = s.fb || dayKey(); s.fbN = (s.fbN || 0) + 1; delete s.fbDraft; } else { s.sent = dayKey(); delete s.draft; }
+      if (treat) s.cookie = (+s.cookie || 0) + 1;
+      save();
       songWhoosh(); env.classList.add('away');
       setTimeout(function () {
         m.close();
         var y = window.scrollY; if (app.querySelector('.hl-top')) { showGym(); window.scrollTo(0, y); }
-        songCookie(true);
+        if (treat) songCookie(true);
+        else { var w = document.getElementById('bird'), bub = w && w.querySelector('.bird-bub'); if (bub) { bub.textContent = 'Sent! Thanks – Alfie'; bub.classList.add('on'); clearTimeout(bub._t); bub._t = setTimeout(function () { bub.classList.remove('on'); }, 2600); } }
       }, reduced ? 100 : 700);
     }, function () {
       busy = false; go.disabled = false; x.disabled = false; go.textContent = 'Try again';
@@ -136,13 +166,14 @@ function songCookie(fresh) {
 function songFeed(c) {
   var s = songCfg(), w = document.getElementById('bird'), b = birdCfg();
   if (songBusy || !w || w._away) return;
-  songBusy = true; s.cookie = 0; s.fed = 1; save();
+  songBusy = true; s.cookie = Math.max(0, (+s.cookie || 1) - 1); s.fed = 1; save();
   var btn = w.querySelector('.bird-btn'), jaw = w.querySelector('.bd-jaw'), bub = w.querySelector('.bird-bub');
   var done = function () {
     songBusy = false;
     w.classList.remove('sg-chomp', 'sg-flip', 'sg-land', 'has-cookie');
     var sp = w.querySelector('.sg-splash'); if (sp) sp.remove();
     birdPlace();
+    if (s.cookie) setTimeout(function () { songCookie(true); }, 600);   /* another one earned and waiting */
   };
   var thanks = function () {
     if (typeof birdCheerUp === 'function') birdCheerUp(w);
@@ -221,10 +252,11 @@ function songNames(name) {
   document.querySelectorAll('.duck-nm').forEach(function (e) { e.textContent = name; });
   var c = document.querySelector('.sg-cookie'); if (c) c.setAttribute('aria-label', 'A cookie from Alfie. Feed it to ' + name + '.');
 }
-/* opened from a link like …/#song */
+/* opened from a link like …/#song or …/#feedback */
 function songMaybeOpen() {
-  if (location.hash === '#song' && songReady() && !songCfg().sent && (SONG.preview || !songSandboxed())) {
+  var k = location.hash === '#feedback' ? 'fb' : location.hash === '#song' ? 'song' : '';
+  if (k && songReady() && (SONG.preview || !songSandboxed())) {
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
-    setTimeout(showSong, 400);
+    setTimeout(function () { showSong(k === 'song' && songCfg().sent ? 'fb' : k); }, 400);
   }
 }

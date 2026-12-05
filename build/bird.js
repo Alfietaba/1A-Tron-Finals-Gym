@@ -630,6 +630,29 @@ function birdSulk(w) {   /* tapped while sad: it turns its back on you for a mom
   birdSay(w, DUCK_HMPH[Math.floor(Math.random() * DUCK_HMPH.length)], 1500);
 }
 
+/* the secret code: it sneezes, keeps its name, and blesses you with 5× XP for the next 24 hours (every time) */
+function birdBless(root, input, prev) {
+  var b = birdCfg(), again = blessStart();
+  b.name = prev || 'Moxie'; input.value = b.name; save(); birdDraw(); input.blur();
+  var big = root.querySelector('#bs-big'), bub = big && big.querySelector('.bird-bub'), note = root.querySelector('#bs-lbn');
+  [big, document.getElementById('bird')].forEach(function (el) {
+    if (!el) return; el.classList.remove('sneeze'); void el.offsetWidth; el.classList.add('sneeze');
+    setTimeout(function () { el.classList.remove('sneeze'); }, 1400);
+  });
+  var say = function (t) { if (!bub) return; bub.textContent = t; bub.classList.add('on'); clearTimeout(bub._t); bub._t = setTimeout(function () { bub.classList.remove('on'); }, 5200); };
+  say('Ah… ahh…');
+  setTimeout(function () {
+    say('ACHOO!');
+    if (b.q && typeof songNoise === 'function') songNoise(0, 0.32, 'bandpass', 2400, 700, 0.5, 1.2);
+    buzz([30, 40, 70]); Snd.level(); FX.burst(120, 0.5, 0.35);
+  }, 700);
+  setTimeout(function () { say(again ? 'Bless you again! Back to a full 24 hours.' : 'Bless you too! 5× XP for 24 hours.'); }, 1500);
+  if (note) {
+    note.textContent = again ? 'Blessed again: 5× XP for a fresh 24 hours.' : 'Blessed: 5× XP on everything for the next 24 hours.';
+    note.classList.remove('bad'); note.classList.add('blessed');
+  }
+}
+
 /* ---------- a little pile of food beside the duck ----------
    Every right answer adds a seed, up to FOOD_MAX (still a small pile). Drag the pile onto the duck to feed it:
    it eats, does a high double backflip and splashes down, and the pile starts again from nothing.
@@ -855,7 +878,11 @@ function showBirdShop() {
     var ok = lbClean(b.name); lbn.textContent = ok ? 'This is your name on the leaderboard.' : 'That name can\'t go on the leaderboard, so it will show as a number.'; lbn.classList.toggle('bad', !ok);
   };
   lbNote();
-  name.addEventListener('input', function () { var v = name.value.replace(/\s+/g, ' ').trim(); b.name = v || 'Moxie'; b.named = true; save(); birdDraw(); lbNote(); if (typeof lbSoon === 'function') lbSoon(); });
+  var before = b.name;   /* the name as it was before this round of typing, for the secret code */
+  name.addEventListener('focus', function () { before = b.name; });
+  name.addEventListener('input', function () {
+    if (typeof blessCode === 'function' && blessCode(name.value)) { birdBless(root, name, before); return; }
+    var v = name.value.replace(/\s+/g, ' ').trim(); b.name = v || 'Moxie'; b.named = true; save(); birdDraw(); lbNote(); if (typeof lbSoon === 'function') lbSoon(); });
   root.querySelector('#bs-big').addEventListener('click', function (e) { birdPoke(e.currentTarget); });
   [['#bs-q', 'q'], ['#bs-show', 'show']].forEach(function (p) {
     var el = root.querySelector(p[0]);

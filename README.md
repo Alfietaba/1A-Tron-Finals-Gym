@@ -22,7 +22,7 @@ Tap the Streak tile for a study calendar in the style of GitHub and LeetCode. Ea
 
 Moxie, a small duckling named after my first dog, sits in the corner. Click it and it jumps, flaps and quacks, and every so often it lands on its butt, sees stars and gets back up with a scuff. You can also pick it up: drag it anywhere and it dangles and kicks, swinging the way you move it. Let go and it drops, lands on its bum, gets back up and waddles home to its corner. Throw it hard and it flies until it hits the edge of the screen, bursts into feathers that drift down and sweep back together in its corner, and then it's sad for a while. Colours, hats and extras unlock as your total XP grows (the gaps get bigger as you go, from 150 XP up to a Diamond duck at 70,000 XP) and as you reach milestones: your first mastered question, a 7-day streak, a finished mock exam, and fully mastering half a course, a whole course or every course. Nothing is spent, and Moxie hides during mock exams and while you answer on a phone. On a laptop or a big monitor the Summary and course pages spread into columns, so the whole screen gets used.
 
-Put Alfie on a good song for a treat: in Settings, write a song rec in the envelope and send it (one per device). It lands in my inbox, and you get a cookie to feed Moxie, who does a double backflip for it.
+Send Alfie a song or feedback: in Settings, flip the envelope to Song rec or Feedback, write your letter and send it. It lands in my inbox. A song rec (one per device) and your first feedback each earn a cookie to feed Moxie, who does a double backflip for it, and more feedback is always welcome.
 
 | Summary | On a phone |
 | --- | --- |

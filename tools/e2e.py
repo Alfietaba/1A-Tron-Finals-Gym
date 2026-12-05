@@ -12,6 +12,7 @@ async def main():
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={'width': 390, 'height': 844})
         await ctx.add_init_script("if (!sessionStorage.getItem('seeded')) { localStorage.clear(); localStorage.setItem('math115-midterm-gym-v1', JSON.stringify(%s)); sessionStorage.setItem('seeded', '1'); }" % json.dumps(OLD))
+        await ctx.route('**/*.supabase.co/**', lambda r: r.abort())   # never touch the real leaderboard from a test
         pg = await ctx.new_page()
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -23,6 +24,7 @@ async def main():
         print('MATH 115 card after migration:', card.replace('\n', ' | '))
         print('streak tile:', streak.replace('\n', ' '), '| sound toggle:', snd)
         for cid in ['math115', 'mte121', 'che102', 'math116', 'mte100']:
+            await pg.evaluate("() => document.querySelectorAll('.overlay').forEach(o => o.remove())")   # the one-time Latent invite can pop up on the Summary
             await pg.click(f'[data-course="{cid}"]')
             await pg.click('[data-act="smart"]')
             n = 0

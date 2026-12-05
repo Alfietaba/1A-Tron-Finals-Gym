@@ -801,7 +801,7 @@ function countUp(el, to, ms, suffix) {
   var t0 = performance.now();
   (function f(now) { var p = Math.min(1, (now - t0) / ms); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))) + (suffix || ''); if (p < 1) requestAnimationFrame(f); })(t0);
 }
-function floatXP(host, t) { var f = h('div', 'floater', t); host.appendChild(f); setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 1050); }
+function floatXP(host, t) { if (blessOn() && /XP$/.test(t)) t += ' ✦'; var f = h('div', 'floater' + (blessOn() ? ' blessed' : ''), t); host.appendChild(f); setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 1050); }
 function overlay(html, cls) {
   var ov = h('div', 'overlay'), m = h('div', 'modal' + (cls ? ' ' + cls : ''), html);
   m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
@@ -827,6 +827,24 @@ function addXP(n) {
   birdAfter(t0, rang ? 3000 : 600);
   lbSoon();   /* the leaderboard row catches up a little after you stop answering */
 }
+/* ---------- the secret code ----------
+   Rename your duck "blessyou" in Dress up: it sneezes, keeps its old name, and this device earns 5× XP on
+   everything for the next 24 hours. It works every time: each entry starts a fresh 24 hours. */
+var BLESS_MS = 24 * 3600 * 1000;
+function blessOn() { return !!(G.bless && Date.now() < G.bless.until); }
+function blessMul() { return blessOn() ? 5 : 1; }
+function blessCode(v) { return /^\s*bless\s*you\s*!*\s*$/i.test(String(v)); }
+function blessStart() { var again = blessOn(); G.bless = { at: Date.now(), until: Date.now() + BLESS_MS }; save(); return again; }
+function blessLeft() {
+  var ms = Math.max(0, ((G.bless && G.bless.until) || 0) - Date.now()), hh = Math.floor(ms / 3600000), mm = Math.floor(ms % 3600000 / 60000);
+  return hh ? hh + ' h ' + mm + ' min' : Math.max(1, mm) + ' min';
+}
+function sparkIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.1 6.5L21 10.6l-6.9 2.1L12 19.2l-2.1-6.5L3 10.6l6.9-2.1zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg>'; }
+function blessPillHTML() { return blessOn() ? '<p class="bless-pill" id="bless-pill">' + sparkIcon() + '<b>Blessed</b><span>5× XP for <span class="bl-t">' + blessLeft() + '</span></span></p>' : ''; }
+setInterval(function () {   /* keep the countdown on the Summary honest */
+  var p = document.getElementById('bless-pill'); if (!p) return;
+  if (!blessOn()) p.remove(); else p.querySelector('.bl-t').textContent = blessLeft();
+}, 30000);
 function levelUp(li) {
   Snd.level(); buzz([30, 50, 30, 50, 90]); FX.burst(120, 0.5, 0.35);
   var m = overlay('<p class="eyebrow">' + CUR.code + ' · Level up</p><div class="huge">' + li.L + '</div><h3>' + li.title + '</h3><p class="muted">Keep the streak going.</p><button class="btn" id="lvl-ok" type="button">Keep going</button>', 'center');
@@ -1321,7 +1339,7 @@ function showGym() {
   var today = new Date().toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' });
   app.setAttribute('data-v', 'home');
   app.innerHTML =
-    '<header class="hl-top"><div><p class="hl-date">' + today + '</p><h1>Summary</h1></div><button class="hl-av" type="button" id="hl-set" aria-label="Settings">' + gearIcon() + '</button></header>' +
+    '<header class="hl-top"><div><p class="hl-date">' + today + '</p><h1>Summary</h1>' + blessPillHTML() + '</div><button class="hl-av" type="button" id="hl-set" aria-label="Settings">' + gearIcon() + '</button></header>' +
     '<section class="hl-card hl-act" aria-label="Today\'s rings">' +
       '<div class="hl-cardh"><span class="hl-tag">' + ringsSVG([{ p: 1, hue: 'c1' }], 14, 3, 0, 'rings tiny') + 'Activity</span><span class="hl-sub">Today</span></div>' +
       '<div class="hl-ringbox">' + ringsSVG(ringRows(), 240, 17, 3.5, 'rings big') + '<div class="lg">' + legend + '</div></div>' +
@@ -1756,7 +1774,7 @@ function startRun(ids, kind) {
 function runHud() {
   var pct = Math.round(100 * run.i / run.ids.length);
   return '<div class="hud"><button class="x" type="button" id="quit">Quit</button>' + pvBtn() + '<div class="prog" role="progressbar" aria-label="Run progress" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i id="progfill" style="width:' + pct + '%"></i></div>' +
-    '<span class="chip' + (run.combo >= 3 ? ' hot' : '') + '" id="combo">' + flame() + '<span>×' + multOf(run.combo).toFixed(1) + '</span></span><span class="chip mono" id="xpchip">' + run.xp + ' XP</span>' + fsBtn() + '</div>';
+    '<span class="chip' + (run.combo >= 3 ? ' hot' : '') + '" id="combo">' + flame() + '<span>×' + multOf(run.combo).toFixed(1) + '</span></span><span class="chip mono" id="xpchip">' + run.xp + ' XP</span>' + (blessOn() ? '<span class="chip bless" title="Blessed: 5× XP">5×</span>' : '') + fsBtn() + '</div>';
 }
 /* ============================================================
    PROGRESS PANEL (computer only: wide screen with a mouse, see CSS).
@@ -1986,7 +2004,7 @@ function runNext() {
     card.reveal(res, giveUp);
     if (!isRetry) run.firstTry[orig.id] = res.ok;
     if (res.ok) { run.combo++; run.best = Math.max(run.best, run.combo); } else run.combo = 0;
-    var gain = Math.round(xpBase(q) * res.frac * multOf(Math.max(0, run.combo - 1)) * (card.hinted ? 0.5 : 1) * (isRetry ? 0.5 : 1));
+    var gain = Math.round(xpBase(q) * res.frac * multOf(Math.max(0, run.combo - 1)) * (card.hinted ? 0.5 : 1) * (isRetry ? 0.5 : 1) * blessMul());
     run.xp += gain; addXP(gain); record(orig.id, res.ok, isRetry); bumpToday(1); save();
     sideAfter(orig, res, gain, false);
     run.res.push({ id: orig.id, q: vq || undefined, ok: res.ok, frac: res.frac, retry: isRetry, state: JSON.parse(JSON.stringify(st)) }); pvOn();
@@ -2014,7 +2032,7 @@ function stIcon(r) { return r.ok ? '✓' : (r.frac > 0 ? '½' : '✗'); }
 function finishRun() {
   dropBars(); leaveQuestions();
   var firsts = run.res.filter(function (r) { return !r.retry; }), good = firsts.filter(function (r) { return r.ok; }).length, acc = firsts.length ? Math.round(100 * good / firsts.length) : 0;
-  var bonus = acc === 100 ? 50 : 0;
+  var bonus = acc === 100 ? 50 * blessMul() : 0;
   if (bonus) { run.xp += bonus; addXP(bonus); }
   save(); Snd.done(); buzz([25, 40, 25]); if (acc >= 80) FX.burst(100, 0.5, 0.3);
   var weak = {};
@@ -2306,7 +2324,7 @@ function infNext() {
     var second = !!(it.retry || it.fresh), R = infRec(run.cfg.key);
     run.n++; R.n++;
     if (res.ok) { run.ok++; run.combo++; run.best = Math.max(run.best, run.combo); } else run.combo = 0;
-    var gain = Math.round(xpBase(q) * res.frac * multOf(Math.max(0, run.combo - 1)) * (card.hinted ? 0.5 : 1) * (second ? 0.5 : 1));
+    var gain = Math.round(xpBase(q) * res.frac * multOf(Math.max(0, run.combo - 1)) * (card.hinted ? 0.5 : 1) * (second ? 0.5 : 1) * blessMul());
     run.xp += gain; addXP(gain);
     if (orig) record(orig.id, res.ok, it.retry);
     bumpToday(1);
@@ -2507,7 +2525,7 @@ function finishMock() {
     var p = Math.round(100 * x.got / x.max);
     return '<div class="stat"><span class="lab">' + x.s.label + '</span><div class="big-n">' + (Math.round(x.got * 10) / 10) + '<span class="muted" style="font-size:.85rem;font-family:var(--font-ui)"> / ' + x.max + '</span></div><div class="mbar' + (p < 50 ? ' lo' : '') + '" aria-hidden="true"><i style="width:' + p + '%"></i></div></div>';
   }).join('') + '</div>';
-  var pct = Math.round(100 * got / max), xp = Math.round(got / max * 50) + 30;
+  var pct = Math.round(100 * got / max), xp = (Math.round(got / max * 50) + 30) * blessMul();
   birdCfg().mock = 1;   /* for the duck's Visor milestone */
   addXP(xp); bumpToday(exam.ids.length); save();
   Snd.done(); buzz([25, 40, 25, 40, 60]); if (pct >= 70) FX.burst(110, 0.5, 0.3);

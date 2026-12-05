@@ -900,9 +900,10 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .bird-shop .bs-top { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1.1rem; align-items: center; margin: .4rem 0 .6rem; }
 .bs-big { all: unset; position: relative; display: block; cursor: pointer; background: var(--surface-2); border-radius: 1.1rem; padding: .6rem .5rem .2rem; }
 .bs-big:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
-.bs-big .bird-bub { right: auto; left: 50%; bottom: calc(100% - 1.2rem); transform: translate(-50%, 6px) scale(.9); transform-origin: 50% 100%; }
-.bs-big .bird-bub.on { transform: translate(-50%, 0); }
-.bs-big .bird-bub::after { right: auto; left: calc(50% - .4rem); }
+.bs-big { z-index: 2; }
+.bs-big .bird-bub { right: auto; left: .3rem; bottom: calc(100% - 1.2rem); max-width: 12.5rem; transform: translateY(6px) scale(.9); transform-origin: 15% 100%; }
+.bs-big .bird-bub.on { transform: none; }
+.bs-big .bird-bub::after { right: auto; left: 1.6rem; }
 .bs-side { display: grid; gap: .1rem; min-width: 0; }
 .bs-lab { font-size: .8rem; font-weight: 600; color: var(--muted); }
 .bs-in { font: inherit; font-size: 1rem; font-weight: 600; padding: .55rem .7rem; border-radius: .7rem; border: 1px solid var(--rule); background: var(--surface-2); color: var(--ink); margin-bottom: .2rem; min-width: 0; }
@@ -1193,6 +1194,23 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
   .lb-det b { color: var(--ink); }
   .lb-pod { gap: .4rem; } .lb-pav { width: 3.2rem; } .lb-p.p1 .lb-pav { width: 4rem; }
 }
+/* the secret code: the blessed pill, the 5× chip, sparkly XP, and the sneeze */
+.bless-pill { display: inline-flex; align-items: center; gap: .4rem; margin: .45rem 0 0; padding: .3rem .75rem .3rem .55rem; border-radius: 99px; font-size: .85rem;
+  color: #8a5a00; background: linear-gradient(90deg, #fff4c2, #ffe08a); box-shadow: 0 0 0 1px rgba(214, 160, 0, .35), 0 2px 10px rgba(255, 196, 0, .35); }
+.bless-pill svg { width: 1rem; height: 1rem; color: #e0a100; animation: bless-tw 2.4s ease-in-out infinite; }
+.bless-pill span { color: #6b4700; }
+@keyframes bless-tw { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.18) rotate(18deg); } }
+.chip.bless { color: #8a5a00; background: linear-gradient(90deg, #fff4c2, #ffe08a); border-color: rgba(214, 160, 0, .45); font-weight: 800; }
+.floater.blessed { color: #e0a100; text-shadow: 0 0 10px rgba(255, 196, 0, .65); }
+.bs-lbn.blessed { color: #b07d00; font-weight: 700; }
+.sneeze .bd .bd-all { animation: bd-sneeze 1.4s ease-in-out; }
+.sneeze .bd .bd-eye { transform-box: fill-box; transform-origin: center; animation: bd-squint 1.4s ease-in-out; }
+@keyframes bd-sneeze { 0% { transform: none; } 38% { transform: translateY(-2px) rotate(-7deg) scale(1.06); } 48% { transform: translateY(-3px) rotate(-10deg) scale(1.09); }
+  54% { transform: translate(3px, 1px) rotate(11deg) scale(.95); } 66% { transform: rotate(-3deg); } 78% { transform: rotate(1.5deg); } 100% { transform: none; } }
+@keyframes bd-squint { 0%, 20% { transform: none; } 35%, 52% { transform: scaleY(.25); } 60%, 100% { transform: none; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bless-pill { color: #ffd76a; background: rgba(255, 196, 0, .14); } :root:not([data-theme="light"]) .bless-pill span { color: #ffe9a8; } }
+:root[data-theme="dark"] .bless-pill { color: #ffd76a; background: rgba(255, 196, 0, .14); } :root[data-theme="dark"] .bless-pill span { color: #ffe9a8; }
+@media (prefers-reduced-motion: reduce) { .sneeze .bd .bd-all, .sneeze .bd .bd-eye, .bless-pill svg { animation: none; } }
 /* duck milestones */
 .bs-x.ach { white-space: normal; text-align: center; line-height: 1.25; align-items: flex-start; max-width: 7.5rem; }
 .bs-x.ach svg { margin-top: .1rem; flex: none; }
@@ -1246,6 +1264,17 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .env-letter { position: absolute; left: 5%; right: 5%; top: .5rem; height: 9.6rem; z-index: 2; margin: 0; box-sizing: border-box; padding: .75rem .85rem; text-align: left; color: #1c1c1e; background: #fff; border-radius: .55rem; box-shadow: 0 2px 12px rgba(0, 0, 0, .14); transform: translateY(0); transition: transform .5s cubic-bezier(.55, 0, .8, .2); }
 .env.open .env-letter { transform: translateY(-7.6rem); transition: transform .7s cubic-bezier(.2, .9, .3, 1.12) .3s; }
 .env-dear { margin: 0 0 .3rem; font-weight: 700; font-size: .95rem; color: #1c1c1e; }
+/* song rec / feedback switch; feedback gets a taller letter */
+.sg-seg { display: grid; grid-template-columns: 1fr 1fr; gap: .2rem; padding: .2rem; margin: .6rem auto 0; max-width: 16rem; border-radius: .7rem; background: var(--surface-2); }
+.sg-seg button { all: unset; padding: .4rem .5rem; border-radius: .55rem; font-weight: 600; font-size: .9rem; color: var(--muted); cursor: pointer; text-align: center; }
+.sg-seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.sg-seg button:focus-visible { outline: 2px solid var(--ios-move); }
+.env { transition: transform .7s cubic-bezier(.5, -.35, .75, .4), opacity .6s ease-in .1s, margin-top .3s ease; }
+.env.env-fb { margin-top: 9.6rem; }
+.env.env-fb .env-letter { height: 11.15rem; }
+.env.env-fb.open .env-letter { transform: translateY(-9.15rem); }
+.env.env-fb .env-letter textarea { height: calc(4.65rem + 2px); }
+.env-letter textarea:disabled, .env-from input:disabled { background: transparent; color: #8e8e93; }
 .env-letter textarea { display: block; width: 100%; box-sizing: border-box; height: calc(3.1rem + 2px); resize: none; border: 0; outline: none; padding: 0 .15rem; font: inherit; font-size: 16px; line-height: 1.55rem; color: #1c1c1e; background: repeating-linear-gradient(transparent 0 calc(1.55rem - 1px), #ffc2d1 calc(1.55rem - 1px) 1.55rem); border-radius: .2rem; }
 .env-letter textarea::placeholder, .env-from input::placeholder { color: #a1a1a6; }
 .env-letter textarea:focus-visible { background-color: #fff5f8; box-shadow: 0 0 0 2px #ff9fb6; }
@@ -13276,6 +13305,29 @@ function birdSulk(w) {   /* tapped while sad: it turns its back on you for a mom
   birdSay(w, DUCK_HMPH[Math.floor(Math.random() * DUCK_HMPH.length)], 1500);
 }
 
+/* the secret code: it sneezes, keeps its name, and blesses you with 5× XP for the next 24 hours (every time) */
+function birdBless(root, input, prev) {
+  var b = birdCfg(), again = blessStart();
+  b.name = prev || 'Moxie'; input.value = b.name; save(); birdDraw(); input.blur();
+  var big = root.querySelector('#bs-big'), bub = big && big.querySelector('.bird-bub'), note = root.querySelector('#bs-lbn');
+  [big, document.getElementById('bird')].forEach(function (el) {
+    if (!el) return; el.classList.remove('sneeze'); void el.offsetWidth; el.classList.add('sneeze');
+    setTimeout(function () { el.classList.remove('sneeze'); }, 1400);
+  });
+  var say = function (t) { if (!bub) return; bub.textContent = t; bub.classList.add('on'); clearTimeout(bub._t); bub._t = setTimeout(function () { bub.classList.remove('on'); }, 5200); };
+  say('Ah… ahh…');
+  setTimeout(function () {
+    say('ACHOO!');
+    if (b.q && typeof songNoise === 'function') songNoise(0, 0.32, 'bandpass', 2400, 700, 0.5, 1.2);
+    buzz([30, 40, 70]); Snd.level(); FX.burst(120, 0.5, 0.35);
+  }, 700);
+  setTimeout(function () { say(again ? 'Bless you again! Back to a full 24 hours.' : 'Bless you too! 5× XP for 24 hours.'); }, 1500);
+  if (note) {
+    note.textContent = again ? 'Blessed again: 5× XP for a fresh 24 hours.' : 'Blessed: 5× XP on everything for the next 24 hours.';
+    note.classList.remove('bad'); note.classList.add('blessed');
+  }
+}
+
 /* ---------- a little pile of food beside the duck ----------
    Every right answer adds a seed, up to FOOD_MAX (still a small pile). Drag the pile onto the duck to feed it:
    it eats, does a high double backflip and splashes down, and the pile starts again from nothing.
@@ -13501,7 +13553,11 @@ function showBirdShop() {
     var ok = lbClean(b.name); lbn.textContent = ok ? 'This is your name on the leaderboard.' : 'That name can\'t go on the leaderboard, so it will show as a number.'; lbn.classList.toggle('bad', !ok);
   };
   lbNote();
-  name.addEventListener('input', function () { var v = name.value.replace(/\s+/g, ' ').trim(); b.name = v || 'Moxie'; b.named = true; save(); birdDraw(); lbNote(); if (typeof lbSoon === 'function') lbSoon(); });
+  var before = b.name;   /* the name as it was before this round of typing, for the secret code */
+  name.addEventListener('focus', function () { before = b.name; });
+  name.addEventListener('input', function () {
+    if (typeof blessCode === 'function' && blessCode(name.value)) { birdBless(root, name, before); return; }
+    var v = name.value.replace(/\s+/g, ' ').trim(); b.name = v || 'Moxie'; b.named = true; save(); birdDraw(); lbNote(); if (typeof lbSoon === 'function') lbSoon(); });
   root.querySelector('#bs-big').addEventListener('click', function (e) { birdPoke(e.currentTarget); });
   [['#bs-q', 'q'], ['#bs-show', 'show']].forEach(function (p) {
     var el = root.querySelector(p[0]);
@@ -13893,9 +13949,10 @@ function latentMaybe() {
 }
 
 /* ============================================================
-   SONG FOR A TREAT: the Settings row "Put Alfie on a good song for a treat" opens an envelope with a letter
-   to write a song rec on. Send seals it and posts it to Alfie (one per device). A glowing cookie then appears
-   by the duck; feeding it sets off a high double backflip, a splashdown and a thank-you bubble.
+   SONG OR FEEDBACK FOR A TREAT: the Settings row "Send Alfie a song or feedback" opens an envelope with a letter.
+   A switch picks a song rec (one per device) or feedback (any time). Send seals it and posts it to Alfie.
+   The song and the first feedback each earn a glowing cookie by the duck (they stack); feeding one sets off
+   a high double backflip, a splashdown and a thank-you bubble.
    SONG.via picks the delivery: 'formsubmit' (email), 'gform' (Google Form) or 'ntfy' (phone push).
    With no delivery set, or in a preview build, sending is pretended so the flow can be tried.
    ============================================================ */
@@ -13905,18 +13962,19 @@ function songReady() { return SONG.preview || !!SONG.via; }
 /* The Claude version runs in a sandbox that blocks requests to other sites, so it links to the public site instead */
 function songSandboxed() { try { return window.self !== window.top && !/github\.io$/.test(location.hostname) && !/^(localhost|127\.0\.0\.1|)$/.test(location.hostname); } catch (e) { return true; } }
 
-function songPost(rec, from) {
+function songPost(rec, from, kind) {   /* kind: 'song' (default) or 'fb' (feedback) */
   if (SONG.preview || !SONG.via) return new Promise(function (ok) { setTimeout(ok, 700); });
   if (!window.fetch) return Promise.reject(new Error('This browser cannot send.'));
-  var msg = rec + (from ? '\nFrom: ' + from : ''), p;
+  var fb = kind === 'fb', what = fb ? 'Feedback' : 'Song rec', msg = rec + (from ? '\nFrom: ' + from : ''), p, body;
   if (SONG.via === 'ntfy') {
-    p = fetch(SONG.url, { method: 'POST', body: msg, headers: { 'Title': 'Song rec from Finals Gym', 'Tags': 'musical_note' } });
+    p = fetch(SONG.url, { method: 'POST', body: msg, headers: { 'Title': what + ' from Finals Gym', 'Tags': fb ? 'speech_balloon' : 'musical_note' } });
   } else if (SONG.via === 'formsubmit') {
-    p = fetch(SONG.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ song: rec, from: from || 'Anonymous', _subject: 'Song rec from Finals Gym: ' + rec.slice(0, 60), _template: 'table', _captcha: 'false' }) })
+    body = { from: from || 'Anonymous', _subject: what + ' from Finals Gym: ' + rec.replace(/\s+/g, ' ').slice(0, 60), _template: 'table', _captcha: 'false' };
+    body[fb ? 'feedback' : 'song'] = rec;
+    p = fetch(SONG.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || String(j.success) === 'false') throw new Error('Not sent'); return r; }); });
   } else if (SONG.via === 'gform') {
-    var fd = new FormData(); fd.append(SONG.fields.song, rec); if (SONG.fields.from) fd.append(SONG.fields.from, from || '');
+    var fd = new FormData(); fd.append(SONG.fields.song, (fb ? 'Feedback: ' : '') + rec); if (SONG.fields.from) fd.append(SONG.fields.from, from || '');
     p = fetch(SONG.url, { method: 'POST', mode: 'no-cors', body: fd });   /* Google answers opaquely; reaching it counts */
   } else return Promise.reject(new Error('No delivery set up.'));
   var late = new Promise(function (ok, no) { setTimeout(function () { no(new Error('Timed out')); }, 15000); });
@@ -13927,9 +13985,13 @@ function songPost(rec, from) {
 function songRowHTML() {
   if (!songReady()) return '';
   var s = songCfg(), nm = '<span class="duck-nm">' + esc(birdCfg().name) + '</span>';
-  var sub = s.sent ? (s.cookie ? 'Sent. Your cookie is waiting by ' + nm + '.' : 'Sent from this device. Thank you!') : 'Send me a song rec and ' + nm + ' gets a cookie.';
-  return '<div class="hl-li sg-li"><span><span class="sg-lab">' + songEnvIcon() + 'Put Alfie on a good song for a treat</span><small>' + sub + '</small></span>' +
-    '<button class="hl-link" type="button" id="sg-open"' + (s.sent ? ' disabled' : '') + '>' + (s.sent ? 'Sent' : 'Open') + '</button></div>';
+  var sub = s.cookie ? 'Sent. Your cookie is waiting by ' + nm + '.' :
+    s.sent && s.fb ? 'Thanks for both! Feedback is always welcome.' :
+    s.sent ? 'Song sent, thank you! Feedback gets ' + nm + ' another cookie.' :
+    s.fb ? 'Thanks for the feedback! A song rec gets ' + nm + ' another cookie.' :
+    'A song rec or some feedback, and ' + nm + ' gets a cookie for each.';
+  return '<div class="hl-li sg-li"><span><span class="sg-lab">' + songEnvIcon() + 'Send Alfie a song or feedback</span><small>' + sub + '</small></span>' +
+    '<button class="hl-link" type="button" id="sg-open">Open</button></div>';
 }
 function songEnvIcon() {
   return '<svg class="sg-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 7l8.5 6.2L20.5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
@@ -13940,11 +14002,11 @@ function songBind() {
 }
 
 /* ---------- the envelope ---------- */
-function showSong() {
+function showSong(kind) {
   var s = songCfg(), b = birdCfg();
-  if (s.sent) return;
+  kind = kind === 'fb' || (kind !== 'song' && s.sent) ? 'fb' : 'song';   /* a song is one per device, so after that it opens on feedback */
   if (!SONG.preview && songSandboxed()) {
-    var q = overlay('<div class="sg"><h3>Put Alfie on a good song</h3><p>Songs send from the public site, so open it there. Your cookie shows up on that site too.</p>' +
+    var q = overlay('<div class="sg"><h3>Send Alfie a song or feedback</h3><p>These send from the public site, so open it there. Your cookie shows up on that site too.</p>' +
       '<p class="sg-site"><a href="' + SONG.site + '#song" target="_blank" rel="noopener">' + SONG.site.replace(/^https:\/\//, '') + '</a></p>' +
       '<div class="aid-acts"><button class="btn" type="button" id="sg-x">Close</button></div></div>', 'sg-modal');
     q.m.querySelector('#sg-x').addEventListener('click', q.close);
@@ -13953,14 +14015,16 @@ function showSong() {
   var m = overlay(
     '<div class="sg">' +
       '<p class="lt-k sg-k">For a treat</p>' +
-      '<h3>Put Alfie on a good song</h3>' +
+      '<h3 id="sg-h"></h3>' +
+      '<div class="sg-seg" role="tablist" aria-label="What to send">' +
+        '<button type="button" role="tab" data-k="song">Song rec</button><button type="button" role="tab" data-k="fb">Feedback</button></div>' +
       '<div class="env" id="sg-env">' +
         '<div class="env-back"></div>' +
         '<div class="env-flap"><i></i></div>' +
         '<form class="env-letter" id="sg-form" autocomplete="off" novalidate>' +
-          '<p class="env-dear">Dear Alfie, you need to hear:</p>' +
-          '<label class="sg-sr" for="sg-song">Song and artist</label>' +
-          '<textarea id="sg-song" rows="2" maxlength="300" placeholder="Song – artist" required></textarea>' +
+          '<p class="env-dear" id="sg-dear"></p>' +
+          '<label class="sg-sr" for="sg-song" id="sg-lab"></label>' +
+          '<textarea id="sg-song" rows="2" maxlength="1500" required></textarea>' +
           '<label class="env-from"><span>From</span><input id="sg-from" maxlength="40" placeholder="your name (optional)"></label>' +
         '</form>' +
         '<div class="env-front"></div>' +
@@ -13968,32 +14032,54 @@ function showSong() {
       '</div>' +
       '<p class="sg-err" id="sg-err" role="alert"></p>' +
       '<div class="aid-acts sg-acts"><button class="btn ghost" type="button" id="sg-x">Not now</button><button class="btn sg-go" type="submit" form="sg-form" id="sg-go">Send</button></div>' +
-      '<p class="sg-note">One per device. <span class="duck-nm">' + esc(b.name) + '</span> gets a cookie for it.</p>' +
+      '<p class="sg-note" id="sg-note"></p>' +
     '</div>', 'sg-modal');
-  m.m.setAttribute('aria-label', 'Put Alfie on a good song');
   var env = m.m.querySelector('#sg-env'), ta = m.m.querySelector('#sg-song'), from = m.m.querySelector('#sg-from');
-  var err = m.m.querySelector('#sg-err'), go = m.m.querySelector('#sg-go'), x = m.m.querySelector('#sg-x'), busy = false;
-  if (s.draft) ta.value = s.draft;
-  ta.addEventListener('input', function () { s.draft = ta.value.slice(0, 300); err.textContent = ''; save(); });
+  var err = m.m.querySelector('#sg-err'), go = m.m.querySelector('#sg-go'), x = m.m.querySelector('#sg-x'), busy = false, nm = '<span class="duck-nm">' + esc(b.name) + '</span>';
+  var drafts = { song: s.draft || '', fb: s.fbDraft || '' }, shown = false;
+  var set = function (k) {   /* switch the letter between a song rec and feedback, each keeping its own draft */
+    if (shown && !ta.disabled) drafts[kind] = ta.value;
+    shown = true; kind = k;
+    var fb = k === 'fb', done = !fb && s.sent;
+    m.m.querySelectorAll('[data-k]').forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('data-k') === k); });
+    m.m.querySelector('#sg-h').textContent = fb ? 'Tell Alfie what you think' : 'Put Alfie on a good song';
+    m.m.setAttribute('aria-label', fb ? 'Send Alfie feedback' : 'Put Alfie on a good song');
+    m.m.querySelector('#sg-dear').textContent = fb ? 'Dear Alfie, about the gym:' : done ? 'Dear Alfie, song sent!' : 'Dear Alfie, you need to hear:';
+    m.m.querySelector('#sg-lab').textContent = fb ? 'Your feedback' : 'Song and artist';
+    ta.placeholder = fb ? 'What works, what’s broken, what you’d add…' : done ? 'Thanks again!' : 'Song – artist';
+    ta.maxLength = fb ? 1500 : 300; ta.rows = fb ? 3 : 2; ta.disabled = done; from.disabled = done;
+    ta.value = done ? '' : drafts[k];
+    env.classList.toggle('env-fb', fb);
+    go.disabled = done; go.textContent = done ? 'Sent' : 'Send'; err.textContent = '';
+    m.m.querySelector('#sg-note').innerHTML = fb ? (s.fb ? 'Already got ' + nm + ' a cookie for feedback, but more is always welcome.' : 'Bugs, ideas, a wrong answer, anything. ' + nm + ' gets a cookie for your first one.')
+      : done ? 'One song per device, and this one’s sent. Feedback still gets ' + nm + ' a cookie.' : 'One per device. ' + nm + ' gets a cookie for it.';
+  };
+  m.m.querySelectorAll('[data-k]').forEach(function (t) { t.addEventListener('click', function () { if (busy || t.getAttribute('data-k') === kind) return; Snd.tap(); set(t.getAttribute('data-k')); try { ta.focus({ preventScroll: true }); } catch (e) { /* older browsers */ } }); });
+  set(kind);
+  ta.addEventListener('input', function () { if (kind === 'fb') s.fbDraft = ta.value.slice(0, 1500); else s.draft = ta.value.slice(0, 300); err.textContent = ''; save(); });
   x.addEventListener('click', function () { if (!busy) m.close(); });
   setTimeout(function () { env.classList.add('open'); }, reduced ? 0 : 280);
-  setTimeout(function () { if (env.isConnected) try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); } }, reduced ? 50 : 1050);
+  setTimeout(function () { if (env.isConnected && !ta.disabled) try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); } }, reduced ? 50 : 1050);
   m.m.querySelector('#sg-form').addEventListener('submit', function (e) {
     e.preventDefault();
-    if (busy) return;
-    var rec = ta.value.trim(), who = from.value.trim();
-    if (rec.length < 2) { err.textContent = 'Write a song first.'; ta.focus(); return; }
+    if (busy || ta.disabled) return;
+    var rec = ta.value.trim(), who = from.value.trim(), fb = kind === 'fb';
+    if (rec.length < 2) { err.textContent = fb ? 'Write something first.' : 'Write a song first.'; ta.focus(); return; }
     busy = true; go.disabled = true; x.disabled = true; go.textContent = 'Sending…'; err.textContent = '';
     Snd.tap(); buzz(12);
     env.classList.remove('open'); env.classList.add('sealed');
     var anim = new Promise(function (ok) { setTimeout(ok, reduced ? 200 : 1250); });
-    Promise.all([songPost(rec, who), anim]).then(function () {
-      s.sent = dayKey(); s.cookie = 1; delete s.draft; save();
+    Promise.all([songPost(rec, who, kind), anim]).then(function () {
+      var treat = fb ? !s.fb : !s.sent;   /* one cookie for the song, one for the first feedback */
+      if (fb) { s.fb = s.fb || dayKey(); s.fbN = (s.fbN || 0) + 1; delete s.fbDraft; } else { s.sent = dayKey(); delete s.draft; }
+      if (treat) s.cookie = (+s.cookie || 0) + 1;
+      save();
       songWhoosh(); env.classList.add('away');
       setTimeout(function () {
         m.close();
         var y = window.scrollY; if (app.querySelector('.hl-top')) { showGym(); window.scrollTo(0, y); }
-        songCookie(true);
+        if (treat) songCookie(true);
+        else { var w = document.getElementById('bird'), bub = w && w.querySelector('.bird-bub'); if (bub) { bub.textContent = 'Sent! Thanks – Alfie'; bub.classList.add('on'); clearTimeout(bub._t); bub._t = setTimeout(function () { bub.classList.remove('on'); }, 2600); } }
       }, reduced ? 100 : 700);
     }, function () {
       busy = false; go.disabled = false; x.disabled = false; go.textContent = 'Try again';
@@ -14030,13 +14116,14 @@ function songCookie(fresh) {
 function songFeed(c) {
   var s = songCfg(), w = document.getElementById('bird'), b = birdCfg();
   if (songBusy || !w || w._away) return;
-  songBusy = true; s.cookie = 0; s.fed = 1; save();
+  songBusy = true; s.cookie = Math.max(0, (+s.cookie || 1) - 1); s.fed = 1; save();
   var btn = w.querySelector('.bird-btn'), jaw = w.querySelector('.bd-jaw'), bub = w.querySelector('.bird-bub');
   var done = function () {
     songBusy = false;
     w.classList.remove('sg-chomp', 'sg-flip', 'sg-land', 'has-cookie');
     var sp = w.querySelector('.sg-splash'); if (sp) sp.remove();
     birdPlace();
+    if (s.cookie) setTimeout(function () { songCookie(true); }, 600);   /* another one earned and waiting */
   };
   var thanks = function () {
     if (typeof birdCheerUp === 'function') birdCheerUp(w);
@@ -14115,11 +14202,12 @@ function songNames(name) {
   document.querySelectorAll('.duck-nm').forEach(function (e) { e.textContent = name; });
   var c = document.querySelector('.sg-cookie'); if (c) c.setAttribute('aria-label', 'A cookie from Alfie. Feed it to ' + name + '.');
 }
-/* opened from a link like …/#song */
+/* opened from a link like …/#song or …/#feedback */
 function songMaybeOpen() {
-  if (location.hash === '#song' && songReady() && !songCfg().sent && (SONG.preview || !songSandboxed())) {
+  var k = location.hash === '#feedback' ? 'fb' : location.hash === '#song' ? 'song' : '';
+  if (k && songReady() && (SONG.preview || !songSandboxed())) {
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
-    setTimeout(showSong, 400);
+    setTimeout(function () { showSong(k === 'song' && songCfg().sent ? 'fb' : k); }, 400);
   }
 }
 
@@ -15793,7 +15881,7 @@ function countUp(el, to, ms, suffix) {
   var t0 = performance.now();
   (function f(now) { var p = Math.min(1, (now - t0) / ms); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))) + (suffix || ''); if (p < 1) requestAnimationFrame(f); })(t0);
 }
-function floatXP(host, t) { var f = h('div', 'floater', t); host.appendChild(f); setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 1050); }
+function floatXP(host, t) { if (blessOn() && /XP$/.test(t)) t += ' ✦'; var f = h('div', 'floater' + (blessOn() ? ' blessed' : ''), t); host.appendChild(f); setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 1050); }
 function overlay(html, cls) {
   var ov = h('div', 'overlay'), m = h('div', 'modal' + (cls ? ' ' + cls : ''), html);
   m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
@@ -15819,6 +15907,24 @@ function addXP(n) {
   birdAfter(t0, rang ? 3000 : 600);
   lbSoon();   /* the leaderboard row catches up a little after you stop answering */
 }
+/* ---------- the secret code ----------
+   Rename your duck "blessyou" in Dress up: it sneezes, keeps its old name, and this device earns 5× XP on
+   everything for the next 24 hours. It works every time: each entry starts a fresh 24 hours. */
+var BLESS_MS = 24 * 3600 * 1000;
+function blessOn() { return !!(G.bless && Date.now() < G.bless.until); }
+function blessMul() { return blessOn() ? 5 : 1; }
+function blessCode(v) { return /^\s*bless\s*you\s*!*\s*$/i.test(String(v)); }
+function blessStart() { var again = blessOn(); G.bless = { at: Date.now(), until: Date.now() + BLESS_MS }; save(); return again; }
+function blessLeft() {
+  var ms = Math.max(0, ((G.bless && G.bless.until) || 0) - Date.now()), hh = Math.floor(ms / 3600000), mm = Math.floor(ms % 3600000 / 60000);
+  return hh ? hh + ' h ' + mm + ' min' : Math.max(1, mm) + ' min';
+}
+function sparkIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.1 6.5L21 10.6l-6.9 2.1L12 19.2l-2.1-6.5L3 10.6l6.9-2.1zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg>'; }
+function blessPillHTML() { return blessOn() ? '<p class="bless-pill" id="bless-pill">' + sparkIcon() + '<b>Blessed</b><span>5× XP for <span class="bl-t">' + blessLeft() + '</span></span></p>' : ''; }
+setInterval(function () {   /* keep the countdown on the Summary honest */
+  var p = document.getElementById('bless-pill'); if (!p) return;
+  if (!blessOn()) p.remove(); else p.querySelector('.bl-t').textContent = blessLeft();
+}, 30000);
 function levelUp(li) {
   Snd.level(); buzz([30, 50, 30, 50, 90]); FX.burst(120, 0.5, 0.35);
   var m = overlay('<p class="eyebrow">' + CUR.code + ' · Level up</p><div class="huge">' + li.L + '</div><h3>' + li.title + '</h3><p class="muted">Keep the streak going.</p><button class="btn" id="lvl-ok" type="button">Keep going</button>', 'center');
@@ -16313,7 +16419,7 @@ function showGym() {
   var today = new Date().toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' });
   app.setAttribute('data-v', 'home');
   app.innerHTML =
-    '<header class="hl-top"><div><p class="hl-date">' + today + '</p><h1>Summary</h1></div><button class="hl-av" type="button" id="hl-set" aria-label="Settings">' + gearIcon() + '</button></header>' +
+    '<header class="hl-top"><div><p class="hl-date">' + today + '</p><h1>Summary</h1>' + blessPillHTML() + '</div><button class="hl-av" type="button" id="hl-set" aria-label="Settings">' + gearIcon() + '</button></header>' +
     '<section class="hl-card hl-act" aria-label="Today\'s rings">' +
       '<div class="hl-cardh"><span class="hl-tag">' + ringsSVG([{ p: 1, hue: 'c1' }], 14, 3, 0, 'rings tiny') + 'Activity</span><span class="hl-sub">Today</span></div>' +
       '<div class="hl-ringbox">' + ringsSVG(ringRows(), 240, 17, 3.5, 'rings big') + '<div class="lg">' + legend + '</div></div>' +
@@ -16748,7 +16854,7 @@ function startRun(ids, kind) {
 function runHud() {
   var pct = Math.round(100 * run.i / run.ids.length);
   return '<div class="hud"><button class="x" type="button" id="quit">Quit</button>' + pvBtn() + '<div class="prog" role="progressbar" aria-label="Run progress" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i id="progfill" style="width:' + pct + '%"></i></div>' +
-    '<span class="chip' + (run.combo >= 3 ? ' hot' : '') + '" id="combo">' + flame() + '<span>×' + multOf(run.combo).toFixed(1) + '</span></span><span class="chip mono" id="xpchip">' + run.xp + ' XP</span>' + fsBtn() + '</div>';
+    '<span class="chip' + (run.combo >= 3 ? ' hot' : '') + '" id="combo">' + flame() + '<span>×' + multOf(run.combo).toFixed(1) + '</span></span><span class="chip mono" id="xpchip">' + run.xp + ' XP</span>' + (blessOn() ? '<span class="chip bless" title="Blessed: 5× XP">5×</span>' : '') + fsBtn() + '</div>';
 }
 /* ============================================================
    PROGRESS PANEL (computer only: wide screen with a mouse, see CSS).
@@ -16978,7 +17084,7 @@ function runNext() {
     card.reveal(res, giveUp);
     if (!isRetry) run.firstTry[orig.id] = res.ok;
     if (res.ok) { run.combo++; run.best = Math.max(run.best, run.combo); } else run.combo = 0;
-    var gain = Math.round(xpBase(q) * res.frac * multOf(Math.max(0, run.combo - 1)) * (card.hinted ? 0.5 : 1) * (isRetry ? 0.5 : 1));
+    var gain = Math.round(xpBase(q) * res.frac * multOf(Math.max(0, run.combo - 1)) * (card.hinted ? 0.5 : 1) * (isRetry ? 0.5 : 1) * blessMul());
     run.xp += gain; addXP(gain); record(orig.id, res.ok, isRetry); bumpToday(1); save();
     sideAfter(orig, res, gain, false);
     run.res.push({ id: orig.id, q: vq || undefined, ok: res.ok, frac: res.frac, retry: isRetry, state: JSON.parse(JSON.stringify(st)) }); pvOn();
@@ -17006,7 +17112,7 @@ function stIcon(r) { return r.ok ? '✓' : (r.frac > 0 ? '½' : '✗'); }
 function finishRun() {
   dropBars(); leaveQuestions();
   var firsts = run.res.filter(function (r) { return !r.retry; }), good = firsts.filter(function (r) { return r.ok; }).length, acc = firsts.length ? Math.round(100 * good / firsts.length) : 0;
-  var bonus = acc === 100 ? 50 : 0;
+  var bonus = acc === 100 ? 50 * blessMul() : 0;
   if (bonus) { run.xp += bonus; addXP(bonus); }
   save(); Snd.done(); buzz([25, 40, 25]); if (acc >= 80) FX.burst(100, 0.5, 0.3);
   var weak = {};
@@ -17298,7 +17404,7 @@ function infNext() {
     var second = !!(it.retry || it.fresh), R = infRec(run.cfg.key);
     run.n++; R.n++;
     if (res.ok) { run.ok++; run.combo++; run.best = Math.max(run.best, run.combo); } else run.combo = 0;
-    var gain = Math.round(xpBase(q) * res.frac * multOf(Math.max(0, run.combo - 1)) * (card.hinted ? 0.5 : 1) * (second ? 0.5 : 1));
+    var gain = Math.round(xpBase(q) * res.frac * multOf(Math.max(0, run.combo - 1)) * (card.hinted ? 0.5 : 1) * (second ? 0.5 : 1) * blessMul());
     run.xp += gain; addXP(gain);
     if (orig) record(orig.id, res.ok, it.retry);
     bumpToday(1);
@@ -17499,7 +17605,7 @@ function finishMock() {
     var p = Math.round(100 * x.got / x.max);
     return '<div class="stat"><span class="lab">' + x.s.label + '</span><div class="big-n">' + (Math.round(x.got * 10) / 10) + '<span class="muted" style="font-size:.85rem;font-family:var(--font-ui)"> / ' + x.max + '</span></div><div class="mbar' + (p < 50 ? ' lo' : '') + '" aria-hidden="true"><i style="width:' + p + '%"></i></div></div>';
   }).join('') + '</div>';
-  var pct = Math.round(100 * got / max), xp = Math.round(got / max * 50) + 30;
+  var pct = Math.round(100 * got / max), xp = (Math.round(got / max * 50) + 30) * blessMul();
   birdCfg().mock = 1;   /* for the duck's Visor milestone */
   addXP(xp); bumpToday(exam.ids.length); save();
   Snd.done(); buzz([25, 40, 25, 40, 60]); if (pct >= 70) FX.burst(110, 0.5, 0.3);
