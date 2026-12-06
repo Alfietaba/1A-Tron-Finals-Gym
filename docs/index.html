@@ -9236,6 +9236,153 @@ num('tu8-5', 'h17', 'A 4.0 g mixture of sucrose (C<sub>12</sub>H<sub>22</sub>O<s
 
 ]);
 
+/* ================= CHE 102 · Tutorial 9 (Fall 2026): chemical equilibrium ================= */
+TUT('che102', null, [
+
+multi('tu9-1', 'h18', 'A(g) + B(g) ⇌ R(g) + S(g) is at equilibrium at 300. K with P<sub>A</sub> = 0.30 bar, P<sub>B</sub> = 0.70 bar, P<sub>R</sub> = 0.25 bar and P<sub>S</sub> = 0.15 bar.', [
+  { ask: 'What is K<sub>p</sub>? Give 2 significant figures.', ans: '0.18', sf: 2, hint: 'K<sub>p</sub> = products over reactants, each partial pressure to the power of its coefficient.',
+    why: 'K<sub>p</sub> = P<sub>R</sub>P<sub>S</sub>/(P<sub>A</sub>P<sub>B</sub>) = (0.25)(0.15)/((0.30)(0.70)) = 0.0375/0.21 = 0.18.' },
+  { ask: 'What is K<sub>c</sub>? Give 2 significant figures.', ans: '0.18', sf: 2, hint: 'K<sub>c</sub> = K<sub>p</sub>(RT)<sup>−Δn</sup>. Count the moles of gas on each side.',
+    why: 'Δn = 2 − 2 = 0, so (RT)<sup>0</sup> = 1 and K<sub>c</sub> = K<sub>p</sub> = 0.18.' }
+]),
+
+mc('tu9-1b', 'h20', 'A(g) + B(g) ⇌ R(g) + S(g) is at equilibrium. More R is added. What happens?',
+  ['Q becomes larger than K, so the reaction shifts in reverse until equilibrium is restored', 'Q becomes smaller than K, so the reaction shifts forward', 'K increases to match the new Q, so nothing shifts', 'Nothing, because adding a product never changes Q'], 0,
+  'R is in the numerator of Q, so adding R makes Q &gt; K. The system uses up some R (and S) to make A and B, running in reverse until Q = K again. K itself only changes with temperature.'),
+
+mc('tu9-1c', 'h20', 'A(g) + B(g) ⇌ R(g) + S(g) is at equilibrium. The total pressure is doubled by halving the volume at constant temperature. What happens?',
+  ['No shift, because both sides have the same number of moles of gas', 'It shifts forward, toward the products', 'It shifts in reverse, toward the reactants', 'K doubles'], 0,
+  'Halving the volume doubles every partial pressure. With Δn = 2 − 2 = 0, the factors of 2 cancel in Q = P<sub>R</sub>P<sub>S</sub>/(P<sub>A</sub>P<sub>B</sub>), so Q still equals K and nothing shifts.'),
+
+num('tu9-2', 'h19', 'A(g) + B(g) ⇌ C(g) has K<sub>p</sub> = 0.9749 at 400. K. A 1.0 L vessel at 400. K starts with 0.07 mol A, 0.03 mol B and 0.15 mol C. What is [C] at equilibrium, in mol/L? Use R = 0.08314 L·bar/(mol·K). Give 2 significant figures.', '0.13',
+  'Convert to K<sub>c</sub> first, then compare Q<sub>c</sub> with K<sub>c</sub> to see which way it goes before writing the ICE table.',
+  'Δn = 1 − 2 = −1, so K<sub>c</sub> = K<sub>p</sub>(RT)<sup>1</sup> = 0.9749 × (0.08314 × 400.) = 32.4. Q<sub>c</sub> = 0.15/((0.07)(0.03)) = 71.4 &gt; K<sub>c</sub>, so it runs in reverse: A and B gain x, C loses x. 32.4 = (0.15 − x)/((0.07 + x)(0.03 + x)) gives 32.4x² + 4.24x − 0.0820 = 0, so x = 0.0171 (the other root makes A and B negative). [C] = 0.15 − 0.0171 = 0.13 mol/L.', null, null, { sf: 2 }),
+
+num('tu9-3', 'h19', 'Cylinder "nitrogen dioxide" is really a mixture: N<sub>2</sub>O<sub>4</sub>(g) ⇌ 2NO<sub>2</sub>(g), with K<sub>c</sub> = 4.61 × 10⁻³ at 298 K. A 5.00 g sample is sealed in a 0.5 L flask at 298 K. What is the mole fraction of NO<sub>2</sub> at equilibrium? Molar masses: NO<sub>2</sub> 46.0055 g/mol, N<sub>2</sub>O<sub>4</sub> 92.011 g/mol. Give 3 significant figures.', '0.178',
+  'Write K<sub>c</sub> in moles: K<sub>c</sub> = (n<sub>NO₂</sub>/V)²/(n<sub>N₂O₄</sub>/V), so n<sub>N₂O₄</sub> = n<sub>NO₂</sub>²/(K<sub>c</sub>V). Then the masses must add to 5.00 g.',
+  'n<sub>N₂O₄</sub> = n<sub>NO₂</sub>²/(4.61 × 10⁻³ × 0.5) = n<sub>NO₂</sub>²/0.002305. Mass: 5.00 = 46.0055 n<sub>NO₂</sub> + 92.011 n<sub>NO₂</sub>²/0.002305, i.e. 39 918 n<sub>NO₂</sub>² + 46.0055 n<sub>NO₂</sub> − 5.00 = 0. The positive root is n<sub>NO₂</sub> = 0.0106 mol, so n<sub>N₂O₄</sub> = 0.0106²/0.002305 = 0.0490 mol. y<sub>NO₂</sub> = 0.0106/(0.0106 + 0.0490) = 0.178.', null, null, { sf: 3 }),
+
+num('tu9-4', 'h20', '3NO(g) ⇌ N<sub>2</sub>O(g) + NO<sub>2</sub>(g) has K<sub>p</sub> = 1.8 × 10¹⁸ at 25 °C and 2.0 × 10¹¹ at 127 °C. Estimate K<sub>p</sub> at 254 °C. Use R = 8.314 J/(mol·K). Give 2 significant figures.', '2.5E6',
+  'Use the van \'t Hoff equation twice: first with the two given points to find ΔH°, then from 127 °C to 254 °C. Work in kelvin.',
+  'ln(K<sub>1</sub>/K<sub>2</sub>) = −(ΔH°/R)(1/T<sub>1</sub> − 1/T<sub>2</sub>). With T<sub>1</sub> = 298.15 K and T<sub>2</sub> = 400.15 K: ΔH° = −8.314 × ln(9.0 × 10⁶)/(1/298.15 − 1/400.15) = −1.56 × 10⁵ J/mol. Then K<sub>3</sub> = 2.0 × 10¹¹ × exp[−(ΔH°/R)(1/527.15 − 1/400.15)] = 2.5 × 10⁶.', null, null, { sf: 2 }),
+
+mc('tu9-4b', 'h20', '3NO(g) ⇌ N<sub>2</sub>O(g) + NO<sub>2</sub>(g) has K<sub>p</sub> = 1.8 × 10¹⁸ at 25 °C and 2.0 × 10¹¹ at 127 °C. Is the forward reaction endothermic or exothermic?',
+  ['Exothermic, because K falls as the temperature rises', 'Endothermic, because K falls as the temperature rises', 'Exothermic, because K is much larger than 1', 'You cannot tell without ΔS°'], 0,
+  'Heating shifts an equilibrium in the endothermic direction. Here K drops from 10¹⁸ to 10¹¹ as T rises, so heating favours the reverse reaction, which makes the forward reaction exothermic (the van \'t Hoff ΔH° comes out at about −156 kJ/mol). The size of K says nothing about the sign of ΔH°.'),
+
+draw('tu9-5', 'h20', 'label', 'CaCO<sub>3</sub>(s) ⇌ CaO(s) + CO<sub>2</sub>(g) is endothermic and sits at equilibrium in a closed tank at 1000 K. After each disturbance a new equilibrium forms, and all three substances are still present. Sort each statement into true or false.',
+  { targets: [
+      ['Shrinking the tank makes more CaCO<sub>3</sub>, but the final tank pressure is the same as before', 'True'],
+      ['Injecting N<sub>2</sub> at constant volume and temperature makes more CaCO<sub>3</sub>, while P<sub>CO₂</sub> ends up the same as before', 'False'],
+      ['Cooling the tank makes more CaCO<sub>3</sub>, but the final tank pressure is the same as before', 'False'],
+      ['Enlarging the tank makes more CaO, but the final tank pressure is the same as before', 'True']],
+    palette: ['True', 'False'] },
+  'K<sub>p</sub> = P<sub>CO₂</sub> (solids drop out). Changing the volume shifts the reaction, but once it re-equilibrates P<sub>CO₂</sub> must again equal K<sub>p</sub>, which depends only on T: so shrinking makes CaCO<sub>3</sub> and enlarging makes CaO, with the same final pressure. N<sub>2</sub> at constant volume does not change P<sub>CO₂</sub>, so there is no shift at all. Cooling an endothermic reaction does favour CaCO<sub>3</sub>, but it also lowers K<sub>p</sub>, so the CO<sub>2</sub> pressure changes.'),
+
+draw('tu9-6', 'h20', 'label', '3NO(g) ⇌ N<sub>2</sub>O(g) + NO<sub>2</sub>(g) is exothermic in the forward direction. Sort each statement into true or false.',
+  { targets: [
+      ['Adding NO at constant temperature and volume changes the value of K', 'False'],
+      ['Raising the temperature at constant volume favours making N<sub>2</sub>O and NO<sub>2</sub>', 'False'],
+      ['Adding an inert gas at constant temperature and volume leaves the equilibrium partial pressures unchanged', 'True'],
+      ['Removing NO<sub>2</sub> at constant temperature immediately lowers Q but does not change K', 'True'],
+      ['Shrinking the volume at constant temperature immediately lowers Q', 'True']],
+    palette: ['True', 'False'] },
+  'K changes only with temperature, so adding NO cannot change it. The forward reaction is exothermic, so heating favours the reverse reaction. An inert gas at constant volume leaves every partial pressure alone. NO<sub>2</sub> is in the numerator of Q, so removing it lowers Q. Shrinking the volume raises every concentration by the same factor; with Δn = 2 − 3 = −1, Q = [N<sub>2</sub>O][NO<sub>2</sub>]/[NO]³ is proportional to V, so it drops.'),
+
+multi('tu9-7', 'h19', '2A(g) ⇌ B(g) has K<sub>c</sub> = 45.46 at 600. K. At equilibrium the total pressure is 27.08 bar and y<sub>B</sub> = 0.8181. The mixture is compressed to half its volume at constant temperature and reaches a new equilibrium. Use R = 0.08314 L·bar/(mol·K).', [
+  { ask: 'What is [B] at the new equilibrium, in mol/L? Give 2 significant figures.', ans: '0.92', sf: 2, hint: 'Find K<sub>p</sub> and the starting partial pressures, double them for the compression, then set up an ICE table in bar.',
+    why: 'K<sub>p</sub> = K<sub>c</sub>(RT)<sup>Δn</sup> = 45.46 × (0.08314 × 600.)<sup>−1</sup> = 0.9113. P<sub>B</sub> = 0.8181 × 27.08 = 22.15 bar and P<sub>A</sub> = 4.93 bar; halving V doubles them to 44.30 and 9.86 bar. Fewer gas moles on the right, so it shifts forward: 0.9113 = (44.30 + x)/(9.86 − 2x)², x = 1.39 bar (the other root makes P<sub>A</sub> negative). P<sub>B</sub> = 45.69 bar, so [B] = P/RT = 45.69/(0.08314 × 600.) = 0.92 mol/L.' },
+  { ask: 'What is the total pressure at the new equilibrium, in bar? Give 2 significant figures.', ans: '53', sf: 2, hint: 'Add the final partial pressures of A and B.',
+    why: 'P<sub>A</sub> = 9.86 − 2(1.39) = 7.08 bar, so P<sub>total</sub> = 45.69 + 7.08 = 53 bar.' }
+])
+
+]);
+
+/* ================= MATH 115 · Multiple choice practice for the final (Fall 2026, McGrath's set, sections 4.5 to 8.5) ================= */
+TUT('math115', null, [
+
+mc('mcp-45', 't13', 'Let U = { {{x₁,x₂,x₃}} ∈ ℝ³ : x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> = 0 }. Which of the following is a basis of U?',
+  ['{ {{1,-1,0}}, {{0,1,-1}} }', '{ {{1,-1,0}}, {{2,-2,0}} }', '{ {{1,-1,0}}, {{0,1,1}} }', '{ {{1,-1,0}}, {{0,1,-1}}, {{1,0,-1}} }', '{ {{1,-1,0}} }'], 0,
+  'U is a plane through the origin in ℝ³, so dim U = 2 and a basis has exactly two independent vectors in U. Both {{1,-1,0}} and {{0,1,-1}} have entries summing to 0, and neither is a multiple of the other. The pair with {{2,-2,0}} is dependent ({{2,-2,0}} = 2{{1,-1,0}}), {{0,1,1}} is not in U (0 + 1 + 1 = 2), three vectors are too many for a 2-dimensional space, and one vector cannot span a plane.'),
+
+mc('mcp-46', 't14', 'Let A ∈ M<sub>4×6</sub>(ℝ) with rank(A) = 3, and let R be the REF of A. Which of the following must be true?',
+  ['dim(Null(A)) = 1', 'Col(A) is a subspace of ℝ⁶', 'A~x~ = ~b~ is consistent for every ~b~ ∈ ℝ⁴', 'The columns of R that contain leading entries form a basis for Col(A)', 'A basis of Null(A) contains 3 linearly independent vectors'], 4,
+  'Rank–nullity: nullity = 6 − 3 = 3, so a basis of Null(A) has 3 independent vectors, and dim(Null(A)) = 1 is false. Columns of A live in ℝ⁴ (4 rows), so Col(A) ⊆ ℝ⁴, not ℝ⁶. With rank 3 &lt; 4 rows, some ~b~ give a row [0 … 0 | nonzero], so A~x~ = ~b~ is not always consistent. Row operations change the column space: it is the matching columns of <b>A</b>, not of R, that form a basis for Col(A).'),
+
+mc('mcp-51', 't15', 'T : ℝ² → ℝ³ is linear with T({{1,1}}) = {{1,2,0}} and T({{1,-1}}) = {{3,0,2}}. Which of the following is the standard matrix [T]?',
+  ['[[1,3;2,0;0,2]]', '[[2,-1;1,1;1,-1]]', '[[2,1,1;-1,1,-1]]', '[[-1,2;1,1;-1,1]]', 'Insufficient info to find [T].'], 1,
+  'Write the standard basis vectors from the given inputs: ~e~<sub>1</sub> = ½({{1,1}} + {{1,-1}}) and ~e~<sub>2</sub> = ½({{1,1}} − {{1,-1}}). By linearity T(~e~<sub>1</sub>) = ½({{1,2,0}} + {{3,0,2}}) = {{2,1,1}} and T(~e~<sub>2</sub>) = ½({{1,2,0}} − {{3,0,2}}) = {{-1,1,-1}}. These are the columns: [[2,-1;1,1;1,-1]]. Putting the given outputs side by side is the matrix of T in the other basis, and [T] must be 3 × 2. Two independent inputs are enough information.'),
+
+mc('mcp-52', 't15', '~d~ ∈ ℝ² is nonzero and L is the line through the origin with direction ~d~. P = [proj<sub>~d~</sub>] is the standard matrix of the projection onto L, and R = [refl<sub>L</sub>] is the standard matrix of the reflection through L. Which of the following must be true?',
+  ['P is invertible', 'P² = I', 'R² = R', 'R = 2P − I', 'Range(proj<sub>~d~</sub>) = ℝ²'], 3,
+  'Reflecting ~x~ through L moves it to the other side by the same amount: refl(~x~) = ~x~ + 2(proj(~x~) − ~x~) = 2 proj(~x~) − ~x~, so R = 2P − I. P is not invertible (everything perpendicular to ~d~ goes to ~0~), P² = P (projecting twice changes nothing), R² = I rather than R (reflect twice and you are back), and the range of the projection is L, not ℝ².'),
+
+mc('mcp-53', 't15', 'T : ℝ³ → ℝ² and S : ℝ² → ℝ⁴ are linear. Which of the following must be true?',
+  ['T ∘ S is defined and [T ∘ S] = [T][S]', 'S + T is linear', '[S ∘ T] = [T][S]', '[S ∘ T] = [S][T] ∈ M<sub>3×4</sub>', '[S ∘ T] = [S][T] ∈ M<sub>4×3</sub>'], 4,
+  'S ∘ T means T first: ℝ³ → ℝ² → ℝ⁴, so it takes 3 inputs to 4 outputs and its matrix is [S][T] (4 × 2 times 2 × 3) = 4 × 3. T ∘ S is not defined: S outputs vectors in ℝ⁴ but T only accepts ℝ³. S + T is not defined either, since the two maps have different domains and codomains.'),
+
+mc('mcp-54', 't16', 'T, S : ℝⁿ → ℝⁿ are linear and S ∘ T = Id. Which of the following must be true?',
+  ['S = T', '[S] = [T]<sup>T</sup>', 'T is invertible, but T⁻¹ need not be S because T ∘ S may not equal Id', 'T is invertible and T⁻¹ = S', 'None of the above'], 3,
+  '[S][T] = I with square matrices. For square matrices a one-sided inverse is automatically two-sided ([S][T] = I forces det[T] ≠ 0 and then [T][S] = I too), so T is invertible and T⁻¹ = S. S = T and [S] = [T]<sup>T</sup> fail for most examples, such as T = 2·Id and S = ½·Id.'),
+
+mc('mcp-55', 't16', '𝒫 is the plane x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> = 0 in ℝ³ with normal ~n~ = {{1,1,1}}, and T is the projection onto 𝒫: T(~x~) = perp<sub>~n~</sub>(~x~). Which of the following must be true?',
+  ['Ker(T) = 𝒫 and Range(T) = Span{~n~}', 'Ker(T) = Span{~n~} and Range(T) = 𝒫', 'Ker(T) = {~0~} and Range(T) = 𝒫', 'Ker(T) = Span{~n~} and Range(T) = ℝ³', '{{1,1,1}} ∈ Range(T)'], 1,
+  'perp<sub>~n~</sub>(~x~) = ~x~ − proj<sub>~n~</sub>(~x~) removes the normal part, so it is ~0~ exactly when ~x~ is a multiple of ~n~: Ker(T) = Span{~n~}. Every output lies in 𝒫, and every vector of 𝒫 is its own image, so Range(T) = 𝒫. {{1,1,1}} = ~n~ is not in 𝒫 (1 + 1 + 1 ≠ 0), so it is not in the range. Ker(T) = 𝒫 with Range(T) = Span{~n~} describes proj<sub>~n~</sub>, the opposite map.'),
+
+mc('mcp-61', 't17', 'Let A = [[k,0,1;2,k,0;0,3,1]], where k ∈ ℝ. For which values of k is A invertible?',
+  ['k ≠ 0', 'k ≠ ±√6', 'k ≠ −6', 'Every k ∈ ℝ', 'No values of k'], 3,
+  'Expand along row 1: det A = k(k·1 − 0·3) − 0 + 1(2·3 − k·0) = k² + 6. That is at least 6 for every real k, never 0, so A is invertible for all k ∈ ℝ. (k ≠ ±√6 comes from a sign slip, k² − 6.)'),
+
+mc('mcp-62', 't17', 'A ∈ M<sub>n×n</sub>(ℝ), and B comes from A by a sequence of elementary row operations. Which of the following is true?',
+  ['det(B) = det(A)', 'det(B) = ±det(A)', 'det(A) = 0 iff det(B) = 0', 'If det(A) ≠ 0, then det(B) = 1', 'None of the above'], 2,
+  'Each row operation multiplies the determinant by a nonzero number: a swap by −1, scaling a row by c ≠ 0 by c, and adding a multiple of one row to another by 1. So det(B) = (nonzero) × det(A): one is 0 exactly when the other is. Scaling breaks det(B) = ±det(A), and nothing forces det(B) = 1.'),
+
+mc('mcp-63', 't17', 'A ∈ M<sub>3×3</sub>(ℝ) satisfies A<sup>T</sup> = −A. Which of the following is true?',
+  ['det(A) = 0', 'det(A) = 1', 'det(A) can equal any real number', 'A = 0', 'None of the above'], 0,
+  'det(A) = det(A<sup>T</sup>) = det(−A) = (−1)³det(A) = −det(A), so 2 det(A) = 0 and det(A) = 0. A need not be 0: [[0,1,0;-1,0,0;0,0,0]] is skew-symmetric and nonzero. (For even n the argument gives nothing, which is why the size 3 matters.)'),
+
+mc('mcp-71', 't18', 'z ∈ ℂ is nonzero and z² is real. Which of the following is true?',
+  ['z ∈ ℝ', 'Re(z) = 0', 'Either Re(z) = 0 or Im(z) = 0', 'z² &gt; 0', 'z ∈ {−1, 1, −i, i}'], 2,
+  'With z = a + bi, z² = (a² − b²) + 2abi. That is real exactly when ab = 0, so a = 0 or b = 0. z = i shows z need not be real and that z² can be negative (−1); z = 1 shows Re(z) need not be 0; and z = 2 is not in {±1, ±i}.'),
+
+mc('mcp-72', 't18', 'z ∈ ℂ satisfies |z| = 1. Which of the following is true?',
+  ['z ∈ {1, −1, i, −i}', 'z̄ = 1/z', 'z + z̄ = 0', 'z² = 1', 'Re(z) = Im(z)'], 1,
+  'z z̄ = |z|² = 1, so z̄ = 1/z. The unit circle has infinitely many points, such as z = (1 + i)/√2, which rules out the finite list and z² = 1. z + z̄ = 2Re(z) is 2 for z = 1, and Re(z) = Im(z) fails for z = 1.'),
+
+mc('mcp-73', 't18', 'z = 2e<sup>iπ/3</sup> and w = 3e<sup>iπ/6</sup>. What does zw equal?',
+  ['6i', '5e<sup>iπ/2</sup>', '6e<sup>iπ/18</sup>', '6e<sup>iπ/6</sup>', '(2/3)e<sup>iπ/6</sup>'], 0,
+  'Multiply the moduli and add the arguments: zw = 6e<sup>i(π/3 + π/6)</sup> = 6e<sup>iπ/2</sup> = 6(cos(π/2) + i sin(π/2)) = 6i. Adding the moduli gives 5, multiplying the angles gives π/18, and dividing gives (2/3)e<sup>iπ/6</sup>.'),
+
+mc('mcp-74', 't18', 'p(x) is a real polynomial of degree 5. Which of the following must be true?',
+  ['p(x) has at least one real root', 'p(x) has five distinct roots', 'p(x) has exactly one real root', 'p(x) has at least two non-real roots', 'If i is a root of p(x), then p(x) has three real roots'], 0,
+  'Non-real roots of a real polynomial come in conjugate pairs, so they take up an even number of the 5 roots (counting multiplicity), leaving at least one real root. x⁵ has a repeated root (not distinct), x(x − 1)(x − 2)(x − 3)(x − 4) has five real roots and no non-real ones, and (x² + 1)²(x − 1) has i as a root but only one real root.'),
+
+mc('mcp-75', 't18', 'w ∈ ℂ is nonzero and z<sub>0</sub> is one solution of z⁶ = w. Which of the following is true?',
+  ['−z<sub>0</sub> is not a solution of z⁶ = w', 'Every solution of z⁶ = w has modulus |w|', 'z̄<sub>0</sub> is a solution of z⁶ = w', 'The solutions of z⁶ = w lie on a circle centred at 0, with consecutive solutions separated by angle π/3', 'Exactly one solution of z⁶ = w is real'], 3,
+  'The six solutions are |w|<sup>1/6</sup>e<sup>i(θ + 2πk)/6</sup>, k = 0, …, 5: all on the circle of radius |w|<sup>1/6</sup> (not |w|), spaced 2π/6 = π/3 apart. (−z<sub>0</sub>)⁶ = z<sub>0</sub>⁶ = w, so −z<sub>0</sub> is a solution. z̄<sub>0</sub>⁶ = w̄, which equals w only when w is real. Real solutions come in ± pairs or not at all, so "exactly one" never happens.'),
+
+mc('mcp-81', 't19', 'A ∈ M<sub>n×n</sub>(ℝ) and A~x~ = 3~x~ for some nonzero ~x~ ∈ ℝⁿ. Which of the following must be true?',
+  ['~x~ is an eigenvector of A with eigenvalue 3', '−~x~ is an eigenvector of A with eigenvalue −3', 'A = 3I', 'Every nonzero vector in ℝⁿ is an eigenvector of A', '0 is an eigenvalue of A'], 0,
+  'That is the definition: a nonzero ~x~ with A~x~ = λ~x~ is an eigenvector for λ, here λ = 3. A(−~x~) = −3~x~ = 3(−~x~), so −~x~ is also an eigenvector, but for 3, not −3. One eigenvector says nothing about the rest of A: [[3,0;0,5]] has ~e~<sub>1</sub> for 3 but is not 3I and is invertible.'),
+
+mc('mcp-82', 't19', 'A ∈ M<sub>n×n</sub>(ℝ). Which of the following is true?',
+  ['λ = 0 is an eigenvalue of A iff A is not invertible', 'The eigenvalues of A are the entries on its main diagonal', 'A has at least one real eigenvalue', 'A and its RREF have the same eigenvalues', 'If ~x~ and ~y~ are eigenvectors of A, so is ~x~ + ~y~'], 0,
+  '0 is an eigenvalue iff A~x~ = ~0~ has a nonzero solution iff det A = 0 iff A is not invertible. The diagonal shortcut only works for triangular matrices. A rotation by 90°, [[0,-1;1,0]], has eigenvalues ±i and no real ones. Row reduction changes eigenvalues ([[1,1;0,2]] has RREF I). Eigenvectors for different eigenvalues usually do not add to an eigenvector.'),
+
+mc('mcp-83', 't19', 'Let A = [[3,1,0;0,3,0;0,0,2]]. For λ = 3, which of the following is true?',
+  ['a<sub>λ</sub> = 2 and g<sub>λ</sub> = 2', 'a<sub>λ</sub> = 2 and g<sub>λ</sub> = 1', 'a<sub>λ</sub> = 1 and g<sub>λ</sub> = 2', 'a<sub>λ</sub> = 1 and g<sub>λ</sub> = 1', 'E<sub>λ</sub>(A) = Span{~e~<sub>1</sub>, ~e~<sub>2</sub>}'], 1,
+  'A is upper triangular, so C<sub>A</sub>(λ) = (3 − λ)²(2 − λ) and a<sub>3</sub> = 2. A − 3I = [[0,1,0;0,0,0;0,0,-1]] has rank 2, so g<sub>3</sub> = 3 − 2 = 1 and E<sub>3</sub>(A) = Span{~e~<sub>1</sub>} only (~e~<sub>2</sub> is sent to ~e~<sub>1</sub> + 3~e~<sub>2</sub>). g can never exceed a, which rules out a = 1, g = 2.'),
+
+mc('mcp-84', 't20', 'A ∈ M<sub>3×3</sub>(ℝ). Which of the following is true?',
+  ['If A has 3 distinct real eigenvalues, then A is diagonalizable', 'If A is diagonalizable, then A has 3 distinct eigenvalues', 'If A is invertible, then A is diagonalizable', 'If A is diagonalizable, then A is invertible', 'If P⁻¹AP = D for some invertible P and diagonal D, then A = D'], 0,
+  'Each distinct eigenvalue gives at least one eigenvector, and eigenvectors for distinct eigenvalues are independent, so 3 distinct eigenvalues give 3 independent eigenvectors: diagonalizable. I is diagonalizable with only one eigenvalue. [[1,1,0;0,1,0;0,0,1]] is invertible but not diagonalizable. The zero matrix is diagonal (so diagonalizable) but not invertible. P⁻¹AP = D says A = PDP⁻¹, which is not D unless P commutes with D.'),
+
+mc('mcp-85', 't20', 'A = PDP⁻¹ with P = [[1,1;1,2]] and D = [[2,0;0,-1]]. Which of the following is A³?',
+  ['[[17,-9;18,-10]]', '[[17,18;-9,-10]]', '[[8,-1;8,-2]]', '[[125,-27;216,-64]]', '[[8,0;0,-1]]'], 0,
+  'A³ = PD³P⁻¹, with D³ = [[8,0;0,-1]] and P⁻¹ = (1/1)[[2,-1;-1,1]]. PD³ = [[8,-1;8,-2]], and [[8,-1;8,-2]][[2,-1;-1,1]] = [[17,-9;18,-10]]. Stopping at PD³ gives [[8,-1;8,-2]], D³ alone is not A³, and cubing the entries of A does not cube the matrix.')
+
+]);
+
 /* ================= MATH 115 TUTORIALS 1 TO 3 (Fall 2026) ================= */
 TUT('math115', null, [
 /* ---------- Tutorial 1 ---------- */
@@ -9525,6 +9672,270 @@ multi('tu7-4', 't16', 'T : ℝ³ → ℝ⁴ is T(x<sub>1</sub>, x<sub>2</sub>, x
   { ask: 'What is dim Range(T)?', ans: '2', hint: 'The leading entries of the RREF tell you which columns of [T] to keep.',
     why: 'Leading entries sit in columns 1 and 2, so { {{1,2,3,1}}, {{2,5,2,1}} } is a basis for Range(T): dimension 2. Rank–nullity checks out: 2 + 1 = 3 = dim ℝ³.' }
 ])
+
+]);
+
+/* ================= MATH 115 · Tutorials 8 and 9 (Fall 2026): determinants, complex numbers, eigenvalues and diagonalization ================= */
+TUT('math115', null, [
+
+/* ---------- Tutorial 8 (6.1 to 7.2) ---------- */
+num('tu8-1a', 't17', 'Let A = [[3,2,-5;-4,3,1;5,3,-1]]. Compute det(A) with a cofactor expansion.', '119',
+  'Expand along the first row: det A = a<sub>11</sub>C<sub>11</sub> + a<sub>12</sub>C<sub>12</sub> + a<sub>13</sub>C<sub>13</sub>, with alternating signs + − +.',
+  'det A = 3(3·(−1) − 1·3) − 2((−4)(−1) − 1·5) + (−5)((−4)·3 − 3·5) = 3(−6) − 2(−1) − 5(−27) = −18 + 2 + 135 = 119.'),
+
+num('tu8-1b', 't17', 'Let B = [[4,2,6;8,4,2;-8,2,4]]. Compute det(B) by row reducing to an upper triangular matrix.', '240',
+  'Adding a multiple of one row to another leaves det alone; a row swap flips the sign. Then multiply the diagonal.',
+  'R<sub>2</sub> − 2R<sub>1</sub> and R<sub>3</sub> + 2R<sub>1</sub> give [[4,2,6;0,0,-10;0,6,16]]. Swap R<sub>2</sub> and R<sub>3</sub> (sign flips): [[4,2,6;0,6,16;0,0,-10]]. det B = (−1)(4)(6)(−10) = 240.'),
+
+num('tu8-1c', 't17', 'Given det [[a+p,6x,p;b+q,6y,q;c+r,6z,r]] = 4, compute det [[a,b,c;p,q,r;x,y,z]].', '-2/3',
+  'Transpose first (det unchanged), then undo the column operations one at a time, tracking what each does to det.',
+  'Transpose: det[[a,b,c;p,q,r;x,y,z]] = det[[a,p,x;b,q,y;c,r,z]]. Adding column 2 to column 1 does nothing to det: [[a+p,p,x;b+q,q,y;c+r,r,z]]. Scaling column 3 by 6 multiplies det by 6, and swapping columns 2 and 3 multiplies it by −1, giving the given matrix. So 4 = −6 × det[[a,b,c;p,q,r;x,y,z]], which is −2/3.'),
+
+num('tu8-2', 't17', 'M ∈ M<sub>4×4</sub>(ℝ) is invertible and det(2M³(M<sup>T</sup>)⁻¹) = 128. What is |det(M)|? Exact forms like 2sqrt(2) are fine.', '2sqrt(2)',
+  'det(cA) = cⁿ det A, det(AB) = det A det B, det(A<sup>T</sup>) = det A and det(A⁻¹) = 1/det A.',
+  '128 = 2⁴ det(M³) det((M<sup>T</sup>)⁻¹) = 16 (det M)³ / det M = 16 (det M)². So (det M)² = 8 and det M = ±2√2, with |det M| = 2√2.'),
+
+multi('tu8-3', 't18', 'Let z = −4 + 2i and w = 6 − 3i.', [
+  { ask: 'Write (z + w)/(zw) in standard form a + bi.', ans: '(-1/15,-1/30)', labels: ['a', 'b'], hint: 'z + w = 2 − i and zw = −18 + 24i. Multiply top and bottom by the conjugate of the bottom.',
+    why: '(2 − i)/(−18 + 24i) × (−18 − 24i)/(−18 − 24i) = (−36 − 48i + 18i − 24)/(324 + 576) = (−60 − 30i)/900 = −1/15 − (1/30)i.' },
+  { ask: 'Write |z|(w̄ + iz) in standard form a + bi. Exact forms like 8sqrt(5) are fine.', ans: '(8sqrt(5),-2sqrt(5))', labels: ['a', 'b'], hint: '|z| = √20 = 2√5, w̄ = 6 + 3i and iz = −2 − 4i.',
+    why: 'w̄ + iz = (6 + 3i) + (−4i − 2) = 4 − i, so |z|(w̄ + iz) = 2√5(4 − i) = 8√5 − 2√5 i.' },
+  { ask: 'Compute Re(z − Im(z − w)).', ans: '-9', hint: 'Im(z − w) is a real number. Find it first.',
+    why: 'z − w = −10 + 5i, so Im(z − w) = 5. Then z − 5 = −9 + 2i, whose real part is −9.' }
+], 'cplx'),
+
+num('tu8-4', 't18', 'Find every z ∈ ℂ with z̄ + 2z = |z − 3|.', '3/4',
+  'Write z = x + yi. The right side is a real number, so the left side must be real too.',
+  'z̄ + 2z = (x − yi) + 2(x + yi) = 3x + yi. Since |z − 3| is real, y = 0, and then 3x = |x − 3| with 3x ≥ 0. Either 3x = x − 3 (x = −3/2, rejected because x ≥ 0) or 3x = 3 − x (x = 3/4). So z = 3/4.'),
+
+/* ---------- Tutorial 9 (7.3 to 8.5) ---------- */
+multi('tu9-1', 't18', 'Complex roots and powers.', [
+  { ask: 'z³ = −i has three solutions. Give the one with positive real part, as a + bi. Exact forms like sqrt(3)/2 are fine.', ans: '(sqrt(3)/2,-1/2)', labels: ['a', 'b'],
+    hint: '−i = e<sup>i(3π/2)</sup>. The cube roots are e<sup>i(π/2 + 2πk/3)</sup> for k = 0, 1, 2.',
+    why: '|−i| = 1 and arg(−i) = 3π/2, so the roots are e<sup>iπ/2</sup> = i, e<sup>i7π/6</sup> = −√3/2 − i/2 and e<sup>i11π/6</sup> = √3/2 − i/2. The one with positive real part is √3/2 − (1/2)i.' },
+  { ask: 'Use de Moivre\'s Theorem to write (1 − √3 i)<sup>11</sup> in standard form a + bi.', ans: '(1024,1024sqrt(3))', labels: ['a', 'b'],
+    hint: '1 − √3 i = 2e<sup>i5π/3</sup>. Raise the modulus to the 11th power and multiply the angle by 11.',
+    why: '(2e<sup>i5π/3</sup>)<sup>11</sup> = 2048 e<sup>i55π/3</sup>, and 55π/3 = 18π + π/3, so this is 2048(½ + (√3/2)i) = 1024 + 1024√3 i.' }
+], 'cplx'),
+
+multi('tu9-2', 't18', 'p(z) = z² + (1 + 2i)z − (k + 6i), where k ∈ ℝ. One of its roots, x, is real; the other is w.', [
+  { ask: 'What is the real root x?', ans: '3', hint: 'Substitute z = x and set the imaginary part of p(x) to 0.',
+    why: 'p(x) = (x² + x − k) + (2x − 6)i = 0. The imaginary part 2x − 6 = 0 gives x = 3.' },
+  { ask: 'What is k?', ans: '12', hint: 'Now set the real part to 0 with x = 3.',
+    why: 'x² + x − k = 9 + 3 − k = 0, so k = 12.' },
+  { ask: 'What is the other root w, as a + bi?', ans: '(-4,-2)', labels: ['a', 'b'], hint: 'p(z) = (z − 3)(z − w). Compare the constant terms.',
+    why: 'The constant term of (z − 3)(z − w) is 3w, and it must equal −(12 + 6i). So w = −4 − 2i. (Check: the roots add to −(1 + 2i): 3 + (−4 − 2i) = −1 − 2i.)' }
+], 'cplx'),
+
+multi('tu9-3', 't19', 'Let A = [[2,0,0;-3,2,3;-3,0,5]].', [
+  { ask: 'List the eigenvalues of A, smallest first, each once.', ans: '(2,5)', hint: 'Expand det(A − λI) along the first row.',
+    why: 'C<sub>A</sub>(λ) = (2 − λ)·det[[2−λ,3;0,5−λ]] = (2 − λ)²(5 − λ). The eigenvalues are 2 (algebraic multiplicity 2) and 5.' },
+  { ask: 'What is the dimension of the eigenspace for λ = 2?', ans: '2', hint: 'Row reduce A − 2I and count the free variables.',
+    why: 'A − 2I = [[0,0,0;-3,0,3;-3,0,3]], which has rank 1. So the eigenspace is 3 − 1 = 2 dimensional: x<sub>1</sub> = x<sub>3</sub> with x<sub>2</sub> free, spanned by {{1,0,1}} and {{0,1,0}}.' },
+  { ask: 'Find an eigenvector for λ = 5 whose third entry is 1.', ans: '(0,1,1)', hint: 'Solve (A − 5I)~x~ = ~0~.',
+    why: 'A − 5I = [[-3,0,0;-3,-3,3;-3,0,0]]. Row 1 forces x<sub>1</sub> = 0, then row 2 gives −3x<sub>2</sub> + 3x<sub>3</sub> = 0, so x<sub>2</sub> = x<sub>3</sub>: {{0,1,1}}.' }
+]),
+
+multi('tu9-4', 't19', 'Let B = [[4,-5;5,4]].', [
+  { ask: 'Give the eigenvalue of B with positive imaginary part, as a + bi.', ans: '(4,5)', labels: ['a', 'b'], hint: 'C<sub>B</sub>(λ) = (4 − λ)² + 25.',
+    why: '(4 − λ)² = −25 gives 4 − λ = ±5i, so λ = 4 ± 5i. The one with positive imaginary part is 4 + 5i.' },
+  { ask: 'For λ = 4 + 5i, an eigenvector is {{1,z}}. What is z, as a + bi?', ans: '(0,-1)', labels: ['a', 'b'], hint: 'Use the first row of (B − λI)~x~ = ~0~: −5i x<sub>1</sub> − 5x<sub>2</sub> = 0.',
+    why: 'With x<sub>1</sub> = 1: −5i − 5x<sub>2</sub> = 0, so x<sub>2</sub> = −i. The eigenvector {{1,-i}} = {{1,0}} + i{{0,-1}}, in the form ~u~ + i~w~.' }
+], 'cplx'),
+
+mc('tu9-5a', 't19', 'A is idempotent: A² = A. If λ is an eigenvalue of A, what can λ be?',
+  ['Only 0 or 1', 'Only 1', 'Only 0', 'Any real number', 'Only −1, 0 or 1'], 0,
+  'Take an eigenvector ~x~ ≠ ~0~ with A~x~ = λ~x~. Then A²~x~ = A(λ~x~) = λ²~x~, but A² = A gives A²~x~ = λ~x~. So λ²~x~ = λ~x~, and since ~x~ ≠ ~0~, λ² = λ: λ = 0 or 1. Both happen: a projection has both.'),
+
+mc('tu9-5b', 't20', 'B is invertible and M ∈ M<sub>n×n</sub>(ℝ). Which statement about M and B⁻¹MB is true?',
+  ['They have the same characteristic polynomial, so the same eigenvalues', 'They have the same eigenvectors', 'B⁻¹MB = M always', 'They have the same eigenvalues only if B is diagonal'], 0,
+  'det(B⁻¹MB − λI) = det(B⁻¹(M − λI)B) = det(B⁻¹) det(M − λI) det(B) = det(M − λI), using λI = B⁻¹(λI)B. So C<sub>B⁻¹MB</sub>(λ) = C<sub>M</sub>(λ). The eigenvectors move, though: if M~x~ = λ~x~ then B⁻¹MB(B⁻¹~x~) = λB⁻¹~x~.'),
+
+multi('tu9-6', 't20', 'Let A = [[3,-1,1;-1,3,-1;1,-1,3]].', [
+  { ask: 'List the eigenvalues of A, smallest first, each once.', ans: '(2,5)', hint: 'C<sub>A</sub>(λ) = det(A − λI) factors as −(λ − 2)²(λ − 5). You can check with the trace: the eigenvalues add to 9.',
+    why: 'det(A − λI) = −(λ − 2)²(λ − 5). So λ = 2 with a<sub>2</sub> = 2 and λ = 5 with a<sub>5</sub> = 1 (2 + 2 + 5 = 9 = trace).' },
+  { ask: 'What is the geometric multiplicity of λ = 2?', ans: '2', hint: 'Row reduce A − 2I.',
+    why: 'A − 2I = [[1,-1,1;-1,1,-1;1,-1,1]] has rank 1 (every row is ± the first), so g<sub>2</sub> = 3 − 1 = 2. A basis: {{1,1,0}} and {{-1,0,1}} (from x<sub>1</sub> − x<sub>2</sub> + x<sub>3</sub> = 0).' },
+  { ask: 'Find an eigenvector for λ = 5 whose first entry is 1.', ans: '(1,-1,1)', hint: 'Solve (A − 5I)~x~ = ~0~.',
+    why: 'A − 5I = [[-2,-1,1;-1,-2,-1;1,-1,-2]] row reduces to x<sub>1</sub> = x<sub>3</sub>, x<sub>2</sub> = −x<sub>3</sub>: {{1,-1,1}}. Since g = a for both eigenvalues, A is diagonalizable with P = [[1,-1,1;1,0,-1;0,1,1]] and D = diag(2, 2, 5).' }
+]),
+
+multi('tu9-7', 't20', 'Let A = [[-5,4;-8,7]].', [
+  { ask: 'List the eigenvalues of A, smallest first.', ans: '(-1,3)', hint: 'C<sub>A</sub>(λ) = λ² − (trace)λ + det.',
+    why: 'Trace 2 and det (−5)(7) − (4)(−8) = −3, so C<sub>A</sub>(λ) = λ² − 2λ − 3 = (λ + 1)(λ − 3). Eigenvalues −1 and 3, each with algebraic multiplicity 1.' },
+  { ask: 'Find an eigenvector for λ = 3 whose first entry is 1.', ans: '(1,2)', hint: 'Solve (A − 3I)~x~ = ~0~.',
+    why: 'A − 3I = [[-8,4;-8,4]] gives −8x<sub>1</sub> + 4x<sub>2</sub> = 0, so x<sub>2</sub> = 2x<sub>1</sub>: {{1,2}}. For λ = −1, A + I = [[-4,4;-8,8]] gives {{1,1}}.' },
+  { ask: 'Use A = PDP⁻¹ to compute A³.', ans: '-29,28;-56,55', hint: 'P = [[1,1;1,2]] (columns for −1 and 3), D = diag(−1, 3), and A³ = PD³P⁻¹.',
+    why: 'P⁻¹ = [[2,-1;-1,1]] and D³ = diag(−1, 27). In general A<sup>k</sup> = [[2(−1)<sup>k</sup> − 3<sup>k</sup>, 3<sup>k</sup> − (−1)<sup>k</sup>; 2(−1)<sup>k</sup> − 2·3<sup>k</sup>, 2·3<sup>k</sup> − (−1)<sup>k</sup>]]. With k = 3: [[-29,28;-56,55]].' }
+]),
+
+multi('tu9-8', 't20', 'Eigenvalues that depend on a parameter k ∈ ℝ.', [
+  { ask: 'For A = [[1,0,3;0,3,0;k,0,2]], every eigenvalue is real exactly when k ≥ c. What is c?', ans: '-1/12', hint: 'Expand along row 2: C<sub>A</sub>(λ) = (3 − λ)(λ² − 3λ + 2 − 3k). When are the roots of the quadratic real?',
+    why: 'λ = 3 is real. The quadratic λ² − 3λ + (2 − 3k) has real roots when its discriminant is ≥ 0: 9 − 4(2 − 3k) = 1 + 12k ≥ 0, so k ≥ −1/12.' },
+  { ask: 'B = [[1,1,0;0,k,0;0,0,3]] is diagonalizable for every k except one value. Which?', ans: '1', hint: 'B is triangular, so its eigenvalues are 1, k and 3. Check the cases where two of them coincide.',
+    why: 'If k ≠ 1, 3 the three eigenvalues are distinct, so B is diagonalizable. If k = 1, λ = 1 has a = 2 but B − I = [[0,1,0;0,0,0;0,0,2]] has rank 2, so g = 1 &lt; 2: not diagonalizable. If k = 3, λ = 3 has a = 2 and B − 3I = [[-2,1,0;0,0,0;0,0,0]] has rank 1, so g = 2: diagonalizable.' }
+]),
+
+num('tu9-9', 't20', 'The plane R is ~x~ = s{{1,0,2}} + t{{0,1,1}} and the line L is ~x~ = r{{1,0,3}}. T : ℝ³ → ℝ³ is linear with T(~x~) = 2~x~ for every ~x~ ∈ R and T(~x~) = −~x~ for every ~x~ ∈ L. Find [T].', '8,3,-3;0,2,0;18,9,-7',
+  'R is an eigenspace for 2 and L is an eigenspace for −1. Put the three direction vectors into P, then [T] = PDP⁻¹.',
+  'P = [[1,0,1;0,1,0;2,1,3]] and D = diag(2, 2, −1). Row reducing [P | I] gives P⁻¹ = [[3,1,-1;0,1,0;-2,-1,1]]. PD = [[2,0,-1;0,2,0;4,2,-3]], so [T] = PDP⁻¹ = [[8,3,-3;0,2,0;18,9,-7]]. Check: T{{1,0,3}} = {{8 − 9, 0, 18 − 21}} = {{-1,0,-3}}.'),
+
+/* Q10: prove or disprove, sorted into true and false */
+draw('tu9-10a', 't19', 'label', 'A, B ∈ M<sub>n×n</sub>(ℝ) and c ∈ ℝ. Sort each statement into true or false.',
+  { targets: [
+      ['If λ is an eigenvalue of both A and B, then λ is an eigenvalue of A + B', 'False'],
+      ['If λ is an eigenvalue of A, then λ is an eigenvalue of cA', 'False'],
+      ['If λ is an eigenvalue of both A and B, then λ is an eigenvalue of AB', 'False'],
+      ['If ~x~ is an eigenvector of both A and B, then ~x~ is an eigenvector of A + B', 'True'],
+      ['If ~x~ is an eigenvector of A, then ~x~ is an eigenvector of cA', 'True'],
+      ['If ~x~ is an eigenvector of both A and B, then ~x~ is an eigenvector of AB', 'True']],
+    palette: ['True', 'False'] },
+  'Eigenvalues do not combine: A = B = I have eigenvalue 1, but A + B = 2I has only 2; cA has eigenvalues cλ, not λ (take c = 2); and with A = diag(1, 2), B = diag(2, 1), AB = 2I has only 2. A shared eigenvector does carry over: if A~x~ = λ~x~ and B~x~ = μ~x~, then (A + B)~x~ = (λ + μ)~x~, (cA)~x~ = cλ~x~ and AB~x~ = A(μ~x~) = μλ~x~, and ~x~ ≠ ~0~ throughout.'),
+
+draw('tu9-10b', 't19', 'label', 'A ∈ M<sub>n×n</sub>(ℝ), and a<sub>λ</sub>, g<sub>λ</sub> are the algebraic and geometric multiplicities of an eigenvalue λ. Sort each statement into true or false.',
+  { targets: [
+      ['If 0 is an eigenvalue of A, then rank(A) &lt; n', 'True'],
+      ['If g<sub>λ</sub> = α, then rank(A − λI) = n − α', 'True'],
+      ['If λ ≠ μ are eigenvalues of A, then E<sub>λ</sub>(A) ∩ E<sub>μ</sub>(A) = {~0~}', 'True'],
+      ['If g<sub>λ</sub> = 1, then a<sub>λ</sub> = 1', 'False'],
+      ['If a<sub>λ</sub> = 1, then g<sub>λ</sub> = 1', 'True'],
+      ['If a<sub>λ</sub> = 2, then g<sub>λ</sub> = 2', 'False']],
+    palette: ['True', 'False'] },
+  'An eigenvalue 0 means A~x~ = ~0~ has a nonzero solution, so nullity ≥ 1 and rank &lt; n. g<sub>λ</sub> = nullity(A − λI), so rank–nullity gives rank(A − λI) = n − g<sub>λ</sub>. A vector in both eigenspaces satisfies λ~x~ = A~x~ = μ~x~, so (λ − μ)~x~ = ~0~ and ~x~ = ~0~. Always 1 ≤ g ≤ a, so a = 1 forces g = 1. But [[1,1;0,1]] has a = 2 and g = 1, which breaks both "g = 1 means a = 1" and "a = 2 means g = 2".'),
+
+draw('tu9-10c', 't20', 'label', 'A ∈ M<sub>n×n</sub>(ℝ), and a<sub>λ</sub>, g<sub>λ</sub> are the algebraic and geometric multiplicities of an eigenvalue λ. Sort each statement into true or false.',
+  { targets: [
+      ['If g<sub>λ</sub> = n, then a<sub>λ</sub> = n', 'True'],
+      ['If a<sub>λ</sub> = n, then A is a diagonal matrix', 'False'],
+      ['If g<sub>λ</sub> = n, then A is a diagonal matrix', 'True'],
+      ['If A is a diagonal matrix, then A is diagonalizable', 'True'],
+      ['If A is invertible, then A is diagonalizable', 'False']],
+    palette: ['True', 'False'] },
+  'n = g ≤ a ≤ n, so a = n. g = n means A − λI has nullity n, so rank 0: A − λI = 0 and A = λI, which is diagonal. A diagonal A is diagonalized by P = I. But [[1,1;0,1]] has a<sub>1</sub> = 2 = n without being diagonal, and it is invertible (det = 1) yet not diagonalizable, since g<sub>1</sub> = 1.')
+
+]);
+
+/* ================= MATH 116 · Integration practice part II (Petcu, Fall 2026): substitution, by parts and mixed ================= */
+TUT('math116', null, [
+
+/* ---------- indefinite: the antiderivative pinned down by one value, so the answer is a single function ---------- */
+num('ip2-i1', 'k20', 'Find the antiderivative F(x) of #frac{x³}{1 + x⁴} that satisfies F(0) = 0.', 'ln(1+x^4)/4',
+  'Let u = 1 + x⁴. Then du = 4x³ dx.',
+  'u = 1 + x⁴, du = 4x³ dx, so the integral is ¼∫du/u = ¼ ln(1 + x⁴) + C. At x = 0 this is ¼ ln 1 = 0, so C = 0.', null, null, { kind: 'expr', pts: [-0.8, 0, 0.3, 0.9, 1.6] }),
+
+num('ip2-i2', 'k20', 'Find the antiderivative F(x) of x²√(1 + x³) that satisfies F(0) = 0.', '(2/9)(1+x^3)^(3/2) - 2/9',
+  'Let u = 1 + x³, so du = 3x² dx.',
+  'u = 1 + x³ gives ⅓∫u<sup>1/2</sup> du = (2/9)(1 + x³)<sup>3/2</sup> + C. F(0) = 2/9 + C = 0, so C = −2/9.', null, null, { kind: 'expr', pts: [-0.8, 0, 0.3, 0.9, 1.6] }),
+
+num('ip2-i3', 'k21', 'Find the antiderivative F(x) of x e<sup>2x</sup> that satisfies F(0) = 0.', 'e^(2x)(2x-1)/4 + 1/4',
+  'By parts with u = x and dv = e<sup>2x</sup> dx.',
+  'u = x, v = ½e<sup>2x</sup>: ∫ = ½xe<sup>2x</sup> − ½∫e<sup>2x</sup> dx = ½xe<sup>2x</sup> − ¼e<sup>2x</sup> = ¼e<sup>2x</sup>(2x − 1) + C. F(0) = −¼ + C = 0, so C = ¼.', null, null, { kind: 'expr', pts: [-0.8, 0, 0.3, 0.9, 1.6] }),
+
+num('ip2-i4', 'k20', 'Find the antiderivative F(x) of #frac{(ln x)²}{x} (for x &gt; 0) that satisfies F(1) = 0.', '(ln(x))^3/3',
+  'Let u = ln x, so du = dx/x.',
+  'u = ln x turns it into ∫u² du = u³/3, so F(x) = (ln x)³/3 + C. F(1) = 0 + C = 0, so C = 0.', null, null, { kind: 'expr', pts: [0.5, 1.4, 2.2, 3.3] }),
+
+num('ip2-i5', 'k21', 'Find the antiderivative F(x) of x² cos x that satisfies F(0) = 0.', 'x^2 sin(x) + 2x cos(x) - 2sin(x)',
+  'Integrate by parts twice, differentiating the x² each time.',
+  'u = x², dv = cos x dx: x² sin x − ∫2x sin x dx. Again with u = 2x: ∫2x sin x dx = −2x cos x + 2 sin x. So F = x² sin x + 2x cos x − 2 sin x + C, and F(0) = 0 gives C = 0.', null, null, { kind: 'expr', pts: [-0.8, 0, 0.3, 0.9, 1.6] }),
+
+num('ip2-i6', 'k20', 'Find the antiderivative F(x) of #frac{e<sup>x</sup>}{1 + e<sup>2x</sup>} that satisfies F(0) = 0.', 'arctan(e^x) - pi/4',
+  'Let u = e<sup>x</sup>: e<sup>2x</sup> = u² and du = e<sup>x</sup> dx.',
+  'u = e<sup>x</sup> gives ∫du/(1 + u²) = arctan u, so F = arctan(e<sup>x</sup>) + C. F(0) = arctan 1 + C = π/4 + C = 0, so C = −π/4.', null, null, { kind: 'expr', pts: [-0.8, 0, 0.3, 0.9, 1.6] }),
+
+num('ip2-i7', 'k21', 'Find the antiderivative F(x) of x² ln x (for x &gt; 0) that satisfies F(1) = 0.', 'x^3 ln(x)/3 - x^3/9 + 1/9',
+  'By parts with u = ln x (it gets simpler when you differentiate it) and dv = x² dx.',
+  'u = ln x, v = x³/3: ∫ = (x³/3) ln x − ∫(x³/3)(1/x) dx = (x³/3) ln x − x³/9 + C. F(1) = −1/9 + C = 0, so C = 1/9.', null, null, { kind: 'expr', pts: [0.5, 1.4, 2.2, 3.3] }),
+
+num('ip2-i8', 'k20', 'Find the antiderivative F(x) of #frac{cos x}{(2 + sin x)²} that satisfies F(0) = 0.', '-1/(2+sin(x)) + 1/2',
+  'Let u = 2 + sin x, so du = cos x dx.',
+  'u = 2 + sin x gives ∫u<sup>−2</sup> du = −1/u, so F = −1/(2 + sin x) + C. F(0) = −½ + C = 0, so C = ½.', null, null, { kind: 'expr', pts: [-0.8, 0, 0.3, 0.9, 1.6] }),
+
+num('ip2-i9', 'k20', 'Find the antiderivative F(x) of sin³x that satisfies F(0) = 0.', '-cos(x) + cos(x)^3/3 + 2/3',
+  'Split off one sin x and write sin²x = 1 − cos²x, then let u = cos x.',
+  'sin³x = (1 − cos²x) sin x. With u = cos x, du = −sin x dx: −∫(1 − u²) du = −u + u³/3 = −cos x + cos³x/3 + C. F(0) = −1 + ⅓ + C = 0, so C = ⅔.', null, null, { kind: 'expr', pts: [-0.8, 0, 0.3, 0.9, 1.6] }),
+
+num('ip2-i11', 'k21', 'Find the antiderivative F(x) of x³ e<sup>x²</sup> that satisfies F(0) = 0.', 'e^(x^2)(x^2-1)/2 + 1/2',
+  'Write it as x² · (x e<sup>x²</sup>) and use parts with u = x², dv = x e<sup>x²</sup> dx.',
+  'u = x², dv = x e<sup>x²</sup> dx, so v = ½e<sup>x²</sup>: ∫ = ½x²e<sup>x²</sup> − ∫x e<sup>x²</sup> dx = ½x²e<sup>x²</sup> − ½e<sup>x²</sup> = ½e<sup>x²</sup>(x² − 1) + C. F(0) = −½ + C = 0, so C = ½.', null, null, { kind: 'expr', pts: [-0.8, 0, 0.3, 0.9, 1.6] }),
+
+num('ip2-i12', 'k21', 'Find the antiderivative F(x) of x arcsin x (for −1 &lt; x &lt; 1) that satisfies F(0) = 0.', '(2x^2-1)arcsin(x)/4 + x sqrt(1-x^2)/4',
+  'By parts with u = arcsin x and dv = x dx. The leftover ∫x²/√(1 − x²) dx yields to x = sin θ.',
+  'u = arcsin x, v = x²/2: ∫ = (x²/2) arcsin x − ½∫x²/√(1 − x²) dx. With x = sin θ, ∫x²/√(1 − x²) dx = ½(arcsin x − x√(1 − x²)). So F = ((2x² − 1)/4) arcsin x + x√(1 − x²)/4 + C, and F(0) = 0 gives C = 0.', null, null, { kind: 'expr', pts: [-0.6, 0.1, 0.4, 0.8] }),
+
+/* ---------- definite ---------- */
+num('ip2-d1', 'k20', 'Evaluate ∫<sub>0</sub><sup>1</sup> #frac{x}{(1 + x²)²} dx exactly.', '1/4',
+  'u = 1 + x², du = 2x dx, and change the limits to 1 and 2.',
+  'u = 1 + x²: ½∫₁² u<sup>−2</sup> du = ½[−1/u]₁² = ½(−½ + 1) = ¼.'),
+
+num('ip2-d2', 'k21', 'Evaluate ∫<sub>0</sub><sup>π/2</sup> x sin x dx exactly.', '1',
+  'By parts with u = x, dv = sin x dx.',
+  '[−x cos x]₀<sup>π/2</sup> + ∫₀<sup>π/2</sup> cos x dx = 0 + [sin x]₀<sup>π/2</sup> = 1.'),
+
+num('ip2-d3', 'k21', 'Evaluate ∫<sub>1</sub><sup>e</sup> ln x dx exactly.', '1',
+  'By parts with u = ln x and dv = dx.',
+  '∫ln x dx = x ln x − x. [x ln x − x]₁<sup>e</sup> = (e − e) − (0 − 1) = 1.'),
+
+num('ip2-d4', 'k20', 'Evaluate ∫<sub>0</sub><sup>1</sup> #frac{x²}{1 + x³} dx exactly.', 'ln(2)/3',
+  'u = 1 + x³, du = 3x² dx.',
+  '⅓∫₁² du/u = ⅓ ln 2.'),
+
+num('ip2-d5', 'k20', 'Evaluate ∫<sub>0</sub><sup>π/2</sup> sin²x cos x dx exactly.', '1/3',
+  'u = sin x, du = cos x dx, limits 0 to 1.',
+  '∫₀¹ u² du = ⅓.'),
+
+num('ip2-d6', 'k21', 'Evaluate ∫<sub>0</sub><sup>1</sup> arctan x dx exactly.', 'pi/4 - ln(2)/2',
+  'By parts with u = arctan x, dv = dx. The leftover integral is a substitution.',
+  '[x arctan x]₀¹ − ∫₀¹ x/(1 + x²) dx = π/4 − ½[ln(1 + x²)]₀¹ = π/4 − ½ ln 2.'),
+
+num('ip2-d7', 'k20', 'Evaluate ∫<sub>0</sub><sup>ln 2</sup> e<sup>x</sup>√(1 + e<sup>x</sup>) dx exactly.', '(2/3)(3sqrt(3) - 2sqrt(2))',
+  'u = 1 + e<sup>x</sup>, du = e<sup>x</sup> dx. The limits become 2 and 3.',
+  '∫₂³ u<sup>1/2</sup> du = ⅔[u<sup>3/2</sup>]₂³ = ⅔(3√3 − 2√2).'),
+
+num('ip2-d8', 'k20', 'Evaluate ∫<sub>0</sub><sup>1</sup> #frac{x³}{√(1 + x²)} dx exactly.', '(2-sqrt(2))/3',
+  'u = 1 + x², so x² = u − 1 and x dx = du/2.',
+  '½∫₁² (u − 1)u<sup>−1/2</sup> du = ½[⅔u<sup>3/2</sup> − 2u<sup>1/2</sup>]₁² = ½[(4√2/3 − 2√2) − (⅔ − 2)] = (2 − √2)/3.'),
+
+num('ip2-d9', 'k21', 'Evaluate ∫<sub>0</sub><sup>1</sup> x² e<sup>x</sup> dx exactly.', 'e - 2',
+  'Parts twice, differentiating x² each time.',
+  '∫x²e<sup>x</sup> dx = e<sup>x</sup>(x² − 2x + 2). From 0 to 1: e(1) − 2 = e − 2.'),
+
+num('ip2-d10', 'k21', 'Evaluate ∫<sub>0</sub><sup>π/4</sup> x sec²x dx exactly.', 'pi/4 - ln(2)/2',
+  'By parts with u = x, dv = sec²x dx, and ∫tan x dx = −ln|cos x|.',
+  '[x tan x]₀<sup>π/4</sup> − ∫₀<sup>π/4</sup> tan x dx = π/4 + [ln cos x]₀<sup>π/4</sup> = π/4 + ln(1/√2) = π/4 − ½ ln 2.'),
+
+num('ip2-d11', 'k21', 'Evaluate ∫<sub>1</sub><sup>e</sup> x(ln x)² dx exactly.', '(e^2-1)/4',
+  'By parts with u = (ln x)², dv = x dx, then once more.',
+  '∫x(ln x)² dx = (x²/2)(ln x)² − ∫x ln x dx = (x²/2)(ln x)² − (x²/2) ln x + x²/4. From 1 to e: (e²/2 − e²/2 + e²/4) − ¼ = (e² − 1)/4.'),
+
+num('ip2-c4', 'k20', 'Evaluate ∫<sub>0</sub><sup>1</sup> x³√(1 + x²) dx exactly.', '2(sqrt(2)+1)/15',
+  'u = 1 + x², x² = u − 1, x dx = du/2.',
+  '½∫₁² (u − 1)u<sup>1/2</sup> du = ½[(2/5)u<sup>5/2</sup> − (2/3)u<sup>3/2</sup>]₁² = ½[(8√2/5 − 4√2/3) − (2/5 − 2/3)] = 2(√2 + 1)/15.'),
+
+num('ip2-c5', 'k21', 'Evaluate ∫<sub>0</sub><sup>√π</sup> x³ sin(x²) dx exactly.', 'pi/2',
+  'w = x² (dw = 2x dx), limits 0 to π, then parts on ½∫w sin w dw.',
+  '½∫₀<sup>π</sup> w sin w dw = ½[−w cos w + sin w]₀<sup>π</sup> = ½(π) = π/2.'),
+
+num('ip2-c6', 'k20', 'Evaluate ∫<sub>0</sub><sup>1</sup> #frac{x³}{(1 + x²)²} dx exactly.', 'ln(2)/2 - 1/4',
+  'u = 1 + x², x² = u − 1, x dx = du/2.',
+  '½∫₁² (u − 1)/u² du = ½[ln u + 1/u]₁² = ½(ln 2 + ½ − 1) = ½ ln 2 − ¼.'),
+
+num('ip2-c7', 'k21', 'Evaluate ∫<sub>0</sub><sup>π/2</sup> e<sup>x</sup> cos x dx exactly.', '(e^(pi/2) - 1)/2',
+  'Parts twice gives the same integral back. Solve for it.',
+  '∫e<sup>x</sup> cos x dx = ½e<sup>x</sup>(sin x + cos x). From 0 to π/2: ½(e<sup>π/2</sup> − 1).'),
+
+/* ---------- challenging mixed, indefinite ---------- */
+num('ip2-c1', 'k21', 'Find the antiderivative F(x) of x ln(1 + x²) that satisfies F(0) = 0.', '(1+x^2)ln(1+x^2)/2 - x^2/2',
+  'Let u = 1 + x² first, then ∫ln u du by parts.',
+  'u = 1 + x² gives ½∫ln u du = ½(u ln u − u). So F = ½(1 + x²) ln(1 + x²) − ½(1 + x²) + C, which is ½(1 + x²) ln(1 + x²) − x²/2 + C′. F(0) = 0 gives C′ = 0.', null, null, { kind: 'expr', pts: [-0.8, 0, 0.3, 0.9, 1.6] }),
+
+num('ip2-c2', 'k21', 'Find the antiderivative F(x) of x³ cos(x²) that satisfies F(0) = 0.', 'x^2 sin(x^2)/2 + cos(x^2)/2 - 1/2',
+  'Let w = x² (dw = 2x dx) to get ½∫w cos w dw, then parts.',
+  '½∫w cos w dw = ½(w sin w + cos w). So F = ½x² sin(x²) + ½cos(x²) + C. F(0) = ½ + C = 0, so C = −½.', null, null, { kind: 'expr', pts: [-0.8, 0, 0.3, 0.9, 1.6] }),
+
+num('ip2-c3', 'k20', 'Find the antiderivative F(x) of #frac{x arctan(x²)}{1 + x⁴} that satisfies F(0) = 0.', '(arctan(x^2))^2/4',
+  'Let u = arctan(x²). Then du = 2x/(1 + x⁴) dx.',
+  'u = arctan(x²), du = 2x dx/(1 + x⁴): ½∫u du = ¼u², so F = ¼(arctan(x²))² + C and F(0) = 0 gives C = 0.', null, null, { kind: 'expr', pts: [-0.8, 0, 0.3, 0.9, 1.6] })
 
 ]);
 
@@ -11360,6 +11771,320 @@ draw("cp-11-3", "cp", "label", "Group presentations: sort each behaviour into �
   "A group presentation works when everyone knows the whole thing and hands off smoothly. Surprises, interruptions, arguing and ghosting undermine the team.")
 ]);
 (function () { var c = COURSES.filter(function (x) { return x.id === 'mte100'; })[0]; if (c && tutOpen(c)) c.reviewSlides = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 46, 47, 48, 49, 50, 51, 53, 54, 55, 57, 58, 60, 61, 62, 65, 66, 67, 68, 69, 71, 72, 73, 74, 76, 77, 78, 79, 82, 83, 84, 85, 86, 87, 88, 90, 91, 92, 93, 95, 96, 97, 98, 99, 100, 101, 102, 104, 105, 106, 107, 109, 110, 111, 112, 113, 114]; })();
+
+/* ================= MTE 121 · past-exam VEX program design questions (Practice Questions > VEX, Fall 2026) =================
+   Added to "Write the code" as whole-program problems with a rubric and a model answer.
+   Like tutorial problems, they disappear once the MTE 121 final is over. */
+(function () {
+  var c = COURSES.filter(function (x) { return x.id === 'mte121'; })[0];
+  if (!c || !c.progs || !tutOpen(c)) return;
+  var L = function (a) { return a.join('\n'); };
+  var common = '<p>Answer all three parts in the editor: put <b>(a)</b> and <b>(b)</b> as comments at the top, then the code for <b>(c)</b>.</p><ol type="a">' +
+    '<li>State at least one assumption.</li>' +
+    '<li>State an issue with this plan that may cause it to fail, other than sensor or motor accuracy, a part failing, a low battery or badly written code. It should relate to the situation.</li>' +
+    '<li>Write at least two non-trivial functions, at least one with a parameter, and a <code>main</code> that calls them to do the task. <code>configureAllSensors()</code> is available.</li></ol>';
+
+  c.progs.push(
+  { id: 'xv1', title: 'Drywall nailer (VEX IQ, past exam)', mins: 30, tags: 'VEX IQ · past exam · sensors and loops', vex: true,
+    q: '<p>Ryan is finishing his basement. Each drywall sheet is 1219 mm wide by 2438 mm tall (floor to ceiling), and the columns of nails are 406 mm apart, 4 columns per sheet. All the nails are already pushed in; the robot only has to find each one and hit it <b>3 times</b> with a hammer.</p>' +
+      '<p>The robot:</p><ul>' +
+      '<li><code>treadMotor</code> drives treads along the floor, parallel to the wall. 1 turn = 150 mm of travel.</li>' +
+      '<li><code>hammerMotor</code> swings a hammer to drive a nail.</li>' +
+      '<li><code>liftMotor</code> runs a scissor lift: forward speed raises it, reverse lowers it.</li>' +
+      '<li>A bumper (<code>Bumper8</code>) faces up to detect the ceiling.</li>' +
+      '<li>An optical sensor (<code>Optical3</code>) right beside the hammer sees the nail heads, which are painted blue.</li>' +
+      '<li>The touch LED is <code>TouchLED10</code>.</li></ul>' +
+      '<p>The robot starts at the left edge of the sheet, in line with the first column. It should wait for the touch sensor to be tapped, raise the lift up the wall stopping to hammer each nail it detects, move to the next column when it reaches the ceiling and repeat until all 4 columns are done, then output how long it took since the tap.</p>' + common,
+    tests: [{ name: 'Trace of the robot\'s actions', show: true, out: 'waits for a tap, clears the timer\ncolumn 1 of 4: lift goes up\n  blue nail: stop, hammer x3, carry on past it\n  ceiling (bumper): stop, lower the lift\nmove 406 mm (974 deg of treadMotor)\n... columns 2, 3 and 4 (no move after the last)\nshows the time since the tap' }],
+    rubric: [[1, 'An assumption that fits the situation (e.g. the lift starts fully lowered, one hammer swing is 90° out and back, the treads stay parallel to the wall)'],
+      [1, 'An issue tied to the situation (e.g. the hammer blows push the robot away from the wall, the lift sways and misses a nail, a light fixture or duct hits the bumper early)'],
+      [1, 'configureAllSensors() first; waits for a tap (press, then release) before starting; clears the timer'],
+      [2, 'A hammer function with a parameter (number of hits) that swings the hammer out and back that many times using the encoder'],
+      [2, 'One column: lifts until the bumper is pressed, stops when Optical3 sees blue, hammers 3 times, then keeps lifting until it no longer sees blue so the nail is not hit again'],
+      [1, 'Lowers the lift back to the bottom before moving (e.g. to encoder position 0)'],
+      [1, 'Moves the treads 406 mm with the encoder (406 / 150 × 360 ≈ 974 degrees, no int division), then stops'],
+      [1, 'Repeats for 4 columns, moving only between columns, and outputs Brain.Timer time at the end, from a main that calls the functions']],
+    model: L([
+      '// (a) Assumptions: the lift starts fully lowered at encoder position 0; one hammer swing is',
+      '//     90 degrees out and back; the treads stay parallel to the wall and close to it.',
+      '// (b) Issue: each hammer blow pushes the robot away from the wall, so after a few nails the',
+      '//     optical sensor and hammer may no longer reach the next nail (or the treads slip sideways).',
+      '#include "vex.h"',
+      'using namespace vex;',
+      '',
+      'const double NAIL_GAP_MM = 406;',
+      'const double MM_PER_TURN = 150;',
+      '',
+      'void waitForTap()',
+      '{',
+      '    while (!TouchLED10.pressing())',
+      '        wait(20, msec);',
+      '    while (TouchLED10.pressing())',
+      '        wait(20, msec);',
+      '}',
+      '',
+      'void hammer(int hits)',
+      '{',
+      '    for (int i = 0; i < hits; i++)',
+      '    {',
+      '        hammerMotor.setPosition(0, degrees);',
+      '        hammerMotor.spin(forward, 100, percent);',
+      '        while (hammerMotor.position(degrees) < 90)',
+      '            wait(5, msec);',
+      '        hammerMotor.spin(reverse, 100, percent);',
+      '        while (hammerMotor.position(degrees) > 0)',
+      '            wait(5, msec);',
+      '        hammerMotor.stop();',
+      '    }',
+      '}',
+      '',
+      'void nailColumn()',
+      '{',
+      '    liftMotor.spin(forward, 30, percent);',
+      '    while (!Bumper8.pressing())',
+      '    {',
+      '        if (Optical3.color() == blue)',
+      '        {',
+      '            liftMotor.stop();',
+      '            hammer(3);',
+      '            liftMotor.spin(forward, 30, percent);',
+      '            while (Optical3.color() == blue && !Bumper8.pressing())   // move past this nail',
+      '                wait(10, msec);',
+      '        }',
+      '        wait(10, msec);',
+      '    }',
+      '    liftMotor.stop();',
+      '    liftMotor.spin(reverse, 50, percent);   // back down to the bottom',
+      '    while (liftMotor.position(degrees) > 0)',
+      '        wait(10, msec);',
+      '    liftMotor.stop();',
+      '}',
+      '',
+      'void moveAlong(double mm)',
+      '{',
+      '    double target = mm / MM_PER_TURN * 360;',
+      '    treadMotor.setPosition(0, degrees);',
+      '    treadMotor.spin(forward, 40, percent);',
+      '    while (treadMotor.position(degrees) < target)',
+      '        wait(10, msec);',
+      '    treadMotor.stop();',
+      '}',
+      '',
+      'int main()',
+      '{',
+      '    configureAllSensors();',
+      '    liftMotor.setPosition(0, degrees);',
+      '    waitForTap();',
+      '    Brain.Timer.clear();',
+      '    for (int col = 1; col <= 4; col++)',
+      '    {',
+      '        nailColumn();',
+      '        if (col < 4)',
+      '            moveAlong(NAIL_GAP_MM);',
+      '    }',
+      '    Brain.Screen.print("Time: %.1f s", Brain.Timer.time(seconds));',
+      '    wait(10, seconds);   // leave it on the screen',
+      '    return 0;',
+      '}']) },
+
+  { id: 'xv2', title: 'Paint mixer (VEX IQ, past exam)', mins: 35, tags: 'VEX IQ · past exam · timers and gyro', vex: true,
+    q: '<p>Ryan built a paint-mixing robot on a circular track around a bucket:</p><ul>' +
+      '<li>Forward speed to <code>driveMotor</code> drives it around the track.</li>' +
+      '<li>The distance sensor (<code>Distance9</code>) faces up, so Ryan can stop the robot by holding his hand over it.</li>' +
+      '<li>An external gyro object, <code>gyro</code>, with the same functions as the Brain\'s inertial z axis, is attached to a rotating paint colour selector, turned by <code>selectMotor</code> (forward speed makes the gyro count up) while the robot is stopped.</li>' +
+      '<li><code>paintMotor</code> adds paint to the bucket while it runs.</li>' +
+      '<li><code>paddleMotor</code> moves a mixing paddle: forward is down, reverse is up. <code>Bumper7</code> is pressed when the paddle is fully down and <code>Bumper8</code> when it is fully up. With the paddle down and the robot moving, it stirs.</li></ul>' +
+      '<p>The robot starts stopped with the paddle fully up. Write a program that:</p><ul>' +
+      '<li>Waits for Ryan to press the Check button, then adds paint for as long as he holds it.</li>' +
+      '<li>Moves the paddle fully down.</li>' +
+      '<li>Drives around the track for 310 seconds of mixing. Only time spent moving counts, not time stopped.</li>' +
+      '<li>When it sees Ryan\'s hand while driving: stops and raises the paddle fully, rotates the paint selector by 45°, waits for Check and adds paint while it is held, lowers the paddle fully and carries on around the track.</li>' +
+      '<li>When the full mixing time is done, stops and raises the paddle.</li></ul>' + common,
+    tests: [{ name: 'Trace of the robot\'s actions', show: true, out: 'waits for Check, paints while it is held\npaddle down (Bumper7), drives\nhand seen: stop, paddle up (Bumper8)\n  selector +45 deg on the gyro\n  waits for Check, paints while held\n  paddle down, drives on\nafter 310 s of driving in total: stop, paddle up' }],
+    rubric: [[1, 'An assumption that fits the situation (e.g. a hand reads under 100 mm, each 45° of the selector lines up a colour, nothing else passes over the sensor)'],
+      [1, 'An issue tied to the situation (e.g. paint splashes on the upward distance sensor and reads as a hand, the bucket overflows, a colour is added before the last one is mixed in)'],
+      [1, 'An add-paint function: waits for Brain.buttonCheck to be pressed, runs paintMotor only while it is held, then stops it'],
+      [1, 'A paddle function with a parameter (up or down) that runs paddleMotor until Bumper7 (down) or Bumper8 (up) is pressed, then stops'],
+      [1, 'A selector function: runs selectMotor forward until gyro.rotation is 45 degrees past where it started, then stops'],
+      [3, 'Mixing time counts only while driving: e.g. banks the Brain.Timer time each time it stops, clears the timer when it resumes, and loops until the total reaches 310 s'],
+      [1, 'A hand check (Distance9 under a threshold) inside the driving loop runs the stop / paddle up / rotate / paint / paddle down sequence, then resumes'],
+      [1, 'configureAllSensors() first; at the end stops driveMotor and raises the paddle']],
+    model: L([
+      '// (a) Assumptions: a hand over the sensor reads under 100 mm and nothing else does; each 45',
+      '//     degree turn of the selector lines up a new colour; the paddle starts fully up.',
+      '// (b) Issue: paint splashing up onto the upward-facing distance sensor can read as a hand,',
+      '//     stopping the robot over and over (or hiding a real hand).',
+      '#include "vex.h"',
+      'using namespace vex;',
+      '',
+      'const double MIX_SECONDS = 310;',
+      'const double HAND_MM = 100;',
+      '',
+      'void addPaint()',
+      '{',
+      '    while (!Brain.buttonCheck.pressing())',
+      '        wait(20, msec);',
+      '    paintMotor.spin(forward, 100, percent);',
+      '    while (Brain.buttonCheck.pressing())',
+      '        wait(20, msec);',
+      '    paintMotor.stop();',
+      '}',
+      '',
+      'void movePaddle(bool down)',
+      '{',
+      '    if (down)',
+      '    {',
+      '        paddleMotor.spin(forward, 50, percent);',
+      '        while (!Bumper7.pressing())',
+      '            wait(10, msec);',
+      '    }',
+      '    else',
+      '    {',
+      '        paddleMotor.spin(reverse, 50, percent);',
+      '        while (!Bumper8.pressing())',
+      '            wait(10, msec);',
+      '    }',
+      '    paddleMotor.stop();',
+      '}',
+      '',
+      'void turnSelector(double angle)',
+      '{',
+      '    double target = gyro.rotation(degrees) + angle;',
+      '    selectMotor.spin(forward, 20, percent);',
+      '    while (gyro.rotation(degrees) < target)',
+      '        wait(10, msec);',
+      '    selectMotor.stop();',
+      '}',
+      '',
+      'int main()',
+      '{',
+      '    configureAllSensors();',
+      '    addPaint();',
+      '    movePaddle(true);',
+      '    double mixed = 0;              // seconds spent driving so far',
+      '    Brain.Timer.clear();',
+      '    driveMotor.spin(forward, 40, percent);',
+      '    while (mixed + Brain.Timer.time(seconds) < MIX_SECONDS)',
+      '    {',
+      '        if (Distance9.objectDistance(mm) < HAND_MM)',
+      '        {',
+      '            driveMotor.stop();',
+      '            mixed += Brain.Timer.time(seconds);   // bank the driving time',
+      '            movePaddle(false);',
+      '            turnSelector(45);',
+      '            addPaint();',
+      '            movePaddle(true);',
+      '            while (Distance9.objectDistance(mm) < HAND_MM)   // wait for the hand to leave',
+      '                wait(20, msec);',
+      '            Brain.Timer.clear();',
+      '            driveMotor.spin(forward, 40, percent);',
+      '        }',
+      '        wait(20, msec);',
+      '    }',
+      '    driveMotor.stop();',
+      '    movePaddle(false);',
+      '    return 0;',
+      '}']) },
+
+  { id: 'xv3', title: 'E2 fountain jet (VEX IQ, past exam)', mins: 30, tags: 'VEX IQ · past exam · timers, gyro and colour', vex: true,
+    q: '<p>Ryan wants to liven up the E2 fountains with a waterproofed VEX IQ robot in the standard configuration (<code>LeftMotor</code>, <code>RightMotor</code>, 1 wheel turn = 200 mm, <code>Optical3</code> facing down), with these changes:</p><ul>' +
+      '<li>A water jet is mounted on top; <code>jetMotor</code> sets its angle.</li>' +
+      '<li>An external gyro named <code>Gyro</code>, with the same functions as <code>BrainInertial</code>, sits in a nearby control panel under a knob that turns between −90° and 90°.</li>' +
+      '<li>The bumper (<code>Bumper8</code>) now goes all the way around the robot, so it detects a hit from any direction.</li></ul>' +
+      '<p>The pool floor is blue, except for a green stripe at each end of the stretch the robot drives across. The robot starts on one green stripe, facing the other, with the jet vertical (0°). Then:</p><ul>' +
+      '<li>Once more than 2 minutes have passed since it last moved, it moves 150 mm forward (or backward), unless it hits something or reaches a green stripe. Reaching a stripe reverses its direction.</li>' +
+      '<li>About once a second while it is not moving, it reads the gyro and sets the jet to that angle (knob at 45° means jet at 45°).</li>' +
+      '<li>If the bumper hits something, it stops moving and the program ends.</li></ul>' +
+      '<p>Besides <code>configureAllSensors()</code>, <code>void rotateRobot(int angle, int speed);</code> is given.</p>' + common,
+    tests: [{ name: 'Trace of the robot\'s actions', show: true, out: 'about once a second: jet angle = knob (Gyro) angle\nover 2 min since the last move: drive 150 mm (270 deg)\n  green stripe reached: stop, reverse direction\n  bumper hit: stop, program ends\nrepeats until the bumper is hit' }],
+    rubric: [[1, 'An assumption that fits the situation (e.g. the jet encoder reads 0 when vertical, the gyro reads the knob angle directly, the stripes are wide enough to detect)'],
+      [1, 'An issue tied to the situation (e.g. splashes or ripples confuse the downward optical sensor, people or coins in the pool trigger the bumper and end the show)'],
+      [2, 'A jet function with a parameter (the angle) that runs jetMotor toward the Gyro.rotation reading in either direction and stops at it'],
+      [3, 'A move function with a parameter (direction) that drives 150 mm with the encoder (150 / 200 × 360 = 270 degrees) and stops early on green or on the bumper, reporting which happened'],
+      [1, 'Ignores the green stripe it starts on (e.g. counts green only after it has seen blue)'],
+      [2, 'configureAllSensors() first; the main loop updates the jet about every second while waiting, moves once more than 120 s have passed since the last move, reverses on green and ends on a bump']],
+    model: L([
+      '// (a) Assumptions: the jet motor encoder reads 0 with the jet vertical and 1 degree of motor',
+      '//     is 1 degree of jet; Gyro.rotation reads the knob angle; the stripes are wider than the',
+      '//     distance the robot travels while the sensor is sampled.',
+      '// (b) Issue: splashing water and ripples can make the downward optical sensor misread the',
+      '//     floor colour, so the robot may miss a stripe and drive past the end of the stretch.',
+      '#include "vex.h"',
+      'using namespace vex;',
+      '',
+      'const int STEP_DEGREES = 270;   // 150 mm / 200 mm per turn * 360',
+      '',
+      'void setJet(double angle)',
+      '{',
+      '    if (jetMotor.position(degrees) < angle)',
+      '    {',
+      '        jetMotor.spin(forward, 30, percent);',
+      '        while (jetMotor.position(degrees) < angle)',
+      '            wait(10, msec);',
+      '    }',
+      '    else',
+      '    {',
+      '        jetMotor.spin(reverse, 30, percent);',
+      '        while (jetMotor.position(degrees) > angle)',
+      '            wait(10, msec);',
+      '    }',
+      '    jetMotor.stop();',
+      '}',
+      '',
+      '// drives one step in the given direction (1 forward, -1 backward)',
+      '// returns 0 for a full step, 1 if it reached a green stripe, 2 if it hit something',
+      'int step(int dir)',
+      '{',
+      '    LeftMotor.setPosition(0, degrees);',
+      '    directionType d = (dir == 1) ? forward : reverse;',
+      '    LeftMotor.spin(d, 40, percent);',
+      '    RightMotor.spin(d, 40, percent);',
+      '    bool leftStripe = (Optical3.color() != green);   // starting on a stripe? wait until off it',
+      '    int result = 0;',
+      '    while (fabs(LeftMotor.position(degrees)) < STEP_DEGREES && result == 0)',
+      '    {',
+      '        if (Bumper8.pressing())',
+      '            result = 2;',
+      '        else if (Optical3.color() != green)',
+      '            leftStripe = true;',
+      '        else if (leftStripe)',
+      '            result = 1;',
+      '        wait(10, msec);',
+      '    }',
+      '    LeftMotor.stop();',
+      '    RightMotor.stop();',
+      '    if (result == 0 && leftStripe && Optical3.color() == green)   // stopped right on the far stripe',
+      '        result = 1;',
+      '    return result;',
+      '}',
+      '',
+      'int main()',
+      '{',
+      '    configureAllSensors();',
+      '    jetMotor.setPosition(0, degrees);   // jet starts vertical',
+      '    int dir = 1;',
+      '    bool done = false;',
+      '    Brain.Timer.clear();                // time since the last move',
+      '    while (!done)',
+      '    {',
+      '        setJet(Gyro.rotation(degrees));',
+      '        wait(1, seconds);',
+      '        if (Bumper8.pressing())',
+      '            done = true;',
+      '        else if (Brain.Timer.time(seconds) > 120)',
+      '        {',
+      '            int r = step(dir);',
+      '            if (r == 1)',
+      '                dir = -dir;           // reached a stripe: turn around next time',
+      '            else if (r == 2)',
+      '                done = true;          // hit something: end',
+      '            Brain.Timer.clear();',
+      '        }',
+      '    }',
+      '    return 0;',
+      '}']) }
+  );
+})();
 
 /* What each course's next tutorial covers. Tutorials cover the previous week's lectures, so each one
    picks up where the last tutorial's problems stopped. Update n and the topics after each tutorial. */
@@ -15645,7 +16370,7 @@ function hintFor(p, kind) {
 }
 /* display order for multiple choice: numeric answers ascending, "none of the above" style options last,
    True/False as written, everything else shuffled */
-var KEEP_LAST = /^(none\b|all of\b|all four\b|neither\b|both\b|it cannot\b|it does not compile|nothing\b)/i;
+var KEEP_LAST = /^(none\b|all of\b|all four\b|neither\b|both\b|it cannot\b|it does not compile|nothing\b|insufficient\b)/i;
 function plainOpt(t) { return String(t).replace(/<[^>]+>|[\u0001-\u0004]/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim(); }
 function mcOrder(q) {
   var idx = q.opts.map(function (_, i) { return i; }), P = q.opts.map(plainOpt);

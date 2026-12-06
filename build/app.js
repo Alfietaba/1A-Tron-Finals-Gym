@@ -565,7 +565,7 @@ function hintFor(p, kind) {
 }
 /* display order for multiple choice: numeric answers ascending, "none of the above" style options last,
    True/False as written, everything else shuffled */
-var KEEP_LAST = /^(none\b|all of\b|all four\b|neither\b|both\b|it cannot\b|it does not compile|nothing\b)/i;
+var KEEP_LAST = /^(none\b|all of\b|all four\b|neither\b|both\b|it cannot\b|it does not compile|nothing\b|insufficient\b)/i;
 function plainOpt(t) { return String(t).replace(/<[^>]+>|[\u0001-\u0004]/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim(); }
 function mcOrder(q) {
   var idx = q.opts.map(function (_, i) { return i; }), P = q.opts.map(plainOpt);

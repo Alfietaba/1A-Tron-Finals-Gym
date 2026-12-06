@@ -53,7 +53,7 @@ Send Alfie a song or feedback: in Settings, flip the envelope to Song rec or Fee
 - **You can't game the multiple choice.** I noticed the right answer was often just the longest option, so every option set was rewritten and checked by a script. Across the 574 multiple-choice questions with three or more options, the right answer is the longest one 16% of the time, no better than guessing.
 - **It only covers what's on the exam.** Anything that didn't fit a category on the course outline was removed. Once a final's coverage is posted, the gym follows it: MATH 115 drops the optional sections 1.8, 6.4 and 6.5, and MTE 100 drops AutoCAD, which isn't on Term Test 2. Courses with no final coverage posted keep everything.
 - **MATH 116 trimmed to 350:** 157 questions that repeat a skill another one already covers, or are the easiest drill of their kind, are switched off with `OFF_Q` in `data/math116.js` (which also hides practice-set and tutorial ids). The final is cumulative, so every topic keeps its core; the topics after the midterm keep the most.
-- **The real tutorial problems, while they're allowed.** Every MATH 115, MATH 116 and CHE 102 tutorial problem (and the MATH 116 practice sets) is mixed into the unit it practises, so it comes up alongside everything else on that topic. They turn off automatically after each final.
+- **The real tutorial problems, while they're allowed.** Every MATH 115, MATH 116 and CHE 102 tutorial problem (plus the MATH 116 practice sets and integration practice, and the MATH 115 multiple-choice practice) is mixed into the unit it practises, so it comes up alongside everything else on that topic. MTE 121's past-exam VEX robot design questions are in Write the code. They turn off automatically after each final.
 - **Your next tutorial, highlighted.** On a course page, the topics the next tutorial covers get a yellow box, so you know what to warm up on. Units are labelled Unit 1, Unit 2 and so on in courses that use units.
 - **Past exams, one tap away.** Each course page lists the past and sample exams that course has posted on LEARN, with their solutions. The links open on LEARN after you sign in, so the exams themselves aren't copied into the gym.
 - **A pre-exam warm-up in every course.** Easy questions on the basics that you can do in your head, to settle your nerves right before an exam. They don't count toward mastery or mock exams.
@@ -86,8 +86,8 @@ I used Claude (Anthropic) as a pair programmer and question writer. I decided wh
 
 AI-written answers can be wrong, so nothing ships unchecked:
 
-- **Every stored answer is regraded** by the app's own grader (1,627 questions), and every drawing question must mark its own answer right and a blank attempt as zero.
-- **Generated math is checked** against an independent solver (10,800 checks), and the generators are sampled 35,100 times for broken or ungradable output. The chemistry and design-course generators were also checked against separate Python recalculations.
+- **Every stored answer is regraded** by the app's own grader (1,478 questions), and every drawing question must mark its own answer right and a blank attempt as zero.
+- **Generated math is checked** against an independent solver (12,400 checks), and the generators are sampled 34,800 times for broken or ungradable output. The chemistry and design-course generators were also checked against separate Python recalculations.
 - **Every C++ question is compiled with g++ and run.** Code puzzles are compile-checked, VEX robot code is checked against a mock of the VEX API, and the write-the-code model solutions are run against their test files, including a missing file and an empty file.
 - **Browser tests** (Playwright) drive the real interface at desktop and phone sizes.
 
@@ -95,12 +95,12 @@ GitHub Actions runs the non-browser checks on every push.
 
 ## What's inside
 
-| Course | Topics | Questions | Generators |
+| Course | Topics | Questions (warm-up aside) | Generators |
 | --- | --- | --- | --- |
-| MATH 115 Linear Algebra | vectors to diagonalization (sections 1.1 to 8.5) | 276 | 15 |
-| MTE 121 Digital Computation (C++) | fundamentals, loops and files, functions, VEX IQ robots, arrays, structs, classes, operator overloading, pointers and dynamic memory | 199, plus 5 full programs | 23 |
-| CHE 102 Chemistry for Engineers | stoichiometry and gases (Units 1 and 2), kinetics, phase changes and solutions, equilibrium, electrochemistry | 272 | 42 |
-| MATH 116 Calculus 1 | functions to derivatives, applications of derivatives, integrals, integration by parts, areas, volumes, average value and work | 177 (350 with the practice sets and tutorials, warm-up aside) | 28 |
+| MATH 115 Linear Algebra | vectors to diagonalization (sections 1.1 to 8.5) | 328 (97 of them from the tutorials and practice, until the final) | 15 |
+| MTE 121 Digital Computation (C++) | fundamentals, loops and files, functions, VEX IQ robots, arrays, structs, classes, operator overloading, pointers and dynamic memory | 187, plus 8 full programs (3 of them past-exam VEX problems, until the final) | 23 |
+| CHE 102 Chemistry for Engineers | stoichiometry and gases (Units 1 and 2), kinetics, phase changes and solutions, equilibrium, electrochemistry | 322 (62 of them from the tutorials, until the final) | 42 |
+| MATH 116 Calculus 1 | functions to derivatives, applications of derivatives, integrals, integration by parts, areas, volumes, average value and work | 379 (214 of them from the practice sets and tutorials, until the final) | 28 |
 | MTE 100 Mechatronics Concepts | design, ethics, drawings, tolerancing and GD&T, SolidWorks features and mates, design for X, machine elements, actuators, sensors, project management | 254 | 13 |
 
 ## Tech

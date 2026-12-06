@@ -25,12 +25,15 @@ struct distance_t { double d = 3000; double objectDistance(distanceUnits) { retu
 struct optical_t { int n = 0; colorType color() { return (++n % 50) ? red : green; } double brightness() { return (++n % 100); } };
 struct inertial_t { double r = 0; double rotation(rotationUnits) { return r += 1; } void setRotation(double v, rotationUnits) { r = v; } void calibrate() {} };
 struct timer_t2 { double t = 0; double time(timeUnits) { return t += 1; } void clear() { t = 0; } };
-struct brain_t { timer_t2 Timer; };
+struct button_t { int n = 0; bool pressing() { return (++n % 3) == 0; } };
+struct screen_t { template <typename... A> void print(const char *, A...) {} void clearScreen() {} void setCursor(int, int) {} void newLine() {} };
+struct brain_t { timer_t2 Timer; button_t buttonCheck, buttonLeft, buttonRight; screen_t Screen; };
 struct volume_t { int n = 0; int fill() { return (++n % 4) == 0; } };
 struct vision_t { int get_x_mm() { return 300; } int get_y_mm() { return 200; } int piece_angle() { return 90; } };
 inline void wait(double, timeUnits) {}
 motor_t LeftMotor, RightMotor, washerMotor, juiceMotor, trayMotor, platformMotor, footMotor, sprayMotor, suctionMotor, gripperMotor;
-bumper_t Bumper8; touchled_t TouchLED10; distance_t Distance7; optical_t Optical3; inertial_t BrainInertial; brain_t Brain; volume_t Volume; vision_t Vision8;
+motor_t treadMotor, hammerMotor, liftMotor, driveMotor, selectMotor, paintMotor, paddleMotor, jetMotor;   // past-exam robots (data/tut/mte121-vex.js)
+bumper_t Bumper8; touchled_t TouchLED10; distance_t Distance7, Distance9; optical_t Optical3; inertial_t BrainInertial, gyro, Gyro; bumper_t Bumper7; brain_t Brain; volume_t Volume; vision_t Vision8;
 inline void configureAllSensors() {}
 inline void makePrint() {}
 inline int buttonValue() { return 2; }
