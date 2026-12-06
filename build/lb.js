@@ -29,7 +29,46 @@ function lbClean(name) {
   var bad = LB_BAD_S.some(function (w) { return squash.indexOf(lbRot(w)) >= 0; }) || LB_BAD_W.some(function (w) { return words.indexOf(lbRot(w)) >= 0; });
   return !bad;
 }
-function lbName(r) { return lbClean(r.name) && String(r.name).trim() ? r.name : 'Duck ' + String(r.id).slice(-4).toUpperCase(); }
+/* a duck still called Moxie (everyone's default) gets a cute name of its own on the board.
+   Other people's are picked from their row's id, so everyone sees the same one; yours is kept in this browser and goes up with your row */
+var LB_CUTE = (function () {
+  var titles = ['Sir', 'Lady', 'Captain', 'Duchess', 'Baron', 'Admiral', 'Duke', 'Queen', 'King', 'Little', 'Lil', 'Big', 'Tiny', 'Dr.', 'Mx.', 'Major', 'Chef', 'Agent', 'Professor', 'Princess', 'Prince'];
+  var names = ['Waddles', 'Puddles', 'Quackers', 'Nugget', 'Biscuit', 'Noodle', 'Pickles', 'Dumpling', 'Muffin', 'Pebble', 'Sprout', 'Mochi', 'Waffles', 'Bubbles', 'Peaches', 'Pretzel',
+    'Crumpet', 'Bean', 'Doodle', 'Pudding', 'Maple', 'Clover', 'Honey', 'Button', 'Cocoa', 'Toffee', 'Sunny', 'Juniper', 'Paddles', 'Flapjack', 'Bagel', 'Crouton', 'Sprinkles',
+    'Gumdrop', 'Custard', 'Wobble', 'Drizzle', 'Breadcrumb', 'Tofu', 'Nacho', 'Pancake', 'Cupcake', 'Jellybean', 'Tater Tot', 'Bonbon', 'Kiwi', 'Pippin', 'Fluff', 'Quacky', 'Plum',
+    'Nutmeg', 'Ginger', 'Pumpkin', 'Bramble', 'Marshmallow', 'Butterscotch', 'Snickerdoodle', 'Wiggles', 'Mango', 'Cinnamon', 'Dewdrop', 'Pistachio', 'Truffle', 'Scone', 'Churro'];
+  var adjs = ['Fluffy', 'Sleepy', 'Soggy', 'Bouncy', 'Tiny', 'Wobbly', 'Giggly', 'Cozy', 'Breezy', 'Sparkly', 'Snuggly', 'Zippy', 'Jolly', 'Dizzy', 'Fuzzy', 'Peppy', 'Sunny', 'Misty',
+    'Crispy', 'Toasty', 'Squishy', 'Puffy', 'Plucky', 'Waddly', 'Splashy', 'Speedy', 'Brave', 'Sneaky', 'Lucky', 'Mighty', 'Grumpy', 'Cheeky', 'Dapper', 'Chunky', 'Wiggly', 'Humble'];
+  var nouns = ['Bean', 'Puddle', 'Waffle', 'Muffin', 'Nugget', 'Noodle', 'Biscuit', 'Pebble', 'Paddle', 'Feather', 'Dumpling', 'Pancake', 'Crumpet', 'Bagel', 'Beak', 'Quack', 'Sprout',
+    'Mochi', 'Pretzel', 'Toast', 'Tadpole', 'Lily Pad', 'Raindrop', 'Cloud', 'Bun', 'Duckling', 'Peanut', 'Button', 'Cupcake', 'Sock', 'Pickle', 'Gumdrop', 'Crouton', 'Scone', 'Puffin'];
+  var mc = ['Quack', 'Waddle', 'Paddle', 'Feather', 'Puddle', 'Splash', 'Flap', 'Fluff', 'Wing', 'Bread', 'Pond', 'Ripple', 'Webfoot', 'Beakley'];
+  var out = [], seen = {};
+  function add(s) { if (s.length <= 16 && !seen[s] && lbClean(s)) { seen[s] = 1; out.push(s); } }
+  titles.forEach(function (t) { names.forEach(function (n) { add(t + ' ' + n); }); });
+  adjs.forEach(function (a) { nouns.forEach(function (n) { if (a.slice(0, 4) !== n.slice(0, 4)) add(a + ' ' + n); }); });
+  names.forEach(function (n) { mc.forEach(function (s) { if (n.indexOf(s) < 0) add(n + ' Mc' + s); }); });
+  return out;
+})();
+function lbHash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
+function lbCute(seed, taken) {   /* the same seed always gives the same name; with taken, steps past names already on the board */
+  var nm = '';
+  for (var k = 0; k < 40; k++) { nm = LB_CUTE[lbHash(seed + (k ? '#' + k : '')) % LB_CUTE.length]; if (!taken || !taken[nm.toLowerCase()]) break; }
+  return nm;
+}
+function lbIsDefault(name) { var s = String(name || '').trim().toLowerCase(); return !s || s === 'moxie'; }
+function lbMyCute(reroll) {   /* your generated name: from your board id (so it matches what others already saw), or a new one when you ask */
+  if (!G.cuteName || reroll) {
+    var ses = lbLS(LB_SES), taken = {};
+    (LB.rows || []).forEach(function (r) { if (!r.me) taken[lbName(r).toLowerCase()] = 1; });
+    if (reroll && G.cuteName) taken[G.cuteName.toLowerCase()] = 1;
+    G.cuteName = lbCute(reroll || !(ses && ses.id) ? String(Math.random()) : ses.id, taken); save();
+  }
+  return G.cuteName;
+}
+function lbName(r) {
+  if (lbIsDefault(r.name)) return r.me ? lbMyCute() : lbCute(r.id);
+  return lbClean(r.name) ? r.name : 'Duck ' + String(r.id).slice(-4).toUpperCase();
+}
 
 /* your own row, from what this browser has saved */
 function lbMine() {
@@ -316,7 +355,8 @@ function lbProgBind(body, rows, draw) {
 function lbSetRowsHTML() {
   return '<div class="hl-li"><span>Show my duck on the leaderboard<small>Shows your duck, its name, your XP and how many questions you\'ve mastered. Nothing else.</small></span>' +
     '<button class="tgl sw" type="button" id="lb-show" aria-pressed="' + lbOn() + '" aria-label="Show my duck on the leaderboard"><i></i></button></div>' +
-    '<div class="hl-li"><span>Leaderboard name<small>Your duck\'s name: <b>' + esc(lbName(lbMine())) + '</b>' + (lbClean(birdCfg().name) ? '' : '. That name can\'t go on the board, so it shows a number.') + '</small></span>' +
+    '<div class="hl-li"><span>Leaderboard name<small>' + (lbIsDefault(birdCfg().name) ? 'Your duck is still called Moxie, so it goes by <b>' + esc(lbName(lbMine())) + '</b>.'
+      : 'Your duck\'s name: <b>' + esc(lbName(lbMine())) + '</b>' + (lbClean(birdCfg().name) ? '' : '. That name can\'t go on the board, so it shows a number.')) + '</small></span>' +
     '<button class="hl-link" type="button" id="lb-ren">Change</button></div>';
 }
 function lbSetBind() {

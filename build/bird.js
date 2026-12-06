@@ -875,7 +875,12 @@ function showBirdShop() {
   });
   var lbn = root.querySelector('#bs-lbn'), lbNote = function () {   /* the name is also your leaderboard name */
     if (typeof lbClean !== 'function') return;
-    var ok = lbClean(b.name); lbn.textContent = ok ? 'This is your name on the leaderboard.' : 'That name can\'t go on the leaderboard, so it will show as a number.'; lbn.classList.toggle('bad', !ok);
+    var ok = lbClean(b.name), dflt = lbIsDefault(b.name);
+    lbn.classList.toggle('bad', !ok); lbn.classList.remove('blessed');
+    if (dflt) {   /* everyone starts as Moxie, so on the board you get a cute name of your own until you type one */
+      lbn.innerHTML = 'Every duck starts as Moxie, so on the leaderboard you\'re <b>' + esc(lbMyCute()) + '</b>. <button class="hl-link" type="button" id="bs-cute">Another name</button>';
+      lbn.querySelector('#bs-cute').addEventListener('click', function () { lbMyCute(true); lbNote(); if (typeof lbSoon === 'function') lbSoon(); });
+    } else lbn.textContent = ok ? 'This is your name on the leaderboard.' : 'That name can\'t go on the leaderboard, so it will show as a number.';
   };
   lbNote();
   var before = b.name;   /* the name as it was before this round of typing, for the secret code */
