@@ -1168,13 +1168,37 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .lb-sum { color: var(--ink); font-size: .95rem; }
 .lb-chart { position: relative; }
 .lb-chart > svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
-.lb-gl { stroke: var(--rule); stroke-width: 1; }
-.lb-gl.v { stroke-dasharray: 2 4; }
-.lb-yt, .lb-xt { fill: var(--muted); font-size: 11px; font-family: var(--font-ui); }
+.lb-gl { stroke: var(--rule); stroke-width: 1; opacity: .7; }
+.lb-gl.base { opacity: 1; }
+.lb-tick { stroke: var(--rule); stroke-width: 1; }
+.lb-yt, .lb-xt { fill: var(--muted); font-size: 11px; font-family: var(--font-ui); font-variant-numeric: tabular-nums; }
 .lb-yt { text-anchor: end; } .lb-xt { text-anchor: middle; }
-.lb-ln { fill: none; stroke: var(--muted); stroke-opacity: .28; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; transition: stroke-opacity .12s; }
+.lb-ln { fill: none; stroke: var(--ink); stroke-opacity: .12; stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; transition: stroke-opacity .12s, stroke-width .12s; }
+.lb-ln.top { stroke: var(--lc); stroke-opacity: .55; stroke-width: 1.8; }
 .lb-ln.hi { stroke: var(--lc); stroke-opacity: 1; stroke-width: 2.6; }
-.lb-ln.me { stroke: var(--lc); stroke-opacity: 1; stroke-width: 3.4; }
+.lb-ln.me { stroke: var(--lc); stroke-opacity: 1; stroke-width: 3.2; }
+.lb-area { transition: opacity .12s; pointer-events: none; }
+.hov .lb-ln.me { stroke-opacity: .4; } .hov .lb-area { opacity: .4; }
+.lb-dot { stroke: var(--surface); stroke-width: 2.5; }
+.lb-hdot { stroke: var(--surface); stroke-width: 2; pointer-events: none; }
+.lb-tag { font: 600 12px var(--font-ui); fill: var(--muted); }
+.lb-tag.me { fill: var(--ink); font-weight: 700; font-size: 13px; } .lb-tag.v { font-weight: 500; font-size: 11px; font-variant-numeric: tabular-nums; }
+.lb-lead { stroke: var(--rule); fill: none; }
+.lb-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: 0 0 .9rem; }
+.lb-stats > div { background: var(--surface-2); border-radius: .8rem; padding: .55rem .8rem .6rem; display: grid; gap: .05rem; min-width: 0; }
+.lb-stats small { color: var(--muted); font-size: .74rem; font-weight: 600; }
+.lb-stats b { font-size: 1.4rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.lb-stats span.up { color: var(--good); font-weight: 600; } .lb-stats span.down { color: var(--bad); font-weight: 600; }
+.lb-stats span { font-size: .76rem; color: var(--muted); }
+.lb-pc { flex-wrap: nowrap; justify-content: space-between; gap: .6rem; }
+.lb-cs { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; flex: 1 1 auto; min-width: 0; padding: 2px; margin: -2px; }
+.lb-cs::-webkit-scrollbar { display: none; }
+.lb-cs .chip { flex: none; }
+.lb-rng { display: inline-grid; grid-auto-flow: column; background: var(--surface-2); border-radius: .65rem; padding: .18rem; gap: .15rem; flex: none; }
+.lb-rng button { all: unset; padding: .28rem .7rem; border-radius: .48rem; font-size: .82rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+.lb-rng button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.lb-rng button:focus-visible { outline: 2px solid var(--brand); }
+@media (max-width: 560px) { .lb-pc { flex-wrap: wrap; } .lb-cs { flex-basis: 100%; mask-image: linear-gradient(90deg, #000 80%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); } .lb-stats b { font-size: 1.2rem; } .lb-stats > div { padding: .5rem .6rem; } }
 .lb-guide { stroke: var(--muted); stroke-dasharray: 3 3; opacity: 0; }
 .lb-guide.on { opacity: .55; }
 .lb-hit { fill: transparent; cursor: crosshair; }
@@ -1182,6 +1206,7 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
   box-shadow: 0 6px 18px rgba(0, 0, 0, .12); pointer-events: none; font-size: .82rem; white-space: nowrap; }
 .lb-tip[hidden] { display: none; }
 .lb-tip span { display: grid; } .lb-tip .lb-av { width: 1.9rem; }
+.lb-tip em { font-style: normal; color: var(--muted); font-size: .76rem; }
 .bs-lbn { font-size: .78rem; color: var(--muted); margin: .3rem 0 .2rem; }
 .bs-lbn.bad { color: var(--bad); }
 @media (max-width: 44rem) {
@@ -14576,76 +14601,135 @@ function lbSeries(r, keys, ck) {   /* carries each duck's last known value forwa
   return keys.map(function (k) { var d = r.days && r.days[k]; if (d && d[ck] != null) last = d[ck]; return last; });
 }
 function lbNice(v) { var p = Math.pow(10, Math.floor(Math.log10(Math.max(1, v)))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
-function lbProgHTML(rows, W) {
-  var cs = sortedCourses(), all = lbDays(LB_TERM0, dayKey()), keys = LB.range === '30' ? all.slice(-30) : all, ck = LB.course === 'all' ? 't' : LB.course;
-  var ser = rows.map(function (r) { return lbSeries(r, keys, ck); }), max = 0;
-  ser.forEach(function (s) { s.forEach(function (v) { if (v > max) max = v; }); });
-  var step = lbNice(max / 4) || 1, top = Math.max(step, Math.ceil(max / step) * step);
-  W = Math.max(300, Math.min(900, W)); var H = Math.round(Math.max(230, Math.min(360, W * 0.5))), pl = 46, pr = 40, pt = 12, pb = 28, n = keys.length;
-  var X = function (i) { return pl + (n > 1 ? i / (n - 1) : 0) * (W - pl - pr); }, Y = function (v) { return pt + (1 - v / top) * (H - pt - pb); };
-  var grid = '';
-  for (var v = 0; v <= top + 1e-9; v += step) grid += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" class="lb-gl"/><text x="' + (pl - 7) + '" y="' + (Y(v) + 4).toFixed(1) + '" class="lb-yt">' + (v >= 1000 ? (v / 1000).toLocaleString('en-CA', { maximumFractionDigits: 1 }) + 'k' : v) + '</text>';
-  keys.forEach(function (k, i) {   /* a date label at the start of each month, or each week in the last 30 days */
-    var d = new Date(k + 'T12:00:00'), lab = LB.range === '30' ? (d.getDay() === 1 ? d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }) : '') : (d.getDate() === 1 || i === 0 ? d.toLocaleDateString('en-CA', { month: 'short' }) : '');
-    if (lab) grid += '<line x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="' + pt + '" y2="' + (H - pb) + '" class="lb-gl v"/><text x="' + X(i).toFixed(1) + '" y="' + (H - 9) + '" class="lb-xt">' + lab + '</text>';
-  });
-  var path = function (s) { var on = false; return s.map(function (v, i) { if (v == null) return ''; var c = on ? 'L' : 'M'; on = true; return c + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); }).join(''); };
-  var me = -1, lines = '';
-  rows.forEach(function (r, i) { if (r.me) { me = i; return; } lines += '<path class="lb-ln" data-i="' + i + '" d="' + path(ser[i]) + '" style="--lc:' + lbDark(r.look) + '"/>'; });
-  if (me >= 0) {
-    var ms = ser[me], ex = X(n - 1), ey = Y(ms[n - 1]);
-    lines += '<path class="lb-ln me" data-i="' + me + '" d="' + path(ms) + '" style="--lc:' + lbDark(rows[me].look) + '"/>' +
-      '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="4.5" class="lb-dot" style="fill:' + lbDark(rows[me].look) + '"/>' +
-      birdSVG(rows[me].look).replace('<svg ', '<svg x="' + (ex + 2).toFixed(1) + '" y="' + (ey - 30).toFixed(1) + '" width="30" height="36" ');
+function lbAxis(max) {   /* a ceiling just above the top line, in 3 to 5 round steps */
+  var best = null;
+  [1, 2, 2.5, 5].forEach(function (f) { for (var e = 0; e < 8; e++) { var st = f * Math.pow(10, e), k = Math.ceil(max * 1.03 / st); if (k >= 3 && k <= 5 && (!best || k * st < best.top)) best = { step: st, top: k * st }; } });
+  return best || { step: 1, top: Math.max(3, Math.ceil(max)) };
+}
+function lbK(v) { return v >= 1000 ? (v / 1000).toLocaleString('en-CA', { maximumFractionDigits: 1 }) + 'k' : String(v); }
+/* everything the chart and its pointer handling share: days shown, each duck's line, scales */
+function lbGeo(rows, W) {
+  var all = lbDays(LB_TERM0, dayKey()), ck = LB.course === 'all' ? 't' : LB.course, keys;
+  if (LB.range === '30') keys = all.slice(-30);
+  else {   /* the whole term, but starting a few days before anyone had any XP, so the left isn't empty */
+    var first = all.length - 1;
+    rows.forEach(function (r) { var s = lbSeries(r, all, ck); for (var i = 0; i < s.length; i++) if (s[i] > 0) { if (i < first) first = i; break; } });
+    keys = all.slice(Math.max(0, Math.min(first - 3, all.length - 30)));
   }
-  var chips = '<div class="lb-chips" role="group" aria-label="Course">' + [['all', 'All courses', '']].concat(cs.map(function (c) { return [c.id, c.code, (RINGC[c.hue] || RINGC.c1)[0]]; })).map(function (x) {
+  var ser = rows.map(function (r) { return lbSeries(r, keys, ck); }), max = 0, me = -1;
+  ser.forEach(function (sr) { sr.forEach(function (v) { if (v > max) max = v; }); });
+  rows.forEach(function (r, i) { if (r.me) me = i; });
+  W = Math.max(300, Math.min(960, W));
+  var small = W < 560, ax = lbAxis(Math.max(max, 10)), n = keys.length;
+  var g = { keys: keys, ser: ser, ck: ck, me: me, n: n, W: W, small: small, step: ax.step, top: ax.top,
+    H: small ? Math.round(Math.max(260, Math.min(340, W * 0.82))) : Math.round(Math.max(300, Math.min(400, W * 0.42))),
+    pl: 38, pr: small ? 30 : 150, pt: 16, pb: 30 };
+  g.X = function (i) { return g.pl + (n > 1 ? i / (n - 1) : 0) * (g.W - g.pl - g.pr); };
+  g.Y = function (v) { return g.pt + (1 - v / g.top) * (g.H - g.pt - g.pb); };
+  return g;
+}
+/* a smooth line that never overshoots (monotone cubic), so a flat day stays flat and XP never seems to drop */
+function lbCurve(g, sr) {
+  var P = []; sr.forEach(function (v, i) { if (v != null) P.push([g.X(i), g.Y(v)]); });
+  if (!P.length) return '';
+  if (P.length < 3) return P.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('');
+  var m = [], d = [], k;
+  for (k = 0; k < P.length - 1; k++) d.push((P[k + 1][1] - P[k][1]) / (P[k + 1][0] - P[k][0]));
+  m.push(d[0]); for (k = 1; k < P.length - 1; k++) m.push(d[k - 1] * d[k] <= 0 ? 0 : (d[k - 1] + d[k]) / 2); m.push(d[d.length - 1]);
+  for (k = 0; k < d.length; k++) { if (d[k] === 0) { m[k] = m[k + 1] = 0; continue; } var a = m[k] / d[k], b = m[k + 1] / d[k], h = a * a + b * b; if (h > 9) { var t = 3 / Math.sqrt(h); m[k] = t * a * d[k]; m[k + 1] = t * b * d[k]; } }
+  var out = 'M' + P[0][0].toFixed(1) + ' ' + P[0][1].toFixed(1);
+  for (k = 0; k < P.length - 1; k++) { var dx = (P[k + 1][0] - P[k][0]) / 3;
+    out += 'C' + (P[k][0] + dx).toFixed(1) + ' ' + (P[k][1] + m[k] * dx).toFixed(1) + ' ' + (P[k + 1][0] - dx).toFixed(1) + ' ' + (P[k + 1][1] - m[k + 1] * dx).toFixed(1) + ' ' + P[k + 1][0].toFixed(1) + ' ' + P[k + 1][1].toFixed(1); }
+  return out;
+}
+function lbProgHTML(rows, W) {
+  var cs = sortedCourses(), g = lbGeo(rows, W), ser = g.ser, n = g.n, me = g.me, X = g.X, Y = g.Y, W2 = g.W, H = g.H, x0 = g.pl, x1 = g.W - g.pr, yb = g.H - g.pb;
+  var f1 = function (v) { return v.toFixed(1); }, grid = '';
+  for (var v = 0; v <= g.top + 1e-9; v += g.step) grid += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + f1(Y(v)) + '" y2="' + f1(Y(v)) + '" class="lb-gl' + (v ? '' : ' base') + '"/><text x="' + (x0 - 8) + '" y="' + f1(Y(v) + 4) + '" class="lb-yt">' + lbK(v) + '</text>';
+  var weekly = g.keys.length <= 45, lastLab = -99;
+  g.keys.forEach(function (k, i) {   /* months, or Mondays when the range is short */
+    var d = new Date(k + 'T12:00:00'), lab = weekly ? (d.getDay() === 1 ? d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }) : '') : (d.getDate() === 1 ? d.toLocaleDateString('en-CA', { month: 'short' }) : '');
+    if (!lab || X(i) - lastLab < (g.small ? 46 : 60) || X(i) > x1 - 14) return; lastLab = X(i);
+    grid += '<line x1="' + f1(X(i)) + '" x2="' + f1(X(i)) + '" y1="' + yb + '" y2="' + (yb + 5) + '" class="lb-tick"/><text x="' + f1(X(i)) + '" y="' + (H - 8) + '" class="lb-xt">' + lab + '</text>';
+  });
+  /* the top three other ducks get a name at the end of their line (wide screens), the rest stay faint */
+  var order = rows.map(function (r, i) { return i; }).filter(function (i) { return i !== me && ser[i][n - 1] != null; }).sort(function (a, b) { return (ser[b][n - 1] || 0) - (ser[a][n - 1] || 0); });
+  var tops = g.small ? [] : order.slice(0, 3), lines = '';
+  rows.forEach(function (r, i) { if (i === me || tops.indexOf(i) >= 0) return; lines += '<path class="lb-ln" data-i="' + i + '" d="' + lbCurve(g, ser[i]) + '" style="--lc:' + lbDark(r.look) + '"/>'; });
+  tops.forEach(function (i) { lines += '<path class="lb-ln top" data-i="' + i + '" d="' + lbCurve(g, ser[i]) + '" style="--lc:' + lbDark(rows[i].look) + '"/>'; });
+  var labs = tops.map(function (i, k) { return { i: i, y: Y(ser[i][n - 1]), t: '#' + (k + 1 + (me >= 0 && (ser[me][n - 1] || 0) > (ser[i][n - 1] || 0) ? 1 : 0)) + ' ' + lbName(rows[i]), v: ser[i][n - 1] }; });
+  if (me >= 0 && ser[me][n - 1] != null) {
+    var col = lbDark(rows[me].look), ms = ser[me], c = lbCurve(g, ms), fi = 0; while (ms[fi] == null) fi++;
+    lines += '<defs><linearGradient id="lb-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity=".22"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>' +
+      '<path class="lb-area" d="' + c + 'L' + f1(X(n - 1)) + ' ' + yb + 'L' + f1(X(fi)) + ' ' + yb + 'Z" fill="url(#lb-fill)"/>' +
+      '<path class="lb-ln me" data-i="' + me + '" d="' + c + '" style="--lc:' + col + '"/>' +
+      '<circle cx="' + f1(X(n - 1)) + '" cy="' + f1(Y(ms[n - 1])) + '" r="5" class="lb-dot" style="fill:' + col + '"/>';
+    labs.push({ i: me, y: Y(ms[n - 1]), t: 'You', v: ms[n - 1], me: true });
+  }
+  /* end labels: kept 20px apart and inside the plot */
+  var tags = '';
+  if (!g.small) {
+    labs.sort(function (a, b) { return a.y - b.y; });
+    labs.forEach(function (l, k) { l.ly = Math.max(l.y, k ? labs[k - 1].ly + (labs[k - 1].me || l.me ? 30 : 20) : g.pt + 6); });
+    for (var k = labs.length - 1; k >= 0; k--) { var lim = k === labs.length - 1 ? yb - 4 : labs[k + 1].ly - (labs[k + 1].me || labs[k].me ? 30 : 20); if (labs[k].ly > lim) labs[k].ly = lim; }
+    labs.forEach(function (l) {
+      var ex = X(n - 1), lx = ex + 12;
+      if (Math.abs(l.ly - l.y) > 2) tags += '<path class="lb-lead" d="M' + f1(ex + 4) + ' ' + f1(l.y) + 'L' + f1(lx - 3) + ' ' + f1(l.ly) + '"/>';
+      tags += l.me
+        ? birdSVG(rows[me].look).replace('<svg ', '<svg x="' + f1(lx - 2) + '" y="' + f1(l.ly - 17) + '" width="26" height="31" ') + '<text class="lb-tag me" x="' + f1(lx + 26) + '" y="' + f1(l.ly - 1) + '">You</text><text class="lb-tag v" x="' + f1(lx + 26) + '" y="' + f1(l.ly + 12) + '">' + lbFmt(l.v) + ' XP</text>'
+        : '<circle cx="' + f1(lx + 3) + '" cy="' + f1(l.ly) + '" r="4" style="fill:' + lbDark(rows[l.i].look) + '"/><text class="lb-tag" x="' + f1(lx + 12) + '" y="' + f1(l.ly + 4) + '">' + esc(l.t.length > 18 ? l.t.slice(0, 17) + '…' : l.t) + '</text>';
+    });
+  } else if (me >= 0 && ser[me][n - 1] != null) {
+    var ey = Y(ser[me][n - 1]);
+    tags += birdSVG(rows[me].look).replace('<svg ', '<svg x="' + f1(X(n - 1) - 12) + '" y="' + f1(Math.max(0, ey - 36)) + '" width="26" height="31" ');
+  }
+  var chips = '<div class="lb-chips lb-pc"><div class="lb-cs" role="group" aria-label="Course">' + [['all', 'All courses', '']].concat(cs.map(function (c) { return [c.id, c.code, (RINGC[c.hue] || RINGC.c1)[0]]; })).map(function (x) {
     return '<button type="button" class="chip" data-lbc="' + x[0] + '" aria-pressed="' + (LB.course === x[0]) + '">' + (x[2] ? '<i style="background:' + x[2] + '"></i>' : '') + x[1] + '</button>';
-  }).join('') + '<span class="lb-sp"></span>' + [['30', 'Last 30 days'], ['term', 'Whole term']].map(function (x) {
-    return '<button type="button" class="chip" data-range="' + x[0] + '" aria-pressed="' + (LB.range === x[0]) + '">' + x[1] + '</button>';
-  }).join('') + '</div>';
+  }).join('') + '</div><div class="lb-rng" role="group" aria-label="Time range">' + [['30', '30 days'], ['term', 'Term']].map(function (x) {
+    return '<button type="button" data-range="' + x[0] + '" aria-pressed="' + (LB.range === x[0]) + '">' + x[1] + '</button>';
+  }).join('') + '</div></div>';
   /* where you stand, and how that changed in a week */
-  var rankAt = function (j) { if (me < 0) return 0; var mine = ser[me][j] || 0, above = 0; ser.forEach(function (s, i) { if (i !== me && (s[j] || 0) > mine) above++; }); return above + 1; };
-  var now = rankAt(n - 1), wk = rankAt(Math.max(0, n - 8)), mv = wk - now;
-  var sum = me < 0 ? 'Your duck is hidden, so it isn\'t on the graph.' :
-    'You: <b>' + lbFmt(ser[me][n - 1]) + ' XP</b>' + (ck === 't' ? '' : ' in ' + esc(CBY[ck].code)) + ' · <b>#' + now + '</b> of ' + rows.length +
-    ' · ' + (mv > 0 ? 'up ' + mv + ' place' + (mv === 1 ? '' : 's') + ' this week' : mv < 0 ? 'down ' + (-mv) + ' place' + (mv === -1 ? '' : 's') + ' this week' : 'same place as a week ago');
-  return chips + '<div class="lb-chart"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Total XP over time for every duck">' + grid + lines +
-    '<line class="lb-guide" x1="0" x2="0" y1="' + pt + '" y2="' + (H - pb) + '"/><rect class="lb-hit" x="' + pl + '" y="0" width="' + (W - pl - pr) + '" height="' + H + '"/></svg>' +
-    '<div class="lb-tip" hidden></div></div><p class="lb-sum">' + sum + '</p>' +
-    '<p class="lb-note">Each line is one duck\'s XP at the end of each day. Hover or tap the graph to see whose line is whose.</p>';
+  var rankAt = function (j) { if (me < 0) return 0; var mine = ser[me][j] || 0, above = 0; ser.forEach(function (sr, i) { if (i !== me && (sr[j] || 0) > mine) above++; }); return above + 1; };
+  var wkI = Math.max(0, n - 8), now = rankAt(n - 1), wk = rankAt(wkI), mv = wk - now, gain = me < 0 ? 0 : (ser[me][n - 1] || 0) - (ser[me][wkI] || 0);
+  var stats = me < 0 ? '<p class="lb-sum">Your duck is hidden, so it isn\'t on the graph.</p>' :
+    '<div class="lb-stats"><div><small>Your XP</small><b>' + lbFmt(ser[me][n - 1]) + '</b><span>' + (g.ck === 't' ? 'all courses' : esc(CBY[g.ck].code)) + '</span></div>' +
+    '<div><small>Rank</small><b>#' + now + '</b><span>of ' + rows.length + ' ducks</span></div>' +
+    '<div><small>This week</small><b>' + (gain > 0 ? '+' + lbFmt(gain) : '0') + '</b><span class="' + (mv > 0 ? 'up' : mv < 0 ? 'down' : '') + '">' + (mv > 0 ? '↑ ' + mv + ' place' + (mv === 1 ? '' : 's') : mv < 0 ? '↓ ' + (-mv) + ' place' + (mv === -1 ? '' : 's') : 'same place') + '</span></div></div>';
+  return chips + stats + '<div class="lb-chart"><svg viewBox="0 0 ' + W2 + ' ' + H + '" width="' + W2 + '" height="' + H + '" role="img" aria-label="' + (g.ck === 't' ? 'Total XP' : esc(CBY[g.ck].code) + ' XP') + ' over time for every duck">' + grid + lines + tags +
+    '<line class="lb-guide" x1="0" x2="0" y1="' + g.pt + '" y2="' + yb + '"/><circle class="lb-hdot" r="4.5" cx="-9" cy="-9"/><circle class="lb-hdot" r="4.5" cx="-9" cy="-9"/><rect class="lb-hit" x="' + x0 + '" y="0" width="' + (x1 - x0) + '" height="' + H + '"/></svg>' +
+    '<div class="lb-tip" hidden></div></div>' +
+    '<p class="lb-note">Each line is one duck\'s XP day by day. ' + (window.matchMedia && matchMedia('(hover: none)').matches ? 'Tap' : 'Hover over') + ' the graph to see whose line is whose.</p>';
 }
 function lbProgBind(body, rows, draw) {
   body.querySelectorAll('[data-lbc]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); LB.course = b.getAttribute('data-lbc'); draw(); }); });
   body.querySelectorAll('[data-range]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); LB.range = b.getAttribute('data-range'); draw(); }); });
   var svg = body.querySelector('.lb-chart > svg'), tip = body.querySelector('.lb-tip'), guide = body.querySelector('.lb-guide'), box = body.querySelector('.lb-chart');
   if (!svg) return;
-  var all = lbDays(LB_TERM0, dayKey()), keys = LB.range === '30' ? all.slice(-30) : all, ck = LB.course === 'all' ? 't' : LB.course;
-  var ser = rows.map(function (r) { return lbSeries(r, keys, ck); }), lines = [].slice.call(svg.querySelectorAll('.lb-ln'));
-  var vb = svg.viewBox.baseVal, hi = null;
+  var g = lbGeo(rows, svg.viewBox.baseVal.width), ser = g.ser, lines = [].slice.call(svg.querySelectorAll('.lb-ln')), dots = svg.querySelectorAll(".lb-hdot"), hi = null;
   var at = function (ev) {   /* the duck whose line is closest to the pointer, on the day under it */
-    var r = svg.getBoundingClientRect(), sx = vb.width / r.width, x = (ev.clientX - r.left) * sx, y = (ev.clientY - r.top) * sx;
-    var pl = 46, pr = 40, n = keys.length, i = Math.max(0, Math.min(n - 1, Math.round((x - pl) / (vb.width - pl - pr) * (n - 1)))), best = -1, bd = 1e9;
-    lines.forEach(function (ln) {
-      var j = +ln.getAttribute('data-i'); if (ser[j][i] == null) return;
-      var yy = 12 + (1 - ser[j][i] / svg._top) * (vb.height - 12 - 28);
-      if (Math.abs(yy - y) < bd) { bd = Math.abs(yy - y); best = j; }
-    });
-    return { i: i, j: best, x: pl + (n > 1 ? i / (n - 1) : 0) * (vb.width - pl - pr) };
+    var r = svg.getBoundingClientRect(), sx = g.W / r.width, x = (ev.clientX - r.left) * sx, y = (ev.clientY - r.top) * sx;
+    var i = Math.max(0, Math.min(g.n - 1, Math.round((x - g.pl) / (g.W - g.pl - g.pr) * (g.n - 1)))), best = -1, bd = 1e9;
+    lines.forEach(function (ln) { var j = +ln.getAttribute('data-i'); if (ser[j][i] == null) return; var dy = Math.abs(g.Y(ser[j][i]) - y); if (dy < bd) { bd = dy; best = j; } });
+    return { i: i, j: best };
   };
-  var mx = 0; ser.forEach(function (s) { s.forEach(function (v) { if (v > mx) mx = v; }); });
-  var st = lbNice(mx / 4) || 1; svg._top = Math.max(st, Math.ceil(mx / st) * st);
   var show = function (ev) {
     var a = at(ev); if (a.j < 0) return;
-    if (hi !== a.j) { lines.forEach(function (ln) { ln.classList.toggle('hi', +ln.getAttribute('data-i') === a.j); }); hi = a.j; }
-    var hl = svg.querySelector('.lb-ln.hi'); if (hl) svg.insertBefore(hl, guide);
-    guide.setAttribute('x1', a.x); guide.setAttribute('x2', a.x); guide.classList.add('on');
-    var r = rows[a.j], d = new Date(keys[a.i] + 'T12:00:00');
-    tip.innerHTML = lbAv(r.look) + '<span><b>' + esc(lbName(r)) + (r.me ? ' (you)' : '') + '</b>' + lbFmt(ser[a.j][a.i]) + ' XP · ' + d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }) + '</span>';
+    if (hi !== a.j) { lines.forEach(function (ln) { ln.classList.toggle('hi', +ln.getAttribute('data-i') === a.j); }); hi = a.j; svg.classList.toggle('hov', a.j !== g.me); }
+    var hl = svg.querySelector('.lb-ln.hi'); if (hl && !hl.classList.contains('me')) svg.insertBefore(hl, guide);
+    var x = g.X(a.i); guide.setAttribute('x1', x); guide.setAttribute('x2', x); guide.classList.add('on');
+    var r = rows[a.j], d = new Date(g.keys[a.i] + 'T12:00:00'), v = ser[a.j][a.i];
+    dots[0].setAttribute('cx', x); dots[0].setAttribute('cy', g.Y(v)); dots[0].style.fill = lbDark(r.look);
+    var mine = g.me >= 0 && a.j !== g.me ? ser[g.me][a.i] : null;
+    dots[1].setAttribute('cx', mine == null ? -9 : x); dots[1].setAttribute('cy', mine == null ? -9 : g.Y(mine)); if (g.me >= 0) dots[1].style.fill = lbDark(rows[g.me].look);
+    var rank = 1; ser.forEach(function (sr, k) { if (k !== a.j && (sr[a.i] || 0) > v) rank++; });
+    tip.innerHTML = lbAv(r.look) + '<span><b>' + esc(lbName(r)) + (r.me ? ' (you)' : '') + '</b>' + lbFmt(v) + ' XP · #' + rank + ' on ' + d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }) +
+      (mine != null ? '<em>You: ' + lbFmt(mine) + ' XP</em>' : '') + '</span>';
     tip.hidden = false;
-    var br = box.getBoundingClientRect(), px = ev.clientX - br.left, py = ev.clientY - br.top;
-    tip.style.left = Math.max(4, Math.min(br.width - tip.offsetWidth - 4, px + 14)) + 'px'; tip.style.top = Math.max(4, py - tip.offsetHeight - 12) + 'px';
+    var br = box.getBoundingClientRect(), sr2 = svg.getBoundingClientRect(), px = (x / g.W) * sr2.width + (sr2.left - br.left), py = (g.Y(v) / g.W) * sr2.width + (sr2.top - br.top);
+    var left = px + 14 + tip.offsetWidth > br.width - 4 ? px - 14 - tip.offsetWidth : px + 14;
+    tip.style.left = Math.max(4, left) + 'px'; tip.style.top = Math.max(4, Math.min(br.height - tip.offsetHeight - 4, py - tip.offsetHeight / 2)) + 'px';
   };
-  var hide = function () { tip.hidden = true; guide.classList.remove('on'); lines.forEach(function (ln) { ln.classList.remove('hi'); }); hi = null; };
+  var hide = function () { tip.hidden = true; guide.classList.remove('on'); svg.classList.remove('hov'); [].forEach.call(dots, function (dt) { dt.setAttribute('cx', -9); dt.setAttribute('cy', -9); }); lines.forEach(function (ln) { ln.classList.remove('hi'); }); hi = null; };
   svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show); svg.addEventListener('pointerleave', hide);
 }
 
