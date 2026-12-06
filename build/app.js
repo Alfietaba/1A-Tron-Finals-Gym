@@ -2120,7 +2120,7 @@ function examWeight(c) { var d = daysTo(c); return d == null || d < 0 ? 0.12 : 1
 function showInfIntro(mix) {
   dropBars(); leaveQuestions(); clearTimer(); run = null; exam = null;
   if (mix) CUR = null;
-  var key = mix ? 'mix' : CUR.id, saved = (G.infCfg && G.infCfg[key]) || {}, lives = !!saved.lives, rec = infRec(key);
+  var key = mix ? 'mix' : CUR.id, saved = (G.infCfg && G.infCfg[key]) || {}, lives = !!saved.lives, diff = DPREF[saved.diff] ? saved.diff : 'mix', rec = infRec(key);
   var items = mix
     ? sortedCourses().map(function (c) { var d = daysTo(c); return { id: c.id, label: c.code, sub: cdText(d), def: d == null || d >= 0, hue: c.hue }; })
     : CUR.topics.map(function (t) { return { id: t.id, label: t.name, sub: t.sec, def: !t.extra, extra: t.extra }; });
@@ -2144,6 +2144,9 @@ function showInfIntro(mix) {
     '</div></section>' +
     '<section class="block"><div class="hrow"><h2>' + (mix ? 'Courses' : 'Topics') + '</h2><button class="link" type="button" id="all">Select all</button></div><div class="chips">' + chips + '</div>' +
       '<p class="due-note" style="margin-top:.6rem">' + (mix ? 'Courses with sooner exams come up more often. Finished exams are off by default.' : 'Among questions at the same stage, weak topics come up more often.' + (items.some(function (it) { return it.extra; }) ? ' Bonus topics are not on the midterm, so they are off by default.' : '')) + '</p></section>' +
+    '<section class="block"><h2>Difficulty</h2><div class="dseg" role="group" aria-label="Difficulty to focus on">' + Object.keys(DPREF).map(function (k) {
+      return '<button type="button" data-diff="' + k + '" aria-pressed="' + (diff === k) + '">' + dprefIcon(k) + '<b>' + DPREF[k].label + '</b><span class="n" data-dn="' + k + '"></span></button>';
+    }).join('') + '</div><p class="due-note" id="dnote" style="margin-top:.6rem"></p></section>' +
     '<section class="block"><div class="recs"><div class="stat"><span class="lab">Best streak</span><div class="big-n">' + rec.st + '</div></div><div class="stat"><span class="lab">3-lives best</span><div class="big-n">' + rec.lv + '</div></div><div class="stat"><span class="lab">Answered</span><div class="big-n">' + rec.n + '</div></div></div></section>' +
     '<div class="cta" style="margin-top:1.2rem"><button class="btn big inf" type="button" id="go"><span class="bl">' + infIcon() + 'Start</span><small id="go-s"></small></button></div>';
   function paint() {
@@ -2151,22 +2154,47 @@ function showInfIntro(mix) {
     app.querySelectorAll('[data-sel]').forEach(function (b) { b.setAttribute('aria-pressed', String(!!sel[b.getAttribute('data-sel')])); });
     var n = items.filter(function (it) { return sel[it.id]; }).length;
     document.getElementById('go').disabled = !n;
-    document.getElementById('go-s').textContent = (lives ? '3 lives' : 'endless') + ' · ' + (n === items.length ? 'all ' + (mix ? 'courses' : 'topics') : n + ' ' + (mix ? 'course' : 'topic') + (n === 1 ? '' : 's'));
+    document.getElementById('go-s').textContent = (lives ? '3 lives' : 'endless') + ' · ' + (n === items.length ? 'all ' + (mix ? 'courses' : 'topics') : n + ' ' + (mix ? 'course' : 'topic') + (n === 1 ? '' : 's')) + (diff === 'mix' ? '' : ' · ' + DPREF[diff].label.toLowerCase() + ' first');
+    /* how many questions of each level the picked topics hold */
+    var cnt = { mix: 0, easy: 0, med: 0, hard: 0 };
+    (mix ? COURSES.filter(function (c) { return sel[c.id]; }).map(function (c) { return { c: c, tops: c.topics.filter(function (t) { return !t.extra; }).map(function (t) { return t.id; }) }; })
+      : [{ c: CUR, tops: items.filter(function (it) { return sel[it.id]; }).map(function (it) { return it.id; }) }]).forEach(function (P) {
+      P.c.Q.forEach(function (q) { if (P.tops.indexOf(q.t) < 0) return; cnt.mix++; Object.keys(DPREF).forEach(function (k) { if (k !== 'mix' && dprefOK(q.d || 3, k)) cnt[k]++; }); });
+    });
+    app.querySelectorAll('[data-diff]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-diff') === diff)); });
+    app.querySelectorAll('[data-dn]').forEach(function (e) { e.innerHTML = cnt[e.getAttribute('data-dn')] + '<span class="nq"> questions</span>'; });
+    document.getElementById('dnote').innerHTML = DPREF[diff].note;
   }
   paint();
   app.querySelectorAll('[data-mode]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); lives = b.getAttribute('data-mode') === '1'; paint(); }); });
   app.querySelectorAll('[data-sel]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); var id = b.getAttribute('data-sel'); sel[id] = !sel[id]; paint(); }); });
+  app.querySelectorAll('[data-diff]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); diff = b.getAttribute('data-diff'); paint(); }); });
   document.getElementById('all').addEventListener('click', function () { Snd.tap(); var allOn = items.every(function (it) { return sel[it.id]; }); items.forEach(function (it) { sel[it.id] = !allOn; }); paint(); });
   function back() { if (mix) showGym(); else showHome(); }
   document.getElementById('back0').addEventListener('click', back);
   document.getElementById('go').addEventListener('click', function () {
-    var cfg = { key: key, mix: mix, lives: lives, sel: items.filter(function (it) { return sel[it.id]; }).map(function (it) { return it.id; }) };
-    G.infCfg = G.infCfg || {}; G.infCfg[key] = { lives: lives, sel: cfg.sel }; save();
+    var cfg = { key: key, mix: mix, lives: lives, diff: diff, sel: items.filter(function (it) { return sel[it.id]; }).map(function (it) { return it.id; }) };
+    G.infCfg = G.infCfg || {}; G.infCfg[key] = { lives: lives, sel: cfg.sel, diff: diff }; save();
     startInf(cfg);
   });
   window.scrollTo(0, 0);
 }
 
+/* ---------- difficulty focus in Infinite mode ----------
+   Picking a level makes questions at that level come up DPREF_P of the time, still in the usual order (new, missed,
+   least known, mastered). Once every question at that level in the picked topics is mastered, everything comes up as usual. */
+var DPREF_P = 0.8;
+var DPREF = {
+  mix: { label: 'Mixed', note: 'Every level, as usual.' },
+  easy: { label: 'Easy', note: '<b>Very easy and easy</b> questions come up about 4 times in 5, until you\'ve mastered all of them. Good for warming up or a topic you\'ve just started.' },
+  med: { label: 'Medium', note: '<b>Medium</b> questions come up about 4 times in 5, until you\'ve mastered all of them.' },
+  hard: { label: 'Hard', note: '<b>Hard</b> questions (the longest, exam-style ones) come up about 4 times in 5, until you\'ve mastered all of them. Good in the last days before an exam.' }
+};
+function dprefOK(d, k) { return k === 'easy' ? d <= 2 : k === 'med' ? d === 3 : k === 'hard' ? d === 4 : true; }
+function dprefIcon(k) {
+  var on = { mix: 4, easy: 2, med: 3, hard: 4 }[k], cls = { mix: '', easy: ' d2', med: ' d3', hard: ' d4' }[k];
+  return '<i class="dif' + cls + (k === 'mix' ? ' all' : '') + '" aria-hidden="true"><i>' + [1, 2, 3, 4].map(function (j) { return '<b' + (j <= on ? ' class="on"' : '') + '></b>'; }).join('') + '</i></i>';
+}
 function startInf(cfg) {
   Snd.init();
   var home = cfg.mix ? null : CUR;
@@ -2252,9 +2280,16 @@ function infPick() {
   CUR = c;
   var recent = {}; run.recent.forEach(function (id) { recent[id] = 1; });
   var bank = c.Q.filter(function (q) { return P.tops.indexOf(q.t) >= 0 && !recent[q.id]; });
-  var gens = (c.gens || []).filter(function (g) { return P.tops.indexOf(g.t) >= 0 && infGenOK(c, g.t); });
+  var gens = (c.gens || []).filter(function (g) { return P.tops.indexOf(g.t) >= 0 && infGenOK(c, g.t); }), mixIn = 1 / 3;
+  var dp = run.cfg.diff;
+  if (dp && dp !== 'mix') {   /* a difficulty focus: most of the time, only that level, while some of it isn't mastered */
+    var focus = Math.random() < DPREF_P, pb = bank.filter(function (q) { return dprefOK(q.d || 3, dp); });
+    if (focus && pb.some(function (q) { return infTier(c, q) < 5; })) bank = pb;
+    var pg = gens.filter(function (g) { return dprefOK(g.d || 3, dp); });
+    if (focus) { if (pg.length) gens = pg; else mixIn = 0; }   /* generated questions count as medium */
+  }
   /* with the setting on, generated questions mix in from the start, about one in three */
-  if (G.infGen && gens.length && Math.random() < 1 / 3) { var g0 = genItem(c, gens, false); if (g0) return g0; }
+  if (G.infGen && gens.length && Math.random() < mixIn) { var g0 = genItem(c, gens, false); if (g0) return g0; }
   var tiers = [[], [], [], [], [], []];
   bank.forEach(function (q) { tiers[infTier(c, q)].push(q); });
   for (var k = 0; k < 5; k++) if (tiers[k].length) return { c: c, q: infFrom(c, tiers[k]) };
@@ -2415,7 +2450,7 @@ function finishInf() {
   var label = cfg.mix ? 'All courses' : r.home.code;
   app.removeAttribute('data-v');
   app.innerHTML =
-    '<div class="sum-top"><p class="eyebrow">' + label + ' · Infinite · ' + (cfg.lives ? (r.over ? 'Out of lives' : '3 lives') : 'Endless') + '</p><div class="score" id="acc">0</div><p class="muted">correct · ' + acc + '% of ' + r.n + ' answered</p>' +
+    '<div class="sum-top"><p class="eyebrow">' + label + ' · Infinite · ' + (cfg.diff && cfg.diff !== 'mix' ? DPREF[cfg.diff].label + ' first · ' : '') + (cfg.lives ? (r.over ? 'Out of lives' : '3 lives') : 'Endless') + '</p><div class="score" id="acc">0</div><p class="muted">correct · ' + acc + '% of ' + r.n + ' answered</p>' +
       (newSt || newLv ? '<p class="newrec">' + (newSt ? 'New best streak: ' + r.best : '') + (newSt && newLv ? ' · ' : '') + (newLv ? 'New 3-lives record: ' + r.ok : '') + '</p>' : '') + '</div>' +
     '<div class="kpis"><div class="stat"><span class="lab">Best streak</span><div class="big-n">' + r.best + '</div></div><div class="stat"><span class="lab">XP earned</span><div class="big-n" id="kxp">0</div></div><div class="stat"><span class="lab">All-time best</span><div class="big-n">' + (cfg.lives ? R.lv : R.st) + '</div><div class="muted" style="font-size:.75rem">' + (cfg.lives ? '3-lives score' : 'streak') + '</div></div></div>' +
     '<section class="block"><h2>By topic</h2><div class="brk">' + brk + '</div></section>' +

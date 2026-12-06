@@ -636,6 +636,15 @@ svg.dg { display: block; max-width: 100%; height: auto; margin: .7rem auto; colo
 .seg b { font-family: var(--font-display); font-weight: 500; display: inline-flex; align-items: center; gap: .15rem; }
 .seg span { font-size: .86rem; color: var(--muted); line-height: 1.35; }
 .seg .heart { width: 1rem; height: 1rem; }
+.dseg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.dseg button { background: var(--surface); border: 2px solid var(--rule); border-radius: .85rem; padding: .65rem .4rem .6rem; cursor: pointer; display: grid; justify-items: center; gap: .2rem; color: var(--ink); }
+.dseg button[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); box-shadow: 0 3px 0 var(--brand); }
+.dseg button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.dseg b { font-family: var(--font-display); font-weight: 500; }
+.dseg .n { font-size: .74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .dseg .nq { display: none; } .dseg { gap: .4rem; } }
+.dseg .dif { margin: 0; } .dseg .dif > i { height: 1.05rem; gap: 3px; } .dseg .dif b { width: 4px; border-radius: 1.5px; }
+.dseg .dif.all b.on:nth-child(1) { background: var(--d1); } .dseg .dif.all b.on:nth-child(2) { background: var(--d2); } .dseg .dif.all b.on:nth-child(3) { background: var(--d3); } .dseg .dif.all b.on:nth-child(4) { background: var(--d4); }
 .hrow { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; }
 .hrow .link { padding: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: .45rem; }
