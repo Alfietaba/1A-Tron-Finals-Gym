@@ -551,7 +551,18 @@ else
   'Choose drive',
   'Work out rate first, then go down the chain.',
   'rate = 600 / 20 = 30 km/day. The fly test is false. 30 ≥ 40 is false. The country is not CAN, so the last else runs: under 40 km/day in the US means drive.'),
-mc('c2-16', 'c2', 'In the transport program, Carol stores the trip as ' + K`int dist = 1501, days = 2;` + ' and computes ' + K`double rate = dist / days;` + ' The trip is in the US. What happens?',
+mc('c2-16', 'c2', 'Carol picks transport by country, distance and trip length, and her rule is to fly when the trip works out to more than 750 km a day. She stores a 1501 km, 2-day trip in the US as ints:' + C`
+string country = "US";
+int dist = 1501, days = 2;
+double rate = dist / days;
+if ((country != "CAN" && country != "US") || dist > 2000 || rate > 750)
+    cout << "Choose fly";
+else if (rate >= 40)
+    cout << "Choose drive";
+else if (country == "CAN")
+    cout << "Choose bike";
+else
+    cout << "Choose drive";` + 'What happens?',
   ['It prints Choose drive, but the rule says fly', 'It prints Choose fly, which is right', 'It does not compile, because an int is stored in a double', 'It prints Choose bike'], 0,
   'dist / days is int division: 1501 / 2 = 750, not 750.5. The test rate > 750 is then false, so the program says drive even though the real rate is over 750 km/day. Write dist / (double)days, or store dist as a double.'),
 mc('c2-17', 'c2', 'After a ride under 15 km Carol gets no ice cream. Otherwise she gets chocolate on Saturday, raspberry after more than 30 km, and strawberry for anything else. For which input does this code print Raspberry?' + C`
@@ -664,7 +675,16 @@ cout << squares << " " << total;`,
   '10 1023',
   'After k squares the total is 2^k − 1.',
   'Totals: 1, 3, 7, 15, …, 511 after 9 squares (still under 1000), then 1023 after 10. Stop: 10 squares, 1023 grains.'),
-mc('c3-21', 'c3', 'The rice program is rewritten with ' + K`int total, onSquare` + ' and a target of 1,000,000,000,000 grains. What goes wrong?',
+mc('c3-21', 'c3', 'The chess rice problem: 1 grain on square 1, 2 on square 2, 4 on square 3, doubling each time. This version uses int and a target of 1,000,000,000,000 grains:' + C`
+int squares = 0;
+int onSquare = 1, total = 0;
+while (total < 1000000000000)
+{
+    total += onSquare;
+    onSquare *= 2;
+    squares++;
+}
+cout << squares << " " << total;` + 'What goes wrong?',
   ['An int holds at most about 2.1 billion, so the total overflows', 'Nothing: it prints 40, the number of squares needed', 'It does not compile, because the number has too many digits', 'The loop runs zero times, because the target is too large to compare'], 0,
   'A 32-bit int tops out at 2,147,483,647. The total passes that around square 31 and overflows, so it never reaches 10^12. This is why the textbook asks you to "check what happens". Use long long, which goes up to about 9.2 × 10^18.'),
 txt('c3-22', 'c3', 'Restaurant inventory: fries (dish 1) cost $1, hummus (2) $2, cake (3) $3, and tax is 13%. Stock is 2 of each here, to keep the trace short. numbers.txt holds the orders ' + K`1 3 7 3 2 1` + '. ' + W + C`
@@ -710,7 +730,15 @@ multi('c3-24', 'c3', 'A robot file has one record per line: an angle turned coun
   { ask: 'What are the final coordinates (x, y)?', ans: '(-3,7)', labels: ['x', 'y'], hint: 'The angles add up. Keep a running heading.', why: 'Heading 90°: move up 2 to (0, 2). Heading 180°: move left 3 to (−3, 2). Heading 450°, the same as 90°: move up 5 to (−3, 7).' },
   { ask: 'Which way is it facing at the end, in degrees from the +x axis (0 to 360)?', ans: '90', hint: 'Add all the turns and reduce mod 360.', why: '90 + 90 + 270 = 450, and 450 − 360 = 90°.' }
 ]),
-mc('c3-25', 'c3', 'In the robot file program, angle and dist are read from each line, and heading, x and y start at 0. Which loop body tracks the position correctly?',
+mc('c3-25', 'c3', 'A robot file has one record per line: an angle turned counter-clockwise (degrees), then a distance driven (m). The robot starts at (0, 0) facing the +x axis. The program reads it like this:' + C`
+const double PI = 3.14159265358979;
+ifstream fin("robot.txt");
+double angle, dist, heading = 0, x = 0, y = 0;
+while (fin >> angle >> dist)
+{
+    // loop body goes here
+}
+cout << x << " " << y;` + 'Which loop body tracks the position correctly?',
   [K`heading += angle; x += dist * cos(heading * PI / 180); y += dist * sin(heading * PI / 180);`,
    K`x += dist * cos(angle * PI / 180); y += dist * sin(angle * PI / 180);`,
    K`heading += angle; x += dist * cos(heading); y += dist * sin(heading);`,
@@ -849,7 +877,26 @@ fin.close();`,
   'Cambridge GRN 4.2 Waterloo NDP 1.5',
   'The trend is February minus January. Find the largest in each riding.',
   'Cambridge: LIB −5.1, GRN +4.2, PC +1.2, so GRN 4.2. Waterloo: NDP +1.5, PC −0.7, so NDP 1.5. best resets to −100 for each riding.', { test: { file: 'Cambridge 3 LIB 20.7 15.6 GRN 8.7 12.9 PC 37.0 38.2\nWaterloo 2 NDP 25.5 27.0 PC 30.1 29.4\n' } }),
-mc('c3-34', 'c3', 'In the poll program, a classmate starts each riding with ' + K`double best = 0;` + ' What goes wrong for a riding where every party\'s trend is negative?',
+mc('c3-34', 'c3', 'Election poll. Each line of numbers.txt is a riding, the number of parties, then each party with its January and February percentages. The program prints the party with the best trend (February minus January) in each riding, but a classmate starts each riding with ' + K`double best = 0;` + C`
+ifstream fin("numbers.txt");
+string riding, party, bestParty;
+int k;
+double jan, feb;
+while (fin >> riding >> k)
+{
+    double best = 0;
+    for (int i = 0; i < k; i++)
+    {
+        fin >> party >> jan >> feb;
+        if (feb - jan > best)
+        {
+            best = feb - jan;
+            bestParty = party;
+        }
+    }
+    cout << riding << " " << bestParty << " " << best << " ";
+}
+fin.close();` + 'What goes wrong for a riding where every party\'s trend is negative?',
   ['No trend beats 0, so the riding keeps the previous winner and 0 is printed', 'It prints the party with the smallest drop, which is exactly what the question asks for', 'It does not compile, because best is redeclared inside the loop', 'The inner loop is skipped, so that riding is never printed'], 0,
   'With best = 0, a trend of −0.7 never counts as larger, so nothing is updated. Start below any possible trend (like −100), or set best from the first party read.'),
 mc('c3-35', 'c3', 'You do not know how many integers are in the file. Which loop prints every one of them?',
@@ -1059,13 +1106,13 @@ order('c5-13', 'c5', 'Build a function that waits until the touch sensor has bee
   ['    if (TouchLED10.pressing())\n    {}', '    while (TouchLED10.pressing() && !TouchLED10.pressing())\n    {}'],
   'First wait while it is NOT pressed, then wait while it IS pressed. When the second loop ends the finger has come off: one full tap.',
   { code: true, label: 'Your code, top to bottom' }),
-mc('c5-14', 'c5', 'Beet juice driveway. Part (b) asks for an issue that may make the plan fail, other than sensor or motor accuracy, a failing component, a low battery or poorly written code. Which answer earns the mark?',
+mc('c5-14', 'c5', 'Past-exam robot design question: a VEX robot spreads beet juice to melt the ice on an 8 m driveway, crossing it back and forth in 1 m steps and using its optical sensor to find the green artificial turf on each side. Part (b) asks for an issue that may make the plan fail, other than sensor or motor accuracy, a failing component, a low battery or poorly written code. Which answer earns the mark?',
   ['Snow may hide the green turf, so the robot never detects the edge', 'The battery may run out halfway down the 8 m driveway', 'The encoders may drift, so each 1 m step comes out a little bit short of 1 m', 'I might forget to reset the encoder at the start of each pass'], 0,
   'The issue must come from the situation itself. The other three are exactly the excluded categories: battery, accuracy and code. Other good answers: the wheels slip on ice, or a parked car blocks the path.'),
-mc('c5-15', 'c5', 'Hallway washer robot. Part (a) asks you to state an assumption. Which is a sensible one?',
+mc('c5-15', 'c5', 'Past-exam robot design question: a VEX robot washes the office hallway floor. After a tap it makes up to 3 washing passes along the hallway, stopping early if the washer needs refilling, then drives back to the office. Part (a) asks you to state an assumption. Which is a sensible one?',
   ['Nobody walks through the hallway while the robot is washing', 'The washer might run out of water before the third pass', 'The wet floor may make the wheels slip on the way back', 'My code will have no bugs, so the robot follows the plan exactly'], 0,
   'An assumption is a condition you take as true so the plan can work. Running out of water and slipping are issues (things that could make it fail). Assuming bug-free code is not about the situation.'),
-mc('c5-16', 'c5', 'The washer robot repeats passes until 3 passes are done OR the washer needs refilling (' + K`Volume.fill()` + ' returns 1). pass starts at 0. Which loop header is right?',
+mc('c5-16', 'c5', 'A VEX robot washes the office hallway floor in passes. It repeats passes until 3 passes are done OR the washer needs refilling (' + K`Volume.fill()` + ' returns 1). pass starts at 0. Which loop header is right?',
   [K`while (pass < 3 && Volume.fill() == 0)`, K`while (pass < 3 || Volume.fill() == 0)`, K`while (pass <= 3 && Volume.fill() == 1)`, K`while (!(pass < 3) && Volume.fill() == 0)`], 0,
   'Stop when (3 passes done) OR (refill needed). Keep going while NOT that, which by De Morgan is (fewer than 3 passes) AND (no refill needed). With || it would keep washing with an empty tank.'),
 order('c5-17', 'c5', 'Build main for the hallway washer: wait for a tap, then do up to 3 passes, stopping early if the washer needs refilling, then go back to the office. washPass(), waitForTap() and returnToOffice() are already written. Some tiles are decoys.',
@@ -1115,7 +1162,14 @@ LeftMotor.stop();
 RightMotor.stop();`,
   [K`if (Bumper8.pressing())`, K`if (Optical3.brightness() <= 75 && !Bumper8.pressing())`, K`while (Bumper8.pressing())`, 'It cannot tell which condition ended the loop'], 0,
   'The loop ends when either condition changes. Test one of them again with an if: if the bumper is pressed, it reached the edge, so turn around and return. The loop condition itself is always false once the loop has ended.'),
-mc('c5-22', 'c5', 'The plant robot hit the far edge and must return to where it started. Why read ' + K`LeftMotor.position(degrees)` + ' right after it stops, before turning around?',
+mc('c5-22', 'c5', 'The plant robot drives forward until it finds a bright spot or hits the far edge:' + C`
+LeftMotor.setPosition(0, degrees);
+LeftMotor.spin(forward, 30, percent);
+RightMotor.spin(forward, 30, percent);
+while (Optical3.brightness() <= 75 && !Bumper8.pressing())
+{}
+LeftMotor.stop();
+RightMotor.stop();` + 'It hit the far edge, so it must return to where it started. Why read ' + K`LeftMotor.position(degrees)` + ' right after it stops, before turning around?',
   ['To know how far it drove, so it can drive the same distance back', 'To reset the encoder to zero before the robot turns around to come back', 'To check that the motor is still connected and turning', 'To measure the angle of the turn it is about to make'], 0,
   'The distance out is not known in advance, because it depends on when the bumper was hit. Save the encoder reading in a variable, turn 180°, reset, and drive until the encoder reaches the saved value.'),
 order('c5-23', 'c5', 'Dinosaur prints: until 30 minutes have passed or green is seen, drive 5 s, make a print, move the foot to the other side, and turn 45° if something is closer than 1000 mm. driveTime, makePrint, moveFoot and rotateRobot are written. Some tiles are decoys.',
@@ -1141,7 +1195,7 @@ order('c5-25', 'c5', 'The beet juice valve opens with juiceMotor at 50% forward 
   ['    wait(2, msec);', '    if (!open)\n        juiceMotor.spin(forward, 50, percent);'],
   'A parameter picks the direction, and the timing is shared, so it comes after the if-else. One function with a parameter is what part (c) asks for, instead of two nearly identical functions.',
   { code: true, label: 'Your code, top to bottom' }),
-mc('c5-26', 'c5', 'The driveway has green artificial turf on each side. The robot crosses the driveway "until it reaches the other side". Which loop does that?',
+mc('c5-26', 'c5', 'A VEX robot crosses a driveway that has green artificial turf on each side. It starts on the driveway with its optical sensor facing down and its motors already running, and must keep going "until it reaches the other side". Which loop does that?',
   [K`while (Optical3.color() != green) {}`, K`while (Optical3.color() == green) {}`, K`if (Optical3.color() != green) {}`, K`while (Distance7.objectDistance(mm) < 200) {}`], 0,
   'Start the motors, then wait while the sensor does NOT see green. The loop ends on reaching the turf, then stop. Looping while it IS green would end immediately, since the robot starts on the driveway.'),
 
@@ -2242,7 +2296,15 @@ int main()
   'Rex 5 10',
   'p->x means (*p).x: the x member of the struct p points to.',
   'p points at a, so p->x += 4 makes a.x = 5, and (*p).y = 5 × 2 = 10 sets a.y. The arrow is shorthand for dereference-then-dot. The brackets in (*p).y matter, because . binds tighter than *.'),
-mc('c10-5', 'c10', K`Song s("Hey", 200);` + ' and ' + K`Song * p = &s;` + ' Which line calls getTitle on s through p?',
+mc('c10-5', 'c10', 'Using this class:' + C`
+class Song
+{
+    string title;
+    int seconds;
+public:
+    Song(string t, int s) { title = t; seconds = s; }
+    string getTitle() const { return title; }
+};` + K`Song s("Hey", 200);` + ' and ' + K`Song * p = &s;` + ' Which line calls getTitle on s through p?',
   [K`cout << p->getTitle();`, K`cout << p.getTitle();`, K`cout << *p.getTitle();`, K`cout << &p->getTitle();`], 0,
   'With a pointer to an object, use -> to reach its members. p.getTitle() fails because p is a pointer, not a Song. *p.getTitle() means *(p.getTitle()) since . goes first, so it fails too. (*p).getTitle() would also work.',
   { test: { code: 'class Song\n{\n    string title;\n    int seconds;\npublic:\n    Song(string t, int s) { title = t; seconds = s; }\n    string getTitle() const { return title; }\n};\nint main()\n{\n    Song s("Hey", 200);\n    Song * p = &s;\n    cout << p->getTitle();\n    return 0;\n}', out: 'Hey' } }),
