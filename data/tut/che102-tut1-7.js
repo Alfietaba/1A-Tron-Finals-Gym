@@ -220,10 +220,10 @@ multi('tu7-5', 'h16', 'Styrene ($C8H8$) is made from ethylbenzene ($C8H10$). The
   { ask: 'What is the mole fraction of styrene in the liquid? Give 3 significant figures.', ans: '0.385', sf: 3,
     hint: 'Basis 100 g of liquid. M(C₈H₈) = 104.15, M(C₈H₁₀) = 106.17 g/mol.',
     why: '38 / 104.15 = 0.3649 mol styrene, 62 / 106.17 = 0.5840 mol ethylbenzene. x = 0.3649 / 0.9489 = 0.385.' },
-  { ask: 'What is the mole fraction of styrene in the vapour? Give 2 significant figures.', ans: '0.32', sf: 2,
+  { ask: 'What is the mole fraction of styrene in the vapour? Give 2 significant figures.', ans: '0.32', sf: 2, tol: 0.035,
     hint: 'P<sub>i</sub> = x<sub>i</sub>P<sub>i</sub><sup>vap</sup>, then y<sub>i</sub> = P<sub>i</sub> / P<sub>total</sub>.',
     why: 'P(styrene) = 0.3845 × 134 = 51.5 mmHg. P(ethylbenzene) = 0.6155 × 182 = 112.0 mmHg. y = 51.5 / 163.5 = 0.315, so 0.32. (0.31 is also accepted.)' },
-  { ask: 'What is the mole fraction of ethylbenzene in the vapour? Give 2 significant figures.', ans: '0.68', sf: 2,
+  { ask: 'What is the mole fraction of ethylbenzene in the vapour? Give 2 significant figures.', ans: '0.68', sf: 2, tol: 0.015,
     hint: 'The vapour has only two components.',
     why: 'y = 112.0 / 163.5 = 0.685, so 0.68 (1 − 0.315). 0.69 is also accepted.' }
 ], 'C'),

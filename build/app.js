@@ -135,6 +135,23 @@ function sigFigs(str) {
 }
 var LIMV = { inf: Infinity, '+inf': Infinity, infinity: Infinity, '∞': Infinity, '+∞': Infinity, '-inf': -Infinity, '-infinity': -Infinity, '-∞': -Infinity, dne: 'dne', 'doesnotexist': 'dne' };
 function normLim(v) { return String(v).toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-'); }
+/* size of one step in the last significant digit of v when it has n sig figs (0.01 for 0.18 with 2) */
+function sfUlp(v, n) { return v && n > 0 ? Math.pow(10, Math.floor(Math.log10(Math.abs(v))) - n + 1) : 0; }
+/* the key's last-digit step, from the sig figs the question asks for (none asked: 0, so only the percentage counts) */
+function keyUlp(sf, v) { return sf ? sfUlp(v, sf) : 0; }
+/* within tol (a fraction, 0.01 = 1%) of the key; or rounds to the key at the key's precision (0.133 for a 2-sig-fig 0.13,
+   which then loses half for its sig figs); or, given with fewer sig figs than asked, equal to the key rounded that far
+   (0.18 for a 3-sig-fig 0.178, also half credit) */
+function nearRel(val, key, tol, sf, rawCell) {
+  function ok(a, b) { return Math.abs(a - b) <= (tol + 1e-12) * Math.abs(b); }
+  if (!isFinite(val)) return false;
+  if (ok(val, key) || (key === 0 && val === 0)) return true;
+  var u = keyUlp(sf, key);
+  if (u && ok(Math.round(val / u) * u, key)) return true;
+  var n = sf ? sigFigs(rawCell) : -1;
+  if (n > 0 && n < sf) { var w = sfUlp(key, n); return ok(val, Math.round(key / w) * w); }
+  return false;
+}
 /* returns 1 (right), 0.5 (right value, wrong sig figs) or 0 */
 function gradePart(p, raw) {
   if (!raw || !raw.length) return 0;
@@ -157,10 +174,11 @@ function gradePart(p, raw) {
   var S = p._S || (p._S = structOf(p.ans));
   var exp = [].concat.apply([], S.rows).map(function (c) { return evalExpr(c); });
   if (raw.length !== exp.length) return 0;
+  var rel = CUR && CUR.tol;   /* a course-wide tolerance (CHE 102) is a percentage of the answer, however small the answer is */
   for (var j = 0; j < exp.length; j++) {
     var val;
     try { val = evalExpr(raw[j]); } catch (er3) { return 0; }
-    if (!(Math.abs(val - exp[j]) <= tol * Math.max(1, Math.abs(exp[j])))) return 0;
+    if (rel ? !nearRel(val, exp[j], tol, p.sf, raw[j]) : !(Math.abs(val - exp[j]) <= tol * Math.max(1, Math.abs(exp[j])))) return 0;
   }
   if (p.sf && sigFigs(raw[0]) !== p.sf) return 0.5;
   return 1;

@@ -62,7 +62,7 @@ Send Alfie a song or feedback: in Settings, flip the envelope to Song rec or Fee
 - **Stuck on a whole unit?** Every topic has an "I don't understand this unit" button with a few YouTube videos that explain it (280 in total, each one found by search), then a one-tap drill to practise while it's fresh.
 - **The formula sheet sits beside the question,** like it does on the exam.
 - **Real working, not just bubbles:**
-  - numeric answers with significant-figure checking (the right value with the wrong sig figs earns half credit)
+  - numeric answers with significant-figure checking (the right value with the wrong sig figs earns half credit). CHE 102 answers count within 1% of the key however small they are, or if they round to the key at the sig figs asked, so 0.168 doesn't pass for 0.178 and 1.6E-4 doesn't pass for 2.0E-4
   - vectors and matrices
   - proofs built from tiles, including some wrong tiles
   - tracing C++ output
