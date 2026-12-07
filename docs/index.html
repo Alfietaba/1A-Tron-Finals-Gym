@@ -9249,11 +9249,12 @@ function TUT(courseId, topics, questions) {
   questions.forEach(function (q) { if (c.offQ && c.offQ[q.id]) return; q.tut = true; c.Q.push(q); });   /* c.offQ: ids the course has switched off */
 }
 
-/* TUT_NEXT(courseId, n, topicIds): the course page highlights the topics that the next tutorial
-   (number n) covers. Move it on after each tutorial; it switches off with the rest after the final. */
-function TUT_NEXT(courseId, n, topics) {
+/* TUT_NEXT(courseId, n, topicIds, until): the course page highlights the topics that the next tutorial
+   (number n) covers. Move it on after each tutorial; it switches off with the rest after the final,
+   or after the day `until` (the tutorial's last session, YYYY-MM-DD) if one is given. */
+function TUT_NEXT(courseId, n, topics, until) {
   var c = COURSES.filter(function (x) { return x.id === courseId; })[0];
-  if (!c || !tutOpen(c)) return;
+  if (!c || !tutOpen(c) || (until && Date.now() > new Date(until + 'T23:59:59').getTime())) return;
   c.nextTut = { n: n, topics: topics };
 }
 
@@ -9595,6 +9596,86 @@ multi('tu9-7', 'h19', '2A(g) ⇌ B(g) has K<sub>c</sub> = 45.46 at 600. K. At eq
     why: 'P<sub>A</sub> = 9.86 − 2(1.39) = 7.08 bar, so P<sub>total</sub> = 45.69 + 7.08 = 53 bar.' }
 ])
 
+]);
+
+/* ================= CHE 102 · Unit 6 electrochemistry: lecture examples and concept checks (Fall 2026, section 008) ================= */
+TUT('che102', null, [
+
+mc('ux6-1', 'h21', 'What is the oxidation state of Fe in Fe<sub>3</sub>O<sub>4</sub>?',
+  ['+8/3', '+3', '+2', '+4'], 0,
+  'Four O at −2 give −8, so the three Fe add to +8 and the average is +8/3. It is a mix of Fe²⁺ and Fe³⁺ (one Fe²⁺ and two Fe³⁺), so a fractional average oxidation state is fine.'),
+mc('ux6-2', 'h21', 'Is As<sub>2</sub>O<sub>3</sub>(s) + NO<sub>3</sub>⁻(aq) → H<sub>3</sub>AsO<sub>4</sub>(aq) + NO(g) a redox reaction, and what happens to nitrogen?',
+  ['Yes: N goes from +5 to +2, so nitrogen is reduced', 'Yes: N goes from +2 to +5, so nitrogen is oxidized', 'Yes, but nitrogen is neither oxidized nor reduced', 'No: no oxidation state changes'], 0,
+  'In NO₃⁻, N is +5; in NO it is +2, so N gains electrons and is reduced. Arsenic goes from +3 (As₂O₃) to +5 (H₃AsO₄), so it is oxidized.'),
+mc('ux6-3', 'h21', 'Is SiCl<sub>4</sub>(aq) + H<sub>2</sub>O(l) → SiO<sub>2</sub>(s) + HCl(aq) a redox reaction?',
+  ['No: Si stays +4, Cl stays −1, H stays +1 and O stays −2', 'Yes: chlorine is oxidized', 'Yes: chlorine is reduced', 'Yes: silicon is oxidized from +2 to +4'], 0,
+  'Assign every oxidation state on both sides: Si +4, Cl −1, H +1, O −2 throughout. Nothing changes, so no electrons move: it is not redox (it is a hydrolysis).'),
+multi('ux6-4', 'h22', 'A galvanic cell has a zinc anode in Zn(NO<sub>3</sub>)<sub>2</sub>(aq) and a platinum cathode in NaCl(aq) with Cl<sub>2</sub>(g) bubbling at 1 atm and 25 °C, joined by a salt bridge. The cell reaction is Zn(s) + Cl<sub>2</sub>(g) → Zn²⁺(aq) + 2 Cl⁻(aq). A current of 0.80 A flows for 25 minutes.', [
+  { ask: 'How much charge passes through the circuit, in C? Give 2 significant figures, like 1.2E3.', ans: '1.2E3', sf: 2, unit: 'C',
+    hint: 'Q = It, with t in seconds.', why: 'Q = 0.80 A × 1500 s = 1200 C = 1.2 × 10³ C.' },
+  { ask: 'How many moles of electrons is that? Give 2 significant figures.', ans: '0.012', sf: 2, unit: 'mol',
+    hint: 'Divide by Faraday\'s constant, 96485 C/mol.', why: '1200 / 96485 = 0.0124 mol e⁻.' },
+  { ask: 'By how much does the mass of the zinc electrode change, in g? (It dissolves, so the mass goes down.) Give 2 significant figures.', ans: '0.41', sf: 2, unit: 'g',
+    hint: 'Zn → Zn²⁺ + 2 e⁻.', why: '0.01244 mol e⁻ ÷ 2 = 0.006219 mol Zn × 65.38 g/mol = 0.41 g lost.' },
+  { ask: 'What volume of Cl<sub>2</sub> is consumed at 1 atm and 25 °C, in L? Give 2 significant figures.', ans: '0.15', sf: 2, unit: 'L',
+    hint: 'Cl₂ + 2 e⁻ → 2 Cl⁻, then V = nRT/P with R = 0.08206 L·atm/(mol·K).', why: '0.006219 mol Cl₂ × 0.08206 × 298.15 / 1 atm = 0.15 L, consumed at the cathode.' }
+], 'C'),
+mc('ux6-5', 'h21', 'A copper strip is put into AgNO<sub>3</sub>(aq) and another into Zn(NO<sub>3</sub>)<sub>2</sub>(aq). (Ag⁺|Ag: +0.800 V, Cu²⁺|Cu: +0.340 V, Zn²⁺|Zn: −0.763 V.) What happens?',
+  ['In AgNO₃, Cu dissolves (the solution turns blue) and Ag plates out; nothing happens in Zn(NO₃)₂', 'In Zn(NO₃)₂, Cu dissolves and Zn plates out; nothing happens in AgNO₃', 'Cu dissolves in both solutions', 'Nothing happens in either: copper is a metal, so it is never oxidized'], 0,
+  'Silver has a higher reduction potential than copper, so Ag⁺ is reduced and Cu is oxidized: E°<sub>cell</sub> = 0.800 − 0.340 = +0.460 V. Zinc is lower than copper, so Cu cannot reduce Zn²⁺ (E°<sub>cell</sub> = −1.103 V).'),
+multi('ux6-6', 'h21', 'One half-cell is a zinc strip in 1.0 m Zn(NO<sub>3</sub>)<sub>2</sub>; the other is solid indium on graphite in 1.0 m In(NO<sub>3</sub>)<sub>3</sub>. Indium plates out as the cell runs, and the initial voltage is 0.425 V at 25 °C. (Zn²⁺|Zn: −0.763 V)', [
+  { ask: 'In the balanced overall reaction with the smallest whole numbers, what is the coefficient of Zn?', ans: '3',
+    hint: 'Indium plates out, so In³⁺ + 3 e⁻ → In is the cathode. Zn → Zn²⁺ + 2 e⁻ is the anode. Match the electrons.',
+    why: '3 Zn(s) + 2 In³⁺(aq) → 3 Zn²⁺(aq) + 2 In(s): 6 electrons each way.' },
+  { ask: 'What is the standard reduction potential of In³⁺|In, in V? Give 3 significant figures.', ans: '-0.338', sf: 3, unit: 'V',
+    hint: 'All concentrations are 1.0 m, so 0.425 V is E°<sub>cell</sub> = E°<sub>cathode</sub> − E°<sub>anode</sub>.',
+    why: '0.425 = E°(In³⁺|In) − (−0.763), so E°(In³⁺|In) = 0.425 − 0.763 = −0.338 V. It is still above zinc, which is why indium plates out.' }
+], 'C'),
+mc('ux6-7', 'h21', 'Au⁺|Au (E° = +1.680 V) and Cu²⁺|Cu (E° = +0.340 V) half-cells are combined under standard conditions. True or false: the Au⁺|Au half-cell is the anode.',
+  ['False: gold has the higher E°, so Au⁺ is reduced at the cathode', 'True: gold has the higher E°, so it is oxidized', 'True: the anode is always the more noble metal', 'False: neither is the anode until a current is applied'], 0,
+  'The half-cell with the higher reduction potential is reduced, at the cathode. Copper is oxidized at the anode: E°<sub>cell</sub> = 1.680 − 0.340 = 1.340 V.'),
+mc('ux6-8', 'h21', 'Using Au⁺ + e⁻ → Au (1.680 V), I<sub>2</sub> + 2 e⁻ → 2 I⁻ (0.535 V), Cu²⁺ + 2 e⁻ → Cu (0.340 V) and Cu²⁺ + e⁻ → Cu⁺ (0.158 V), which species is the best reducing agent?',
+  ['Cu⁺', 'Au⁺', 'I₂', 'Cu²⁺'], 0,
+  'A reducing agent is itself oxidized, so look at the products of the reduction half-reactions (Au, I⁻, Cu, Cu⁺). The one in the half-reaction with the lowest E° is most easily oxidized: Cu⁺. Au⁺ is the best oxidizing agent.'),
+num('ux6-9', 'h21', 'Using I<sub>2</sub> + 2 e⁻ → 2 I⁻ (0.535 V) and Cu²⁺ + e⁻ → Cu⁺ (0.158 V), what is E°<sub>cell</sub> for I<sub>2</sub>(s) + 2 Cu⁺(aq) → 2 I⁻(aq) + 2 Cu²⁺(aq), in V? Give 3 significant figures.', '0.377',
+  'Which half-reaction runs forward (reduction) and which in reverse?',
+  'I₂ is reduced (cathode) and Cu⁺ is oxidized (anode): 0.535 − 0.158 = 0.377 V. It is positive, so the reaction is spontaneous as written. The 2 in front of Cu⁺ does not double E°.', null, null, { sf: 3, unit: 'V' }),
+multi('ux6-10', 'h22', 'A galvanic cell combines a Pb(s) electrode in Pb²⁺(aq) with a PbO<sub>2</sub>(s) electrode in Pb²⁺(aq) and H⁺(aq), both at standard conditions (1 m, 25 °C). PbO<sub>2</sub> + 4 H⁺ + 2 e⁻ → Pb²⁺ + 2 H<sub>2</sub>O has E° = 1.455 V and Pb²⁺ + 2 e⁻ → Pb has E° = −0.125 V.', [
+  { ask: 'What is the initial cell potential, in V? Give 4 significant figures.', ans: '1.580', sf: 4, unit: 'V',
+    hint: 'PbO₂ has the higher E°, so it is reduced at the cathode.', why: '1.455 − (−0.125) = 1.580 V. Overall: PbO₂ + 4 H⁺ + Pb → 2 Pb²⁺ + 2 H₂O, with n = 2.' },
+  { ask: 'A current of 2.5 A flows for 37 min. What total mass dissolves from both electrodes, in g? Give 3 significant figures.', ans: '12.8', sf: 3, unit: 'g',
+    hint: 'Both electrodes dissolve: Pb at the anode and PbO₂ at the cathode, 1 mol of each per 2 mol e⁻.',
+    why: '2.5 × 2220 s = 5550 C → 0.05752 mol e⁻ → 0.02876 mol of each. Pb: 0.02876 × 207.2 = 5.96 g; PbO₂: 0.02876 × 239.2 = 6.88 g. Total 12.8 g.' }
+], 'C'),
+num('ux6-11', 'h22', 'A cell has a gold electrode in 0.10 m Au⁺ and a copper electrode in 1.0 m Cu²⁺ at 25 °C. Au⁺|Au: +1.680 V and Cu²⁺|Cu: +0.340 V. What is the cell potential, in V? Give 3 significant figures.', '1.28',
+  'E°<sub>cell</sub> first, then the Nernst equation for 2 Au⁺ + Cu → 2 Au + Cu²⁺ (n = 2).',
+  'E°<sub>cell</sub> = 1.680 − 0.340 = 1.340 V. Q = [Cu²⁺]/[Au⁺]² = 1.0/0.10² = 100. E = 1.340 − (0.0592/2) log 100 = 1.340 − 0.0592 = 1.28 V. The dilute Au⁺ (a reactant) lowers E.', null, null, { sf: 3, unit: 'V' }),
+mc('ux6-12a', 'h22', 'Two hydrogen electrode half-cells (H⁺|H<sub>2</sub>, 1 bar) make a galvanic cell at 25 °C. One half-cell has pH 1.0 and the other an unknown pH. The cell gives 0.16 V, and the electrode in the pH 1.0 half-cell is positive. How does the unknown [H⁺] compare?',
+  ['It is lower: the unknown half-cell is the anode, and the anode is the more dilute side', 'It is higher: the unknown half-cell is the cathode', 'It is the same, since E° = 0 for both half-cells', 'You cannot tell without the volume of each half-cell'], 0,
+  'The positive electrode is the cathode, where H⁺ is reduced. In a concentration cell the more concentrated side is the cathode, so the unknown side (the anode) has less H⁺ and a higher pH.'),
+multi('ux6-12', 'h22', 'Two hydrogen electrode half-cells (H⁺|H<sub>2</sub>, 1 bar) make a galvanic cell at 25 °C. One half-cell has pH 1.0 and is the cathode; the other has an unknown pH. The cell gives 0.16 V.', [
+  { ask: 'What is the unknown [H⁺], in mol/L? Give 2 significant figures, like 1.2E-3.', ans: '2.0E-4', sf: 2, unit: 'mol/L',
+    hint: 'E = −(0.0592/2) log([H⁺]<sub>anode</sub>²/[H⁺]<sub>cathode</sub>²) = −0.0592 log([H⁺]<sub>anode</sub>/0.10).',
+    why: '0.16 = −0.0592 log([H⁺]/0.10), so log([H⁺]/0.10) = −2.70 and [H⁺] = 0.10 × 2.0 × 10⁻³ = 2.0 × 10⁻⁴ mol/L.' },
+  { ask: 'What is the unknown pH? Give 1 decimal place.', ans: '3.7',
+    hint: 'pH = −log[H⁺].', why: '−log(2.0 × 10⁻⁴) = 3.7.' }
+], 'C'),
+multi('ux6-13', 'h22', 'Should Al(s) displace Cu²⁺ from solution, 2 Al(s) + 3 Cu²⁺(aq) → 2 Al³⁺(aq) + 3 Cu(s), and go to completion at 25 °C? (Cu²⁺|Cu: 0.340 V, Al³⁺|Al: −1.676 V)', [
+  { ask: 'What is E°<sub>cell</sub>, in V? Give 4 significant figures.', ans: '2.016', sf: 4, unit: 'V',
+    hint: 'Cu²⁺ is reduced, Al is oxidized.', why: '0.340 − (−1.676) = 2.016 V.' },
+  { ask: 'What is log K? (n = 6.) Give 3 significant figures.', ans: '204', sf: 3,
+    hint: 'log K = nE°/0.0592 at 25 °C.',
+    why: 'log K = 6 × 2.016 / 0.0592 = 204, so K ≈ 10²⁰⁴: yes, it goes to completion.' }
+], 'C'),
+num('ux6-14', 'h22', 'One compartment has a Co electrode in 1 L of 0.1 M Co²⁺; the other has a Ni electrode in 4 L of 1.0 M Ni²⁺, joined by a salt bridge and a wire. Co²⁺|Co: −0.277 V and Ni²⁺|Ni: −0.250 V. What is the equilibrium [Co²⁺] at 25 °C, in mol/L? Give 2 significant figures.', '2.8',
+  'Ni²⁺ + Co → Ni + Co²⁺ is spontaneous. Find K from E°<sub>cell</sub>, then track moles: Co²⁺ = 0.1 + x in 1 L and Ni²⁺ = 4 − x in 4 L.',
+  'E°<sub>cell</sub> = −0.250 − (−0.277) = 0.027 V, and K = e<sup>2FE°/RT</sup> = e<sup>2.10</sup> = 8.18. K = [Co²⁺]/[Ni²⁺] = (0.1 + x)/((4 − x)/4) = 8.18 gives x = 2.65 mol, so [Co²⁺] = 2.75 ≈ 2.8 mol/L (and [Ni²⁺] = 0.34 mol/L). Because the volumes differ, work in moles, not just concentrations.', null, null, { sf: 2, unit: 'mol/L' }),
+num('ux6-15', 'h22', 'Electrolysis of a molten alkaline earth metal chloride (MCl<sub>2</sub>, a column 2 metal) with a current of 5.0 A for 748 s deposits 0.471 g of the metal at the cathode. What is the molar mass of the metal, in g/mol? Give 3 significant figures.', '24.3',
+  'mol e⁻ = It/F, and M²⁺ + 2 e⁻ → M.',
+  '5.0 × 748 = 3740 C → 0.03876 mol e⁻ → 0.01938 mol metal. 0.471 g / 0.01938 mol = 24.3 g/mol: magnesium, so the salt is MgCl₂.', null, null, { sf: 3, unit: 'g/mol' }),
+mc('ux6-15b', 'h22', 'Electrolysis of a molten MCl<sub>2</sub> (M is in column 2) with 5.0 A for 748 s deposits 0.471 g of M at the cathode. Which metal is it?',
+  ['Mg (24.3 g/mol)', 'Ca (40.1 g/mol)', 'Be (9.01 g/mol)', 'Sr (87.6 g/mol)'], 0,
+  'mol e⁻ = 5.0 × 748 / 96485 = 0.03876, and each M²⁺ needs 2 e⁻, so 0.01938 mol of M. 0.471 / 0.01938 = 24.3 g/mol: magnesium. Forgetting the 2 gives 12.2 g/mol, which matches no column 2 metal.')
 ]);
 
 /* ================= MATH 115 · Multiple choice practice for the final (Fall 2026, McGrath's set, sections 4.5 to 8.5) ================= */
@@ -10926,6 +11007,118 @@ num('ps10-5e', 'k21', 'Find the antiderivative F(x) of e<sup>2x</sup> sin x that
   'Let I = ∫ e<sup>2x</sup> sin x dx. Parts: I = (1/2)e<sup>2x</sup> sin x − (1/2)∫ e<sup>2x</sup> cos x dx, and ∫ e<sup>2x</sup> cos x dx = (1/2)e<sup>2x</sup> cos x + (1/2)I. So I = (1/2)e<sup>2x</sup> sin x − (1/4)e<sup>2x</sup> cos x − (1/4)I, giving (5/4)I = (1/2)e<sup>2x</sup> sin x − (1/4)e<sup>2x</sup> cos x and I = e<sup>2x</sup>(2 sin x − cos x)/5 + C. F(0) = −1/5 + C = 0 gives C = 1/5.', null, null, { kind: 'expr', pts: [0, 0.5, 1, -1, 2] })
 ]);
 
+/* MATH 116 Tutorial 9 (linear approximation, Riemann sums, FTC) and Practice Set 11
+   (applications of integration: area, average value, volumes, work). There is no tutorial on
+   applications of integration, so Practice Set 11 is the course's practice for them. */
+TUT('math116', null, [
+
+/* ================= Tutorial 9 ================= */
+num('t9-1', 'k17', 'Use a linear approximation to estimate √27 without a calculator.', '5.2',
+  'Linearize f(x) = √x at the nearest perfect square.',
+  'Use a = 25: f(25) = 5 and f′(x) = 1/(2√x), so f′(25) = 1/10. L(x) = 5 + (x − 25)/10, and L(27) = 5 + 2/10 = 5.2. (The true value is 5.196…, a little lower, because √x is concave down.)'),
+multi('t9-2', 'k17', 'A hiker\'s elevation t hours into her hike is H(t) = 100 + 14t − 2t² metres above sea level.', [
+  { ask: 'Use a linear approximation at t = 1 to estimate her elevation at t = 1.3 hours, in metres.', ans: '115', unit: 'm',
+    hint: 'L(t) = H(1) + H′(1)(t − 1).',
+    why: 'H(1) = 112 and H′(t) = 14 − 4t, so H′(1) = 10. L(1.3) = 112 + 10(0.3) = 115 m.' },
+  { ask: 'Use differentials to estimate the change in her elevation from t = 5 to t = 5.2 hours, in metres.', ans: '-1.2', unit: 'm',
+    hint: 'ΔH ≈ dH = H′(5) dt.',
+    why: 'H′(5) = 14 − 20 = −6 and dt = 0.2, so ΔH ≈ −6(0.2) = −1.2 m: she goes down about 1.2 m.' }
+]),
+multi('t9-3', 'k18', 'Use the definition of the definite integral with right endpoints (not the FTC) to evaluate ∫<sub>0</sub><sup>2</sup> (3x² + x + 1) dx. With n subintervals, Δx = 2/n and x<sub>i</sub> = 2i/n.', [
+  { ask: 'After using Σi² = n(n + 1)(2n + 1)/6, the first part of the sum is (24/n³)·n(n + 1)(2n + 1)/6 = (8n² + 12n + 4)/n². What is its limit as n → ∞?', ans: '8',
+    hint: 'Divide the top and bottom by n².',
+    why: '(8n² + 12n + 4)/n² = 8 + 12/n + 4/n² → 8.' },
+  { ask: 'Evaluate the integral as the limit of the Riemann sums.', ans: '12',
+    hint: 'Σ f(x<sub>i</sub>)Δx = (24/n³)Σi² + (4/n²)Σi + (2/n)Σ1.',
+    why: 'The three parts are (8n² + 12n + 4)/n² → 8, (4/n²)·n(n + 1)/2 = (2n + 2)/n → 2, and (2/n)·n = 2. The total is 8 + 2 + 2 = 12. (Check with the FTC: [x³ + x²/2 + x] from 0 to 2 = 8 + 2 + 2 = 12.)' }
+]),
+num('t9-4a', 'k19', 'Find the antiderivative F(x) of 1 − e<sup>x</sup> + sec² x that satisfies F(0) = 0.', 'x - e^x + tan(x) + 1',
+  'Integrate term by term: sec² x is the derivative of tan x.',
+  '∫(1 − e<sup>x</sup> + sec² x) dx = x − e<sup>x</sup> + tan x + C. F(0) = 0 − 1 + 0 + C = 0, so C = 1.', null, null, { kind: 'expr', pts: [-0.8, -0.3, 0.3, 0.9, 1.2] }),
+num('t9-4b', 'k19', 'Find the antiderivative F(x) of #frac{x³ + x + 1}{x²} for x &gt; 0 that satisfies F(1) = 0.', 'x^2/2 + ln(x) - 1/x + 1/2',
+  'Split the fraction first: x³/x² + x/x² + 1/x².',
+  'The integrand is x + 1/x + x<sup>−2</sup>, so F = x²/2 + ln x − 1/x + C. F(1) = ½ + 0 − 1 + C = 0, so C = ½.', null, null, { kind: 'expr', pts: [0.5, 1.4, 2.2, 3.3] }),
+num('t9-4c', 'k19', 'Evaluate ∫<sub>0</sub><sup>4</sup> (6 − 5x)√x dx.', '-32',
+  'Multiply out first: 6x<sup>1/2</sup> − 5x<sup>3/2</sup>.',
+  'The antiderivative is 6·x<sup>3/2</sup>/(3/2) − 5·x<sup>5/2</sup>/(5/2) = 4x<sup>3/2</sup> − 2x<sup>5/2</sup>. At 4: 4(8) − 2(32) = 32 − 64 = −32, and at 0 it is 0.'),
+num('t9-4d', 'k19', 'Evaluate ∫<sub>−1</sub><sup>3</sup> |2x − 2| dx.', '8',
+  'Split where 2x − 2 changes sign, at x = 1.',
+  'On [−1, 1], |2x − 2| = 2 − 2x: [2x − x²] from −1 to 1 = 1 − (−3) = 4. On [1, 3] it is 2x − 2: [x² − 2x] from 1 to 3 = 3 − (−1) = 4. Total 8, which is also the area of two triangles of base 2 and height 4.'),
+
+/* ================= Practice Set 11 ================= */
+num('p11-1a', 'k22', 'Find the area of the region enclosed by y = x and y = 5x − x².', '32/3',
+  'Find where they cross, then integrate top minus bottom.',
+  '5x − x² = x gives x(x − 4) = 0, so x = 0 and x = 4, with the parabola on top. Area = ∫<sub>0</sub><sup>4</sup> (4x − x²) dx = [2x² − x³/3] from 0 to 4 = 32 − 64/3 = 32/3.'),
+num('p11-1b', 'k22', 'Find the area of the region enclosed by y = cos x and y = 2 − cos x for 0 ≤ x ≤ 2π.', '4pi',
+  'Which curve is on top? 2 − cos x ≥ 1 ≥ cos x.',
+  'Area = ∫<sub>0</sub><sup>2π</sup> [(2 − cos x) − cos x] dx = [2x − 2 sin x] from 0 to 2π = 4π.'),
+num('p11-1c', 'k22', 'Find the area of the region enclosed by x = 2y² and x = 4 + y².', '32/3',
+  'These are functions of y, so integrate right minus left with respect to y.',
+  '2y² = 4 + y² gives y = ±2. For y in [−2, 2], x = 4 + y² is on the right. Area = ∫<sub>−2</sub><sup>2</sup> (4 − y²) dy = [4y − y³/3] from −2 to 2 = 16/3 + 16/3 = 32/3.'),
+num('p11-1d', 'k22', 'Find the area of the region enclosed by y = √x, y = 2 − x and y = 0.', '7/6',
+  'Integrate in y: the left edge is x = y² and the right edge is x = 2 − y. Where do they meet?',
+  '√x = 2 − x gives x = 1 (x = 4 is extraneous), so they meet at (1, 1). Area = ∫<sub>0</sub><sup>1</sup> (2 − y − y²) dy = 2 − ½ − ⅓ = 7/6. (In x it takes two integrals: ∫<sub>0</sub><sup>1</sup> √x dx + ∫<sub>1</sub><sup>2</sup> (2 − x) dx = 2/3 + 1/2.)'),
+num('p11-2a', 'k24', 'Find the average value of f(x) = sin(2x) on [0, π/4].', '2/pi',
+  'f<sub>avg</sub> = (1/(b − a)) ∫<sub>a</sub><sup>b</sup> f(x) dx.',
+  '(4/π) ∫<sub>0</sub><sup>π/4</sup> sin 2x dx = (4/π)[−cos(2x)/2] from 0 to π/4 = (4/π)(0 + ½) = 2/π ≈ 0.637.'),
+num('p11-2b', 'k24', 'Find the average value of f(x) = sin(2x) on [0, 4π].', '0',
+  'How many full periods of sin 2x fit in [0, 4π]?',
+  '(1/(4π))[−cos(2x)/2] from 0 to 4π = (1/(4π))(−½ + ½) = 0. Over whole periods the positive and negative parts cancel.'),
+mc('p11-3a', 'k23', 'Which integral gives the volume of the solid made by revolving the region bounded by y = cos x + 2, y = 0, x = 0 and x = π about the x-axis?',
+  ['π∫<sub>0</sub><sup>π</sup> (cos x + 2)² dx', 'π∫<sub>0</sub><sup>π</sup> (cos x + 2) dx', '2π∫<sub>0</sub><sup>π</sup> x(cos x + 2) dx', 'π∫<sub>0</sub><sup>π</sup> (cos² x + 4) dx'], 0,
+  'Discs: each slice at x is a disc of radius cos x + 2, area π(cos x + 2)². Forgetting to square gives the second, the shells version would be about the y-axis, and (a + b)² is not a² + b².'),
+mc('p11-3b', 'k23', 'Which integral gives the volume when the region bounded by y = 6 − x² and y = 2 is revolved about the x-axis?',
+  ['π∫<sub>−2</sub><sup>2</sup> [(6 − x²)² − 2²] dx', 'π∫<sub>−2</sub><sup>2</sup> (4 − x²)² dx', 'π∫<sub>−2</sub><sup>2</sup> [(6 − x²)² − 2] dx', 'π∫<sub>0</sub><sup>2</sup> [(6 − x²)² − 2²] dx'], 0,
+  'Washers from x = −2 to 2 (where 6 − x² = 2): outer radius 6 − x², inner radius 2, area π(R² − r²). Subtracting the radii before squaring gives the second; the inner radius must be squared too; and 0 to 2 is only half the solid.'),
+mc('p11-3c', 'k23', 'Which integral gives the volume when the region bounded by y = 4x − x² and y = x is revolved about the y-axis?',
+  ['2π∫<sub>0</sub><sup>3</sup> x(3x − x²) dx', '2π∫<sub>0</sub><sup>4</sup> x(4x − x²) dx', 'π∫<sub>0</sub><sup>3</sup> [(4x − x²)² − x²] dx', '2π∫<sub>0</sub><sup>3</sup> (3x − x²) dx'], 0,
+  'Shells: they meet at x = 0 and x = 3. A shell at x has radius x and height (4x − x²) − x = 3x − x². The washers integral is for the x-axis, and leaving out the radius x drops the 2πr part of the shell.'),
+mc('p11-3d', 'k23', 'Which integral gives the volume when the region bounded by y = e<sup>x</sup>, y = 1 and x = −2 is revolved about the line y = 2?',
+  ['π∫<sub>−2</sub><sup>0</sup> [(2 − e<sup>x</sup>)² − 1²] dx', 'π∫<sub>−2</sub><sup>0</sup> [1² − (2 − e<sup>x</sup>)²] dx', 'π∫<sub>−2</sub><sup>0</sup> [1 − e<sup>2x</sup>] dx', 'π∫<sub>−2</sub><sup>0</sup> (1 − e<sup>x</sup>)² dx'], 0,
+  'Washers: radii are measured from y = 2. The curve y = e<sup>x</sup> (below 1 here) is 2 − e<sup>x</sup> away, the outer radius; the line y = 1 is 1 away, the inner radius. Swapping them makes the volume negative, and e<sup>2x</sup> would be about the x-axis.'),
+mc('p11-3e', 'k23', 'Which integral gives the volume when the region bounded by y = x³, y = 1 and x = 2 is revolved about the line x = −1?',
+  ['2π∫<sub>1</sub><sup>2</sup> (x + 1)(x³ − 1) dx', '2π∫<sub>1</sub><sup>2</sup> x(x³ − 1) dx', '2π∫<sub>1</sub><sup>2</sup> (x − 1)(x³ − 1) dx', '2π∫<sub>0</sub><sup>2</sup> (x + 1)(x³ − 1) dx'], 0,
+  'Shells from x = 1 (where x³ = 1) to x = 2. The radius is the distance from x to the line x = −1, which is x + 1, and the height is x³ − 1. Radius x is for the y-axis, x − 1 for the line x = 1, and the region does not start at 0.'),
+multi('p11-3f', 'k23', 'The region bounded by y = 3√x and y = x is revolved about the x-axis.', [
+  { ask: 'The curves meet at x = 0 and at x = ?', ans: '9',
+    hint: 'Square 3√x = x.', why: '9x = x² gives x = 0 or x = 9.' },
+  { ask: 'Find the volume. (Washers: π∫<sub>0</sub><sup>9</sup> [(3√x)² − x²] dx. Shells in y give the same answer.)', ans: '243pi/2',
+    hint: '(3√x)² = 9x.',
+    why: 'π∫<sub>0</sub><sup>9</sup> (9x − x²) dx = π[9x²/2 − x³/3] from 0 to 9 = π(729/2 − 243) = 243π/2. With shells: x = y and x = y²/9, so 2π∫<sub>0</sub><sup>9</sup> y(y − y²/9) dy = 2π(243 − 729/4) = 243π/2, the same.' }
+]),
+multi('p11-3g', 'k23', 'The region bounded by x = y² and x = 4y is revolved about the y-axis.', [
+  { ask: 'Find the volume. (Washers in y: π∫<sub>0</sub><sup>4</sup> [(4y)² − (y²)²] dy.)', ans: '2048pi/15',
+    hint: 'They meet at y = 0 and y = 4, where 4y is the outer radius.',
+    why: 'π∫<sub>0</sub><sup>4</sup> (16y² − y⁴) dy = π(1024/3 − 1024/5) = 2048π/15.' },
+  { ask: 'With shells in x, the radius is x and the height is √x − x/4. What is the upper limit of x?', ans: '16',
+    hint: 'At y = 4, x = 4y = 16.',
+    why: 'x runs from 0 to 16, and 2π∫<sub>0</sub><sup>16</sup> x(√x − x/4) dx = 2π(2048/5 − 4096/12) = 2048π/15, the same volume.' }
+]),
+mc('p11-4', 'k23', 'A cone has base radius r and height r. Which disc-method integral gives its volume, πr³/3?',
+  ['π∫<sub>0</sub><sup>r</sup> x² dx, revolving y = x for 0 ≤ x ≤ r about the x-axis', 'π∫<sub>0</sub><sup>r</sup> x dx, revolving y = x about the x-axis', '2π∫<sub>0</sub><sup>r</sup> x² dx, using shells', 'π∫<sub>0</sub><sup>r</sup> r² dx, a disc of radius r at every x'], 0,
+  'Revolving the line y = x about the x-axis gives a cone whose radius at x is x. π∫<sub>0</sub><sup>r</sup> x² dx = πr³/3. A constant radius r gives a cylinder, πr³.'),
+multi('p11-5', 'k24', 'A chain with density 2 kg/m hangs 20 m off the edge of a building, and a worker on the roof winds it up. Write each amount of work as W = k·g joules (g is the acceleration due to gravity) and give k. x is how far the load has been raised.', [
+  { ask: 'Just the chain is lifted to the top. k = ?', ans: '400',
+    hint: 'With x metres raised, 20 − x metres of chain still hang: mass 40 − 2x.',
+    why: 'W = ∫<sub>0</sub><sup>20</sup> (40 − 2x)g dx = g[40x − x²] from 0 to 20 = 400g.' },
+  { ask: 'A 30 kg drum holding 10 kg of oil hangs on the end, and the whole load is lifted. k = ?', ans: '1200',
+    hint: 'Add the drum and oil, 40 kg, to the chain\'s mass.',
+    why: '∫<sub>0</sub><sup>20</sup> (80 − 2x)g dx = g(1600 − 400) = 1200g.' },
+  { ask: 'Same, but the drum (and its oil) falls off after being raised 15 m. k = ?', ans: '1000',
+    hint: 'Split the integral at x = 15: after that only the chain is lifted.',
+    why: '∫<sub>0</sub><sup>15</sup> (80 − 2x)g dx + ∫<sub>15</sub><sup>20</sup> (40 − 2x)g dx = 975g + 25g = 1000g.' },
+  { ask: 'Same as the full load, but the drum leaks oil at 0.1 kg per metre raised. k = ?', ans: '1180',
+    hint: 'After x metres the oil is 10 − 0.1x kg, still positive at the top.',
+    why: '∫<sub>0</sub><sup>20</sup> (40 − 2x + 30 + 10 − 0.1x)g dx = ∫<sub>0</sub><sup>20</sup> (80 − 2.1x)g dx = (1600 − 420)g = 1180g.' },
+  { ask: 'Same, but it leaks 2 kg of oil per metre raised. k = ?', ans: '1025',
+    hint: 'The oil is gone after 5 m, so split the integral there.',
+    why: 'm<sub>oil</sub> = 10 − 2x hits 0 at x = 5. ∫<sub>0</sub><sup>5</sup> (80 − 4x)g dx + ∫<sub>5</sub><sup>20</sup> (70 − 2x)g dx = 350g + 675g = 1025g. Using 10 − 2x all the way up would subtract oil that is not there.' }
+]),
+num('p11-6', 'k24', 'A 1 kg bucket holding 20 kg of water hangs on a rope of density 1.2 kg/m and is raised 10 m at a constant speed. Water leaks out at a steady rate so the bucket is empty just as it reaches 10 m. How much work is done, in J? Use g = 10 m/s².', '1700',
+  'At height x: rope 1.2(10 − x), bucket 1, water 20 − 2x (it loses 2 kg per metre).',
+  'W = ∫<sub>0</sub><sup>10</sup> [1.2(10 − x) + 1 + (20 − 2x)]·10 dx = 10∫<sub>0</sub><sup>10</sup> (33 − 3.2x) dx = 10[33x − 1.6x²] from 0 to 10 = 10(330 − 160) = 1700 J.', null, null, { unit: 'J' })
+]);
+
 /* ================= MATH 116 TUTORIALS 1 TO 8 (Fall 2026, used with permission) ================= */
 (function () {
 var L = 'Number, fraction, or an exact form like sqrt(2), pi/3, ln(2), e^3. Use inf, -inf or DNE when the limit is not a number.';
@@ -12071,6 +12264,271 @@ draw("cp-11-3", "cp", "label", "Group presentations: sort each behaviour into �
 ]);
 (function () { var c = COURSES.filter(function (x) { return x.id === 'mte100'; })[0]; if (c && tutOpen(c)) c.reviewSlides = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 46, 47, 48, 49, 50, 51, 53, 54, 55, 57, 58, 60, 61, 62, 65, 66, 67, 68, 69, 71, 72, 73, 74, 76, 77, 78, 79, 82, 83, 84, 85, 86, 87, 88, 90, 91, 92, 93, 95, 96, 97, 98, 99, 100, 101, 102, 104, 105, 106, 107, 109, 110, 111, 112, 113, 114]; })();
 
+/* ================= MTE 121 · Fall 2018 final (Old Exams > Final Exam), worked through in lecture on Dec 7 =================
+   Short answers go into the units; the long questions go into "Write the code" with a rubric and a model answer.
+   Like tutorial problems, they disappear once the MTE 121 final is over. */
+(function () {
+var W = 'The code runs inside main(). Type the exact output.';
+var P = 'Assume ' + K`#include <iostream>` + ' and ' + K`using namespace std;` + ' Type the exact output.';
+TUT('mte121', null, [
+
+mc('f18-1', 'c1', 'What is 5C₁₆ (hexadecimal) in binary?',
+  ['1011100', '1011010', '1100101', '111100'], 0,
+  'Each hex digit is exactly four bits: 5 = 0101 and C = 1100, so 5C₁₆ = 0101 1100₂ = 1011100₂ (92 in decimal). 1100101 swaps the two digits.'),
+mc('f18-2', 'c1', 'What is 19₁₀ in binary?',
+  ['10011', '10101', '11001', '10010'], 0,
+  '19 = 16 + 2 + 1, so the bits for 16, 2 and 1 are on: 10011₂. 11001 is 25, the same bits read backwards.'),
+mc('f18-3', 'c9', 'When is the scope operator ' + K`::` + ' used with classes?',
+  ['In the header of a member function written outside the class, like ' + K`void Tea::show()`, 'To call a member function on an object, like ' + K`t::show()`, 'To declare a pointer to an object of the class', 'Only inside the class declaration, before each member'], 0,
+  'Outside the class declaration, ClassName:: tells the compiler which class a function belongs to (in a .cpp file, for example). Calling a member function on an object uses a dot: t.show().'),
+mc('f18-4', 'c10', 'When does a class need a destructor that you write yourself?',
+  ['When it allocates memory with new, such as a dynamic array member', 'Whenever it has a constructor with parameters', 'Whenever it has private member variables', 'Only when objects are passed to functions'], 0,
+  'Whatever an object allocates with new, its destructor must delete, or the memory leaks every time an object goes out of scope. A class with only ordinary members can rely on the default destructor.'),
+mc('f18-5', 'c10', 'When should you write the copy constructor and the assignment operator for a class?',
+  ['When it has a pointer member pointing at memory the object owns', 'Whenever it has more than one constructor', 'Whenever its objects are passed by reference', 'Never, because the default versions always work'], 0,
+  'The default versions copy the pointer, not what it points at, so two objects share one array (a shallow copy) and both destructors delete it. Your own versions allocate a new array and copy the values (a deep copy).'),
+txt('f18-6', 'c4', P + C`
+int function(int m, int n)
+{
+    if (n == 0)
+        return 1;
+    return function(m, n - 1) * m;
+}
+int main()
+{
+    cout << function(-2, 3);
+    return 0;
+}`,
+  '-8',
+  'Unwind it: function(-2, 3) = function(-2, 2) × −2, and so on down to function(-2, 0) = 1.',
+  'function(-2, 0) = 1, so function(-2, 1) = −2, function(-2, 2) = 4 and function(-2, 3) = −8. The function computes mⁿ.'),
+txt('f18-7', 'c10', W + C`
+int x = 6, y = -2;
+int* p = &x;
+int* q = &y;
+int z = *p / *q;
+int* r = q;
+q = p;
+p = &z;
+*r *= *q;
+*q -= 2;
+cout << x << " " << y << " " << z << endl << *p << " " << *q << " " << *r;`,
+  '4 -12 -3 -3 4 -12',
+  'Draw a box for x, y and z and an arrow for each pointer. Move the arrows as each line runs, then follow them.',
+  'z = 6 / −2 = −3, and r points at y. Then q is moved to x and p to z. *r *= *q is y = −2 × 6 = −12, and *q -= 2 is x = 6 − 2 = 4. So x y z prints 4 −12 −3, and *p *q *r (that is z, x, y) prints −3 4 −12.')
+]);
+})();
+
+(function () {
+  var c = COURSES.filter(function (x) { return x.id === 'mte121'; })[0];
+  if (!c || !c.progs || !tutOpen(c)) return;
+  var L = function (a) { return a.join('\n'); };
+  c.progs.push(
+  { id: 'xf1', title: 'Flip a point (past exam)', mins: 8, tags: 'Past exam · reference parameters',
+    q: '<p>Flipping a point through the origin negates both coordinates: (−3.5, 4.1) becomes (3.5, −4.1).</p><ol type="i">' +
+      '<li>Write a function <code>reflect</code> that receives two doubles for a point (x, y) and changes them so the point is flipped.</li>' +
+      '<li>Write a <code>main</code> that prompts <code>Enter x and y: </code>, reads x and y, calls <code>reflect</code>, and outputs the new point as x, a space, then y.</li></ol>' +
+      '<p>(The 2018 exam called this reflecting across y = −x, but its example, and the expected answer, negate both coordinates.)</p>',
+    tests: [
+      { name: 'Input -3.5 4.1', show: true, input: '-3.5 4.1', out: 'Enter x and y: 3.5 -4.1' },
+      { name: 'Input 0.5 -7', input: '0.5 -7', out: 'Enter x and y: -0.5 7' }
+    ],
+    rubric: [[2, 'reflect receives x and y by reference (double &), so the caller\'s variables change'], [2, 'reflect negates both x and y'], [1, 'reflect returns nothing (void) and does not read or print'],
+      [2, 'main declares x and y as doubles, prompts and reads them'], [2, 'main calls reflect(x, y)'], [1, 'Outputs x, a space, then y after the call']],
+    model: L([
+      '#include <iostream>',
+      'using namespace std;',
+      '',
+      'void reflect(double & x, double & y)',
+      '{',
+      '    x *= -1;',
+      '    y *= -1;',
+      '}',
+      '',
+      'int main()',
+      '{',
+      '    double x = 0, y = 0;',
+      '    cout << "Enter x and y: ";',
+      '    cin >> x >> y;',
+      '    reflect(x, y);',
+      '    cout << x << " " << y << endl;',
+      '    return 0;',
+      '}']) },
+
+  { id: 'xf2', title: 'Factors, recursively (past exam)', mins: 10, tags: 'Past exam · recursion',
+    q: '<p>The number 24 has factors 1, 2, 3, 4, 6, 8, 12 and 24.</p><ol type="i">' +
+      '<li>Write a <b>recursive</b> function (no loops) that outputs the factors of a given number, in increasing order, each followed by a space.</li>' +
+      '<li>Write a <code>main</code> that calls it to output all of the factors of 840.</li></ol>',
+    tests: [
+      { name: 'Factors of 840', show: true, out: '1 2 3 4 5 6 7 8 10 12 14 15 20 21 24 28 30 35 40 42 56 60 70 84 105 120 140 168 210 280 420 840' }
+    ],
+    rubric: [[2, 'A function with the number and the candidate factor as parameters (e.g. factors(int n, int fact)), returning void'], [2, 'Prints the candidate, followed by a space, when n % fact == 0'],
+      [2, 'A base case that stops once the candidate reaches n (after printing n itself)'], [2, 'Recurses with the next candidate, fact + 1, and uses no loop'], [2, 'main calls it once as factors(840, 1)']],
+    model: L([
+      '#include <iostream>',
+      'using namespace std;',
+      '',
+      'void factors(int n, int fact)',
+      '{',
+      '    if (n % fact == 0)',
+      '        cout << fact << " ";',
+      '    if (n == fact)',
+      '        return;',
+      '    factors(n, fact + 1);',
+      '}',
+      '',
+      'int main()',
+      '{',
+      '    factors(840, 1);',
+      '    cout << endl;',
+      '    return 0;',
+      '}']) },
+
+  { id: 'xf3', title: 'Bike distance split (past exam)', mins: 15, tags: 'Past exam · functions · files',
+    q: '<p>Fiona wants the percentage of her total biking distance that is covered during the work week. She recorded the locations she visits, relative to her house at (0, 0), in order: the work week in <code>work.txt</code> and the weekend in <code>weekend.txt</code>. Each line has an x and a y. Each file starts and ends at (0, 0) and has at least one location.</p><ol type="a">' +
+      '<li>Write a function that returns the distance between two locations.</li>' +
+      '<li>Write a function that receives an already open file stream of locations and returns the total distance travelled through them, in order. Call the function from (a).</li>' +
+      '<li>Write a <code>main</code> that opens both files and outputs <code>Work week: X%</code>, with X to 1 decimal place. Call the function from (b).</li></ol>',
+    tests: [
+      { name: 'Sample files', show: true, files: [['work.txt', '0.0 0.0\n1.2 -2.5\n1.5 -3.0\n0.0 0.0\n1.2 -2.5\n0.5 1.7\n0.0 0.0'], ['weekend.txt', '0.0 0.0\n-4.0 3.0\n0.0 0.0\n2.0 0.5\n0.0 0.0']], out: 'Work week: 52.3%' },
+      { name: 'Simple files', files: [['work.txt', '0 0\n3 4\n0 0'], ['weekend.txt', '0 0\n0 5\n5 5\n0 0']], out: 'Work week: 36.9%' }
+    ],
+    rubric: [[2, 'dist(x1, y1, x2, y2) returns sqrt of the sum of the squared differences'], [1, 'The total-distance function takes an ifstream by reference (ifstream &)'],
+      [3, 'Reads the first location, then loops with while (fin >> x2 >> y2), adding dist from the previous location and moving the previous location on'], [1, 'Returns the total as a double'],
+      [2, 'main opens both files and calls the function once for each file'], [1, 'Outputs work × 100 / (work + weekend) with fixed and setprecision(1) and a %']],
+    model: L([
+      '#include <iostream>',
+      '#include <fstream>',
+      '#include <iomanip>',
+      '#include <cmath>',
+      'using namespace std;',
+      '',
+      'double dist(double x1, double y1, double x2, double y2)',
+      '{',
+      '    return sqrt(pow(x1 - x2, 2) + pow(y1 - y2, 2));',
+      '}',
+      '',
+      'double totDist(ifstream & fin)',
+      '{',
+      '    double x1 = 0, y1 = 0, x2 = 0, y2 = 0, total = 0;',
+      '    fin >> x1 >> y1;',
+      '    while (fin >> x2 >> y2)',
+      '    {',
+      '        total += dist(x1, y1, x2, y2);',
+      '        x1 = x2;',
+      '        y1 = y2;',
+      '    }',
+      '    return total;',
+      '}',
+      '',
+      'int main()',
+      '{',
+      '    ifstream finWork("work.txt");',
+      '    ifstream finWeek("weekend.txt");',
+      '    double work = totDist(finWork), weekend = totDist(finWeek);',
+      '    cout << fixed << setprecision(1);',
+      '    cout << "Work week: " << work * 100.0 / (work + weekend) << "%" << endl;',
+      '    finWork.close();',
+      '    finWeek.close();',
+      '    return 0;',
+      '}']) },
+
+  { id: 'xf4', title: 'Theatre seat prices (past exam)', mins: 18, tags: 'Past exam · 2D arrays · files',
+    q: '<p>A theatre group charges each seat the highest price someone paid for it last year. <code>tickets.txt</code> holds an unknown number of sales, each as three integers: row, seat and price. For example, <code>1 2 25</code> means seat (1, 2) sold for $25. Seats are numbered from (1, 1). A seat can appear many times; seats that never sold are priced at $15, and every recorded price is at least $15.</p>' +
+      '<p>The exam\'s theatre was 25 rows by 30 seats; here it is <b>3 rows by 4 seats</b> so you can check the output, and the prices go to the screen instead of a file.</p><ol type="a">' +
+      '<li>Declare global constants for the number of rows and seats.</li>' +
+      '<li>Write a function that receives an already open file stream and the 2D price array, and stores the highest price for each seat.</li>' +
+      '<li>Write a function that receives the array and outputs this year\'s prices: one row per line, prices separated by spaces.</li>' +
+      '<li>Write a <code>main</code> that declares the array, sets every seat to 15, opens <code>tickets.txt</code> and calls both functions.</li></ol>',
+    tests: [
+      { name: 'Sample file', show: true, files: [['tickets.txt', '1 2 25\n2 3 60\n3 1 20\n1 1 15\n1 2 18\n2 3 75\n3 4 30\n1 2 22']], out: '15 25 15 15\n15 15 75 15\n20 15 15 30' },
+      { name: 'Nothing sold', files: [['tickets.txt', '']], out: '15 15 15 15\n15 15 15 15\n15 15 15 15' }
+    ],
+    rubric: [[1, 'Global constants for rows (3) and seats (4), used for the array size'], [2, 'The read function takes ifstream & and int arr[][MAXCOL], and loops with while (fin >> row >> seat >> price)'],
+      [2, 'Keeps the maximum: replaces arr[row - 1][seat - 1] only when the new price is higher (1-based seat numbers turned into 0-based indexes)'], [2, 'The output function prints every row on its own line with nested loops'],
+      [2, 'main sets every element to 15 before reading'], [1, 'main opens the file and calls both functions']],
+    model: L([
+      '#include <iostream>',
+      '#include <fstream>',
+      'using namespace std;',
+      '',
+      'const int MAXROW = 3, MAXCOL = 4;',
+      '',
+      'void readFile(ifstream & fin, int maxPrice[][MAXCOL])',
+      '{',
+      '    int row = 0, seat = 0, price = 0;',
+      '    while (fin >> row >> seat >> price)',
+      '    {',
+      '        if (price > maxPrice[row - 1][seat - 1])',
+      '            maxPrice[row - 1][seat - 1] = price;',
+      '    }',
+      '}',
+      '',
+      'void outputPrices(int maxPrice[][MAXCOL])',
+      '{',
+      '    for (int r = 0; r < MAXROW; r++)',
+      '    {',
+      '        for (int c = 0; c < MAXCOL; c++)',
+      '            cout << maxPrice[r][c] << " ";',
+      '        cout << endl;',
+      '    }',
+      '}',
+      '',
+      'int main()',
+      '{',
+      '    int maxPrice[MAXROW][MAXCOL];',
+      '    for (int r = 0; r < MAXROW; r++)',
+      '        for (int c = 0; c < MAXCOL; c++)',
+      '            maxPrice[r][c] = 15;',
+      '    ifstream fin("tickets.txt");',
+      '    readFile(fin, maxPrice);',
+      '    outputPrices(maxPrice);',
+      '    fin.close();',
+      '    return 0;',
+      '}']) },
+
+  { id: 'xf5', title: 'Find objects around the robot (VEX IQ, past exam)', mins: 15, tags: 'VEX IQ · past exam · reference parameters', vex: true,
+    q: '<p>A VEX IQ robot starts in the standard configuration (<code>leftMotor</code>, <code>rightMotor</code>, <code>BrainInertial</code>, and a distance sensor <code>Distance4</code> on the front), not seeing any object.</p><ol type="a">' +
+      '<li>Write a function that receives a motor speed and rotates the robot clockwise. When it first sees an object (closer than 2000 mm) it records the angle as the starting angle; when the object is gone it records the ending angle, stops the motors and gives back both angles.</li>' +
+      '<li>Write a <code>main</code> that turns the robot one full turn, outputting the starting and ending angles (relative to where it started) of every object around it to the console.</li></ol>',
+    tests: [{ name: 'Trace of the robot\'s actions', show: true, out: 'configureAllSensors(); resetRotation once, in main\nloop while rotation < 360:\n  spin clockwise at 50%\n  distance drops below 2000 mm: start = rotation\n  distance back above 2000 mm: end = rotation, stop\n  print start and end\n(three objects around it: three lines, e.g. 41.0 63.5, 150.2 171.8, 290.0 305.4)' }],
+    rubric: [[2, 'A function that takes the speed and returns two angles through reference parameters (double & start, double & end)'], [1, 'Spins the motors in opposite directions for a clockwise turn at the given speed'],
+      [2, 'Waits while the distance is 2000 mm or more, then records start = BrainInertial.rotation(degrees)'], [2, 'Waits while the distance is under 2000 mm, then records end and stops both motors'],
+      [2, 'Resets the rotation once in main (not inside the function, or the 360° check never finishes) and loops while the rotation is under 360°'], [1, 'Calls configureAllSensors() and prints both angles each time']],
+    model: L([
+      '#include "vex.h"',
+      'using namespace vex;',
+      '',
+      '// Rotation is reset once, in main: resetting it inside rotate() would stop the 360-degree loop from ever ending.',
+      'void rotate(int spd, double & start, double & end)',
+      '{',
+      '    leftMotor.spin(forward, spd, percent);',
+      '    rightMotor.spin(reverse, spd, percent);',
+      '    while (Distance4.objectDistance(mm) >= 2000)',
+      '        wait(5, msec);',
+      '    start = BrainInertial.rotation(degrees);',
+      '    while (Distance4.objectDistance(mm) < 2000)',
+      '        wait(5, msec);',
+      '    end = BrainInertial.rotation(degrees);',
+      '    leftMotor.stop();',
+      '    rightMotor.stop();',
+      '}',
+      '',
+      'int main()',
+      '{',
+      '    configureAllSensors();',
+      '    BrainInertial.resetRotation();',
+      '    double start = 0, end = 0;',
+      '    while (BrainInertial.rotation(degrees) < 360)',
+      '    {',
+      '        rotate(50, start, end);',
+      '        printf("%.1f %.1f\\n", start, end);',
+      '    }',
+      '    return 0;',
+      '}']) }
+  );
+})();
+
 /* ================= MTE 121 · past-exam VEX program design questions (Practice Questions > VEX, Fall 2026) =================
    Added to "Write the code" as whole-program problems with a rubric and a model answer.
    Like tutorial problems, they disappear once the MTE 121 final is over. */
@@ -12386,10 +12844,11 @@ draw("cp-11-3", "cp", "label", "Group presentations: sort each behaviour into �
 })();
 
 /* What each course's next tutorial covers. Tutorials cover the previous week's lectures, so each one
-   picks up where the last tutorial's problems stopped. Update n and the topics after each tutorial. */
-TUT_NEXT('math115', 8, ['t17', 't18']);        /* Tutorial 8 covers 6.1 to 7.2: determinants and complex numbers */
-TUT_NEXT('math116', 9, ['k17', 'k18', 'k19']); /* matches Practice Set 9: linear approximation, Riemann sums, FTC */
-TUT_NEXT('che102', 9, ['h20', 'h21', 'h22']);  /* after Tutorial 8 (colligative properties, K): Le Chatelier, then Unit 6 */
+   picks up where the last tutorial's problems stopped. Update n and the topics after each tutorial;
+   the last argument is the tutorial's last session, after which the highlight goes away. */
+TUT_NEXT('math115', 9, ['t18', 't19', 't20'], '2026-12-08');   /* Tutorial 9, Dec 2 to 8: sections 7.3 to 8.5 (complex numbers to diagonalization) */
+TUT_NEXT('math116', 10, ['k19', 'k20', 'k21'], '2026-12-08');  /* Tutorial 10, Dec 2 to 8: FTC part 2, substitution, integration by parts (Practice Set 10) */
+/* CHE 102: Tutorial 9 (Dec 4) was the last one; classes end Dec 8. MTE 121 tutorials are assignment sessions, so no highlight. */
 
 /* ================= PAST EXAMS =================
    Links to the past and sample exams each course has posted on LEARN. The exams themselves stay on
@@ -12445,7 +12904,7 @@ PAST('mte100', 1293925, [
 
 PAST('mte121', 1303186, [
   { title: 'Old finals', note: 'You may bring your own 8.5 × 11 double-sided reference sheet; the VEX reference is provided.', items: [
-    ['2024 final', 6768820], ['2019 final', 6764277], ['Fall 2018 final', 6764280], ['Fall 2017 final', 6764281], ['VEX functions (final reference)', 6782687]] },
+    ['2024 final', 6768820], ['2019 final', 6764277], ['Fall 2018 final', 6764280], ['Fall 2018 final, worked through in class (Dec 7)', 6806722], ['Fall 2017 final', 6764281], ['VEX functions (final reference)', 6782687]] },
   { title: 'Old midterm', items: [
     ['Fall 2024 midterm', 6719179], ['Solution: question 2', 6748508], ['Solution: question 3', 6748509], ['Solution: question 4', 6748510]] }
 ]);

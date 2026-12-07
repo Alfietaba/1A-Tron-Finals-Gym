@@ -27,4 +27,4 @@ jobs:
       - name: Generated math answers match an independent solver
         run: node tools/check_math.js
       - name: Every C++ question and model solution compiles and prints the expected output
-        run: node tools/verify_mte121.js data/mte121.js data/tut/mte121-vex.js
+        run: node tools/verify_mte121.js data/mte121.js data/tut/mte121-vex.js data/tut/mte121-f18.js

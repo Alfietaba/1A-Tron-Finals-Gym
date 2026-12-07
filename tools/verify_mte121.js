@@ -20,6 +20,7 @@ eval(fs.readFileSync(process.argv[2], 'utf8'));
 const course = COURSES[0];
 /* extra files (e.g. data/tut/mte121-vex.js) add problems to the course; check them as if still open */
 global.tutOpen = () => true;
+global.TUT = (id, topics, qs) => qs.forEach(q => { q.tut = true; course.Q.push(q); });   /* tutorial files add questions with TUT() */
 process.argv.slice(3).forEach(f => eval(fs.readFileSync(f, 'utf8')));
 const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'mte-'));
 const HDR = '#include <iostream>\n#include <string>\n#include <fstream>\n#include <cmath>\nusing namespace std;\n';

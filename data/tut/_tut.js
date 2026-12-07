@@ -22,10 +22,11 @@ function TUT(courseId, topics, questions) {
   questions.forEach(function (q) { if (c.offQ && c.offQ[q.id]) return; q.tut = true; c.Q.push(q); });   /* c.offQ: ids the course has switched off */
 }
 
-/* TUT_NEXT(courseId, n, topicIds): the course page highlights the topics that the next tutorial
-   (number n) covers. Move it on after each tutorial; it switches off with the rest after the final. */
-function TUT_NEXT(courseId, n, topics) {
+/* TUT_NEXT(courseId, n, topicIds, until): the course page highlights the topics that the next tutorial
+   (number n) covers. Move it on after each tutorial; it switches off with the rest after the final,
+   or after the day `until` (the tutorial's last session, YYYY-MM-DD) if one is given. */
+function TUT_NEXT(courseId, n, topics, until) {
   var c = COURSES.filter(function (x) { return x.id === courseId; })[0];
-  if (!c || !tutOpen(c)) return;
+  if (!c || !tutOpen(c) || (until && Date.now() > new Date(until + 'T23:59:59').getTime())) return;
   c.nextTut = { n: n, topics: topics };
 }
