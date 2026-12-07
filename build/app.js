@@ -373,6 +373,7 @@ function bestOrder(q, b) {
   return best;
 }
 function xpBase(q) {
+  if (q.t === 'tw') return 0;   /* the pre-exam warm-up is just for settling nerves: no XP */
   if (q.type === 'mc') return 10;
   if (q.type === 'num' || q.type === 'txt') return 15;
   if (q.type === 'proof' || q.type === 'order') return 25;
@@ -852,6 +853,24 @@ function addXP(n) {
 var BLESS_MS = 24 * 3600 * 1000;
 function blessOn() { return !!(G.bless && Date.now() < G.bless.until); }
 function blessMul() { return blessOn() ? 5 : 1; }
+/* ---------- too fast ----------
+   Answering FAST_N questions inside FAST_MS (about 2.5 s each, reading included) pauses XP for COOL_MS.
+   The timestamps live in G, so reloading doesn't reset them. */
+var FAST_N = 10, FAST_MS = 25000, COOL_MS = 30000;
+function coolOn() { return !!(G.cool && Date.now() < G.cool); }
+function xpGate(gain) {   /* call once per answer with the XP it would earn; returns what it really earns */
+  var now = Date.now(), log = (G.fast || []).filter(function (t) { return now - t < FAST_MS; });
+  log.push(now); G.fast = log;
+  if (!coolOn() && log.length >= FAST_N) { G.cool = now + COOL_MS; G.fast = []; coolToast(); }
+  return coolOn() ? 0 : gain;
+}
+function coolToast() {
+  Snd.bad(); buzz([60, 40, 60]);
+  var t = h('div', 'toast cool', '<span class="toast-ring cool-ic" aria-hidden="true">🐢</span><span><b>Hey, slow down there pal</b><small>That was a lot of answers very fast, so XP is paused for 30 seconds. Read the questions properly and it comes back.</small></span>');
+  t.setAttribute('role', 'status'); document.body.appendChild(t);
+  setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 400); }, 5200);
+  var w = document.getElementById('bird'); if (w && typeof birdSay === 'function') birdSay(w, 'Hey, slow down there pal!', 2600);
+}
 function blessCode(v) { return /^\s*bless\s*you\s*!*\s*$/i.test(String(v)); }
 function blessStart() { var again = blessOn(); G.bless = { at: Date.now(), until: Date.now() + BLESS_MS }; save(); return again; }
 function blessLeft() {
@@ -1441,7 +1460,7 @@ function showHome(c) {
     '<section class="cta"><button class="btn big" type="button" data-act="smart">Start smart run <small>10 questions</small></button>' +
       '<p class="due-note">' + (dueN ? '<b>' + dueN + ' due for review</b> go first, then new questions from your weakest topics.' : (newN ? 'Nothing due. You get new questions from your weakest topics.' : 'Everything is on a review schedule. Mixed practice from all topics.')) + '</p>' +
       '<button class="btn big inf" type="button" data-act="inf"><span class="bl">' + infIcon() + 'Infinite mode</span><small>' + (rec.st || rec.lv ? 'best streak ' + rec.st + (rec.lv ? ' · 3-lives best ' + rec.lv : '') : 'endless or 3 lives') + '</small></button>' +
-      (CUR.TBY.tw ? '<button class="btn ghost big warm" type="button" data-act="warm"><span>Pre-exam warm-up</span><small class="muted">Easy basics, in your head</small></button>' : '') +
+      (CUR.TBY.tw ? '<button class="btn ghost big warm" type="button" data-act="warm"><span>Pre-exam warm-up</span><small class="muted">Easy basics, in your head · no XP</small></button>' : '') +
       (missed.length ? '<button class="btn ghost big fix" type="button" data-act="fix"><span>Fix my mistakes</span><small class="muted">' + missed.length + ' missed last time</small></button>' : '') +
       '<div class="cta2' + (CUR.formula ? '' : ' one') + '"><button class="btn ghost" type="button" data-act="mock">Mock exam<small class="muted">' + mockSub + '</small></button>' +
       (CUR.formula ? '<button class="btn ghost" type="button" data-act="formula">Formula sheet<small class="muted">' + (CUR.formula.sub || (CUR.formula.kind === 'img' ? 'The real sheet, ' + CUR.formula.pages.length + ' page' + (CUR.formula.pages.length > 1 ? 's' : '') : 'What you get on the exam')) + '</small></button>' : '') +
@@ -2023,8 +2042,9 @@ function runNext() {
     card.reveal(res, giveUp);
     if (!isRetry) run.firstTry[orig.id] = res.ok;
     if (res.ok) { run.combo++; run.best = Math.max(run.best, run.combo); } else run.combo = 0;
-    var gain = Math.round(xpBase(q) * res.frac * multOf(Math.max(0, run.combo - 1)) * (card.hinted ? 0.5 : 1) * (isRetry ? 0.5 : 1) * blessMul());
+    var raw = Math.round(xpBase(q) * res.frac * multOf(Math.max(0, run.combo - 1)) * (card.hinted ? 0.5 : 1) * (isRetry ? 0.5 : 1) * blessMul()), gain = xpGate(raw);
     run.xp += gain; addXP(gain); record(orig.id, res.ok, isRetry); bumpToday(1); save();
+    if (raw && !gain) floatXP(card.el, 'XP paused');
     sideAfter(orig, res, gain, false);
     run.res.push({ id: orig.id, q: vq || undefined, ok: res.ok, frac: res.frac, retry: isRetry, state: JSON.parse(JSON.stringify(st)) }); pvOn();
     if (!res.ok && !run.requeued[orig.id]) { run.requeued[orig.id] = true; run.ids.splice(Math.min(run.i + 4, run.ids.length), 0, orig.id); }
@@ -2051,7 +2071,8 @@ function stIcon(r) { return r.ok ? '✓' : (r.frac > 0 ? '½' : '✗'); }
 function finishRun() {
   dropBars(); leaveQuestions();
   var firsts = run.res.filter(function (r) { return !r.retry; }), good = firsts.filter(function (r) { return r.ok; }).length, acc = firsts.length ? Math.round(100 * good / firsts.length) : 0;
-  var bonus = acc === 100 ? 50 * blessMul() : 0;
+  var warmOnly = firsts.length && firsts.every(function (r) { var q = CUR.QBY[r.id]; return q && q.t === 'tw'; });
+  var bonus = acc === 100 && !warmOnly && !coolOn() ? 50 * blessMul() : 0;   /* no perfect-run bonus for a warm-up */
   if (bonus) { run.xp += bonus; addXP(bonus); }
   save(); Snd.done(); buzz([25, 40, 25]); if (acc >= 80) FX.burst(100, 0.5, 0.3);
   var weak = {};
@@ -2378,8 +2399,9 @@ function infNext() {
     var second = !!(it.retry || it.fresh), R = infRec(run.cfg.key);
     run.n++; R.n++;
     if (res.ok) { run.ok++; run.combo++; run.best = Math.max(run.best, run.combo); } else run.combo = 0;
-    var gain = Math.round(xpBase(q) * res.frac * multOf(Math.max(0, run.combo - 1)) * (card.hinted ? 0.5 : 1) * (second ? 0.5 : 1) * blessMul());
+    var raw = Math.round(xpBase(q) * res.frac * multOf(Math.max(0, run.combo - 1)) * (card.hinted ? 0.5 : 1) * (second ? 0.5 : 1) * blessMul()), gain = xpGate(raw);
     run.xp += gain; addXP(gain);
+    if (raw && !gain) floatXP(card.el, 'XP paused');
     if (orig) record(orig.id, res.ok, it.retry);
     bumpToday(1);
     run.res.push({ c: CUR.id, q: q, ok: res.ok, frac: res.frac, second: second, state: JSON.parse(JSON.stringify(st)) }); pvOn();

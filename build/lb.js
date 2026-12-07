@@ -179,7 +179,41 @@ function lbPush(keepalive) {   /* save your duck's row: look, name, XP, mastered
 }
 var lbPushT = 0;
 function lbSoon() { if (!LB.url) return; clearTimeout(lbPushT); lbPushT = setTimeout(function () { lbPush(); }, 15000); }   /* after XP changes, quietly */
+/* ---------- farmed XP taken back ----------
+   One device farmed tens of thousands of XP on 2026-12-06. The table only lets a device write its own row,
+   so the fix runs on that device: the next time it opens the gym, that day's XP comes off its courses
+   (and so off the board when it saves), once, with a message it won't forget. */
+var LB_PENALTY = { id: 'fbf787d0-4e41-445c-86bb-9a3be2901de1', day: '2026-12-06' };
+function lbPenalty() {
+  var ses = lbLS(LB_SES);
+  if (!ses || ses.id !== LB_PENALTY.id || (G.pen && G.pen[LB_PENALTY.day])) return;
+  var d = (G.xd || {})[LB_PENALTY.day] || {}, took = 0, b = birdCfg();
+  b.keep = Math.max(b.keep || 0, totalXP());   /* only the XP goes: every duck item already unlocked stays unlocked */
+  COURSES.forEach(function (c) {
+    var n = Math.max(0, d[c.id] || 0); if (!n) return;
+    c.S.xp = Math.max(0, (c.S.xp || 0) - n); took += n; d[c.id] = 0;
+    var o = load(c.key) || {}; o.xp = c.S.xp; store(c.key, o);
+  });
+  G.pen = G.pen || {}; G.pen[LB_PENALTY.day] = took || 1; save();
+  setTimeout(function () { lbTakeThat(took); }, 1600);
+}
+function lbTakeThat(took) {   /* poop smeared across the screen, once; tap to wipe it off */
+  var ov = h('div', 'ttp'), blobs = [[18, 22, 1.25, -12], [74, 18, 1, 20], [52, 58, 1.5, 4], [12, 72, .9, -28], [86, 68, 1.15, 36], [36, 36, .7, 50], [66, 86, .8, -8]];
+  var blob = 'M0-30C14-34 30-24 32-8C46-6 50 10 40 20C44 34 28 44 14 38C6 50-14 48-20 36C-36 40-46 26-38 12C-50 2-44-18-28-20C-24-30-12-32 0-30Z';
+  ov.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + blobs.map(function (b, i) {
+      return '<g transform="translate(' + b[0] + ' ' + b[1] + ') scale(' + (b[2] * 0.42) + ') rotate(' + b[3] + ')"><g class="tt-b" style="--d:' + (i * 90) + 'ms">' +
+        '<path d="' + blob + '" fill="' + (i % 2 ? '#6b3e1f' : '#7a4724') + '"/>' +
+        '<path class="tt-drip" d="M-10 38V' + (70 + i * 9) + 'M8 40V' + (58 + i * 6) + 'M22 32V' + (64 + i * 5) + '" stroke="' + (i % 2 ? '#6b3e1f' : '#7a4724') + '" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+        '<path d="M-14-16Q-2-24 12-18" stroke="#a8693a" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/></g></g>';
+    }).join('') + '<path class="tt-smear" d="M2 44C20 38 34 52 50 46S82 36 98 48" stroke="#6b3e1f" stroke-width="7" stroke-linecap="round" fill="none" opacity=".85"/></svg>' +
+    '<div class="tt-msg"><b>Take that.</b><span>💩</span><small>' + (took > 1 ? took.toLocaleString('en-CA') + ' XP from Dec 6, flushed.' : 'Flushed.') + ' Tap to wipe it off.</small></div>';
+  document.body.appendChild(ov);
+  try { if (birdCfg().q) { Snd.init(); Snd.tone(110, 0, 0.35, 'sawtooth', 0.12, 60); Snd.tone(90, 0.15, 0.4, 'square', 0.06, 50); } } catch (e) { /* no sound */ }
+  buzz([80, 40, 120]);
+  ov.addEventListener('click', function () { ov.classList.add('off'); setTimeout(function () { ov.remove(); }, 700); });
+}
 function lbBoot() {
+  lbPenalty();
   if (!LB.url) return;
   setTimeout(function () { lbPush().then(function () { return lbLoad(true); }).then(function () { var c = document.getElementById('lb-open'); if (c) { c.outerHTML = lbCardHTML(); lbCardBind(); } }); }, 2500);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && lbPushT) { clearTimeout(lbPushT); lbPushT = 0; lbPush(true); } });

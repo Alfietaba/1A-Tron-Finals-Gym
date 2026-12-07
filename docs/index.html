@@ -1039,6 +1039,24 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 @keyframes bd-pump { 50% { transform: scale(1.08, 1.22); } }
 .flex .bd .bd-all { animation: none; }
 @media (prefers-reduced-motion: reduce) { .bd .bd-up, .bd .bd-fo { transition: none; } .flex .bd .bd-arm .bd-up > path:first-child { animation: none; } }
+/* the one-time "take that" for farmed XP */
+.ttp { position: fixed; inset: 0; z-index: 300; cursor: pointer; background: rgba(90, 55, 20, .12); animation: tt-in .2s ease-out; }
+.ttp svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ttp .tt-b { transform-box: fill-box; transform-origin: center; animation: tt-splat .45s cubic-bezier(.2, 1.6, .4, 1) var(--d) both; }
+.ttp .tt-drip { stroke-dasharray: 120; stroke-dashoffset: 120; animation: tt-drip 2.6s ease-in calc(var(--d) + .4s) forwards; }
+.ttp .tt-smear { stroke-dasharray: 160; stroke-dashoffset: 160; animation: tt-drip .9s ease-out .7s forwards; }
+.ttp .tt-msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: .3rem; text-align: center; color: #fff;
+  background: rgba(60, 34, 14, .82); padding: 1.2rem 1.8rem 1rem; border-radius: 1.2rem; animation: tt-pop .5s cubic-bezier(.2, 1.6, .4, 1) .55s both; }
+.ttp .tt-msg b { font-family: var(--font-display); font-size: clamp(2.4rem, 8vw, 4.4rem); line-height: 1; letter-spacing: -.01em; }
+.ttp .tt-msg span { font-size: 2.6rem; line-height: 1; }
+.ttp .tt-msg small { font-size: .85rem; opacity: .85; }
+.ttp.off { animation: tt-out .7s ease-in forwards; }
+@keyframes tt-in { from { opacity: 0; } }
+@keyframes tt-splat { from { transform: scale(.1); opacity: 0; } }
+@keyframes tt-drip { to { stroke-dashoffset: 0; } }
+@keyframes tt-pop { from { transform: translate(-50%, -50%) scale(.3) rotate(-8deg); opacity: 0; } }
+@keyframes tt-out { to { opacity: 0; transform: translateY(40px); } }
+.toast.cool .cool-ic { background: none; font-size: 1.6rem; display: grid; place-items: center; }
 /* ---------- Latent invite ---------- */
 .modal.lt-modal { width: min(32rem, 100%); }
 .lt h3 { font-size: 1.35rem; margin: .1rem 0 .55rem; }
@@ -2054,7 +2072,7 @@ var TOPICS = [
   { id: 't18', name: 'Complex numbers', sec: 'Unit 7' },
   { id: 't19', name: 'Eigenvalues and eigenvectors', sec: 'Unit 8' },
   { id: 't20', name: 'Diagonalization', sec: 'Unit 8' },
-  { id: 'tw', name: 'Pre-exam warm-up', sec: 'In your head', extra: 'Quick, easy questions on the basics to settle your nerves before the exam. Not counted in mastery or mock exams.' }
+  { id: 'tw', name: 'Pre-exam warm-up', sec: 'In your head', extra: 'Quick, easy questions on the basics to settle your nerves before the exam. Not counted in mastery or mock exams, and worth no XP.' }
 ];
 
 
@@ -2975,7 +2993,7 @@ var T = [
   { id: 'c8', name: 'Classes', sec: 'Private data, getters, setters' },
   { id: 'c9', name: 'Class files and operators', sec: 'Headers, ::, operator overloading' },
   { id: 'c10', name: 'Pointers and dynamic memory', sec: 'new, delete, ->, *p' },
-  { id: 'tw', name: 'Pre-exam warm-up', sec: 'In your head', extra: 'Quick, easy questions on the basics to settle your nerves before the exam. Not counted in mastery or mock exams.' }
+  { id: 'tw', name: 'Pre-exam warm-up', sec: 'In your head', extra: 'Quick, easy questions on the basics to settle your nerves before the exam. Not counted in mastery or mock exams, and worth no XP.' }
 ];
 var W = 'The code runs inside main(). Type the exact output.';
 var P = 'Assume ' + K`#include <iostream>` + ' and ' + K`using namespace std;` + ' Type the exact output.';
@@ -5926,7 +5944,7 @@ var T = [
   { id: 'h20', name: 'Le Chatelier and van \'t Hoff', sec: 'Unit 5' },
   { id: 'h21', name: 'Redox and galvanic cells', sec: 'Unit 6' },
   { id: 'h22', name: 'Nernst, K and electrolysis', sec: 'Unit 6' },
-  { id: 'tw', name: 'Pre-exam warm-up', sec: 'In your head', extra: 'Quick, easy questions on the basics to settle your nerves before the exam. Not counted in mastery or mock exams.' }
+  { id: 'tw', name: 'Pre-exam warm-up', sec: 'In your head', extra: 'Quick, easy questions on the basics to settle your nerves before the exam. Not counted in mastery or mock exams, and worth no XP.' }
 ];
 
 /* --- diagrams --- */
@@ -6987,7 +7005,7 @@ var T = [
   { id: 'k22', name: 'Area between curves', sec: '∫(top − bottom)' },
   { id: 'k23', name: 'Volumes of revolution', sec: 'Disks, washers, shells' },
   { id: 'k24', name: 'Average value and work', sec: 'f_avg and W = ∫F dx' },
-  { id: 'tw', name: 'Pre-exam warm-up', sec: 'In your head', extra: 'Quick, easy questions on the basics to settle your nerves before the exam. Not counted in mastery or mock exams.' }
+  { id: 'tw', name: 'Pre-exam warm-up', sec: 'In your head', extra: 'Quick, easy questions on the basics to settle your nerves before the exam. Not counted in mastery or mock exams, and worth no XP.' }
 ];
 /* base graph used by the transformation questions: (-2,0) to (0,2) to (2,1) */
 function f0(x) { return x <= 0 ? x + 2 : 2 - x / 2; }
@@ -14491,7 +14509,9 @@ function birdAll() {
     .concat(BIRD_EXTRAS.map(function (x) { return { k: 'acc', it: x, label: x.name }; }))
     .filter(function (u) { return u.it.ach || u.it.xp > 0; });
 }
-function birdHas(it) { return it.ach ? !!(birdCfg().got || {})[it.ach] : it.xp <= totalXP(); }
+/* XP that counts for unlocks: your total, or more if XP was ever taken back (items once unlocked stay unlocked) */
+function birdUnlockXP() { return Math.max(totalXP(), birdCfg().keep || 0); }
+function birdHas(it) { return it.ach ? !!(birdCfg().got || {})[it.ach] : it.xp <= birdUnlockXP(); }
 function birdNext(t) {
   var xs = birdAll().filter(function (u) { return !u.it.ach && u.it.xp > t; }).sort(function (a, b) { return a.it.xp - b.it.xp; });
   return xs[0] || null;
@@ -14525,7 +14545,8 @@ function birdItemsFor(achId) { return birdAll().filter(function (u) { return u.i
 function birdAfter(before, delay) {
   var after = totalXP(), list = [];
   birdCheck().forEach(function (a) { birdItemsFor(a.id).forEach(function (u) { list.push({ u: u, why: a.done }); }); });
-  birdAll().forEach(function (u) { if (!u.it.ach && u.it.xp > before && u.it.xp <= after) list.push({ u: u, why: u.it.xp.toLocaleString('en-CA') + ' XP earned.' }); });
+  var keep = birdCfg().keep || 0;   /* items already unlocked before XP was taken back don't announce themselves again */
+  birdAll().forEach(function (u) { if (!u.it.ach && u.it.xp > Math.max(before, keep) && u.it.xp <= after) list.push({ u: u, why: u.it.xp.toLocaleString('en-CA') + ' XP earned.' }); });
   if (list.length) birdToast(list, delay);
 }
 function birdToast(list, delay) {
@@ -14541,10 +14562,10 @@ function birdToast(list, delay) {
 
 /* ---------- Summary card and the dress-up panel ---------- */
 function birdCardHTML() {
-  var b = birdCfg(), t = totalXP(), nx = birdNext(t), prev = 0;
-  birdAll().forEach(function (u) { if (!u.it.ach && u.it.xp <= t) prev = u.it.xp; });
+  var b = birdCfg(), t = totalXP(), ux = birdUnlockXP(), nx = birdNext(ux), prev = 0;
+  birdAll().forEach(function (u) { if (!u.it.ach && u.it.xp <= ux) prev = u.it.xp; });
   var gotN = Object.keys(b.got || {}).length;
-  var pct = nx ? Math.round(100 * (t - prev) / (nx.it.xp - prev)) : 100;
+  var pct = nx ? Math.max(0, Math.round(100 * (t - prev) / (nx.it.xp - prev))) : 100;
   return '<section class="hl-card hl-bird" aria-label="Your duck">' +
     '<button type="button" class="hb-pic" id="hb-pic" aria-label="Say hi to ' + birdEsc(b.name) + '"><span class="bird-bub" role="status" aria-live="polite"></span>' + birdSVG(b) + '</button>' +
     '<div class="hb-main"><span class="hl-tag bdt">' + duckIcon() + 'Your duck</span><div class="hb-name">' + birdEsc(b.name) + '</div>' +
@@ -15072,7 +15093,41 @@ function lbPush(keepalive) {   /* save your duck's row: look, name, XP, mastered
 }
 var lbPushT = 0;
 function lbSoon() { if (!LB.url) return; clearTimeout(lbPushT); lbPushT = setTimeout(function () { lbPush(); }, 15000); }   /* after XP changes, quietly */
+/* ---------- farmed XP taken back ----------
+   One device farmed tens of thousands of XP on 2026-12-06. The table only lets a device write its own row,
+   so the fix runs on that device: the next time it opens the gym, that day's XP comes off its courses
+   (and so off the board when it saves), once, with a message it won't forget. */
+var LB_PENALTY = { id: 'fbf787d0-4e41-445c-86bb-9a3be2901de1', day: '2026-12-06' };
+function lbPenalty() {
+  var ses = lbLS(LB_SES);
+  if (!ses || ses.id !== LB_PENALTY.id || (G.pen && G.pen[LB_PENALTY.day])) return;
+  var d = (G.xd || {})[LB_PENALTY.day] || {}, took = 0, b = birdCfg();
+  b.keep = Math.max(b.keep || 0, totalXP());   /* only the XP goes: every duck item already unlocked stays unlocked */
+  COURSES.forEach(function (c) {
+    var n = Math.max(0, d[c.id] || 0); if (!n) return;
+    c.S.xp = Math.max(0, (c.S.xp || 0) - n); took += n; d[c.id] = 0;
+    var o = load(c.key) || {}; o.xp = c.S.xp; store(c.key, o);
+  });
+  G.pen = G.pen || {}; G.pen[LB_PENALTY.day] = took || 1; save();
+  setTimeout(function () { lbTakeThat(took); }, 1600);
+}
+function lbTakeThat(took) {   /* poop smeared across the screen, once; tap to wipe it off */
+  var ov = h('div', 'ttp'), blobs = [[18, 22, 1.25, -12], [74, 18, 1, 20], [52, 58, 1.5, 4], [12, 72, .9, -28], [86, 68, 1.15, 36], [36, 36, .7, 50], [66, 86, .8, -8]];
+  var blob = 'M0-30C14-34 30-24 32-8C46-6 50 10 40 20C44 34 28 44 14 38C6 50-14 48-20 36C-36 40-46 26-38 12C-50 2-44-18-28-20C-24-30-12-32 0-30Z';
+  ov.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + blobs.map(function (b, i) {
+      return '<g transform="translate(' + b[0] + ' ' + b[1] + ') scale(' + (b[2] * 0.42) + ') rotate(' + b[3] + ')"><g class="tt-b" style="--d:' + (i * 90) + 'ms">' +
+        '<path d="' + blob + '" fill="' + (i % 2 ? '#6b3e1f' : '#7a4724') + '"/>' +
+        '<path class="tt-drip" d="M-10 38V' + (70 + i * 9) + 'M8 40V' + (58 + i * 6) + 'M22 32V' + (64 + i * 5) + '" stroke="' + (i % 2 ? '#6b3e1f' : '#7a4724') + '" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+        '<path d="M-14-16Q-2-24 12-18" stroke="#a8693a" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/></g></g>';
+    }).join('') + '<path class="tt-smear" d="M2 44C20 38 34 52 50 46S82 36 98 48" stroke="#6b3e1f" stroke-width="7" stroke-linecap="round" fill="none" opacity=".85"/></svg>' +
+    '<div class="tt-msg"><b>Take that.</b><span>💩</span><small>' + (took > 1 ? took.toLocaleString('en-CA') + ' XP from Dec 6, flushed.' : 'Flushed.') + ' Tap to wipe it off.</small></div>';
+  document.body.appendChild(ov);
+  try { if (birdCfg().q) { Snd.init(); Snd.tone(110, 0, 0.35, 'sawtooth', 0.12, 60); Snd.tone(90, 0.15, 0.4, 'square', 0.06, 50); } } catch (e) { /* no sound */ }
+  buzz([80, 40, 120]);
+  ov.addEventListener('click', function () { ov.classList.add('off'); setTimeout(function () { ov.remove(); }, 700); });
+}
 function lbBoot() {
+  lbPenalty();
   if (!LB.url) return;
   setTimeout(function () { lbPush().then(function () { return lbLoad(true); }).then(function () { var c = document.getElementById('lb-open'); if (c) { c.outerHTML = lbCardHTML(); lbCardBind(); } }); }, 2500);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && lbPushT) { clearTimeout(lbPushT); lbPushT = 0; lbPush(true); } });
@@ -16877,6 +16932,7 @@ function bestOrder(q, b) {
   return best;
 }
 function xpBase(q) {
+  if (q.t === 'tw') return 0;   /* the pre-exam warm-up is just for settling nerves: no XP */
   if (q.type === 'mc') return 10;
   if (q.type === 'num' || q.type === 'txt') return 15;
   if (q.type === 'proof' || q.type === 'order') return 25;
@@ -17356,6 +17412,24 @@ function addXP(n) {
 var BLESS_MS = 24 * 3600 * 1000;
 function blessOn() { return !!(G.bless && Date.now() < G.bless.until); }
 function blessMul() { return blessOn() ? 5 : 1; }
+/* ---------- too fast ----------
+   Answering FAST_N questions inside FAST_MS (about 2.5 s each, reading included) pauses XP for COOL_MS.
+   The timestamps live in G, so reloading doesn't reset them. */
+var FAST_N = 10, FAST_MS = 25000, COOL_MS = 30000;
+function coolOn() { return !!(G.cool && Date.now() < G.cool); }
+function xpGate(gain) {   /* call once per answer with the XP it would earn; returns what it really earns */
+  var now = Date.now(), log = (G.fast || []).filter(function (t) { return now - t < FAST_MS; });
+  log.push(now); G.fast = log;
+  if (!coolOn() && log.length >= FAST_N) { G.cool = now + COOL_MS; G.fast = []; coolToast(); }
+  return coolOn() ? 0 : gain;
+}
+function coolToast() {
+  Snd.bad(); buzz([60, 40, 60]);
+  var t = h('div', 'toast cool', '<span class="toast-ring cool-ic" aria-hidden="true">🐢</span><span><b>Hey, slow down there pal</b><small>That was a lot of answers very fast, so XP is paused for 30 seconds. Read the questions properly and it comes back.</small></span>');
+  t.setAttribute('role', 'status'); document.body.appendChild(t);
+  setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 400); }, 5200);
+  var w = document.getElementById('bird'); if (w && typeof birdSay === 'function') birdSay(w, 'Hey, slow down there pal!', 2600);
+}
 function blessCode(v) { return /^\s*bless\s*you\s*!*\s*$/i.test(String(v)); }
 function blessStart() { var again = blessOn(); G.bless = { at: Date.now(), until: Date.now() + BLESS_MS }; save(); return again; }
 function blessLeft() {
@@ -17945,7 +18019,7 @@ function showHome(c) {
     '<section class="cta"><button class="btn big" type="button" data-act="smart">Start smart run <small>10 questions</small></button>' +
       '<p class="due-note">' + (dueN ? '<b>' + dueN + ' due for review</b> go first, then new questions from your weakest topics.' : (newN ? 'Nothing due. You get new questions from your weakest topics.' : 'Everything is on a review schedule. Mixed practice from all topics.')) + '</p>' +
       '<button class="btn big inf" type="button" data-act="inf"><span class="bl">' + infIcon() + 'Infinite mode</span><small>' + (rec.st || rec.lv ? 'best streak ' + rec.st + (rec.lv ? ' · 3-lives best ' + rec.lv : '') : 'endless or 3 lives') + '</small></button>' +
-      (CUR.TBY.tw ? '<button class="btn ghost big warm" type="button" data-act="warm"><span>Pre-exam warm-up</span><small class="muted">Easy basics, in your head</small></button>' : '') +
+      (CUR.TBY.tw ? '<button class="btn ghost big warm" type="button" data-act="warm"><span>Pre-exam warm-up</span><small class="muted">Easy basics, in your head · no XP</small></button>' : '') +
       (missed.length ? '<button class="btn ghost big fix" type="button" data-act="fix"><span>Fix my mistakes</span><small class="muted">' + missed.length + ' missed last time</small></button>' : '') +
       '<div class="cta2' + (CUR.formula ? '' : ' one') + '"><button class="btn ghost" type="button" data-act="mock">Mock exam<small class="muted">' + mockSub + '</small></button>' +
       (CUR.formula ? '<button class="btn ghost" type="button" data-act="formula">Formula sheet<small class="muted">' + (CUR.formula.sub || (CUR.formula.kind === 'img' ? 'The real sheet, ' + CUR.formula.pages.length + ' page' + (CUR.formula.pages.length > 1 ? 's' : '') : 'What you get on the exam')) + '</small></button>' : '') +
@@ -18527,8 +18601,9 @@ function runNext() {
     card.reveal(res, giveUp);
     if (!isRetry) run.firstTry[orig.id] = res.ok;
     if (res.ok) { run.combo++; run.best = Math.max(run.best, run.combo); } else run.combo = 0;
-    var gain = Math.round(xpBase(q) * res.frac * multOf(Math.max(0, run.combo - 1)) * (card.hinted ? 0.5 : 1) * (isRetry ? 0.5 : 1) * blessMul());
+    var raw = Math.round(xpBase(q) * res.frac * multOf(Math.max(0, run.combo - 1)) * (card.hinted ? 0.5 : 1) * (isRetry ? 0.5 : 1) * blessMul()), gain = xpGate(raw);
     run.xp += gain; addXP(gain); record(orig.id, res.ok, isRetry); bumpToday(1); save();
+    if (raw && !gain) floatXP(card.el, 'XP paused');
     sideAfter(orig, res, gain, false);
     run.res.push({ id: orig.id, q: vq || undefined, ok: res.ok, frac: res.frac, retry: isRetry, state: JSON.parse(JSON.stringify(st)) }); pvOn();
     if (!res.ok && !run.requeued[orig.id]) { run.requeued[orig.id] = true; run.ids.splice(Math.min(run.i + 4, run.ids.length), 0, orig.id); }
@@ -18555,7 +18630,8 @@ function stIcon(r) { return r.ok ? '✓' : (r.frac > 0 ? '½' : '✗'); }
 function finishRun() {
   dropBars(); leaveQuestions();
   var firsts = run.res.filter(function (r) { return !r.retry; }), good = firsts.filter(function (r) { return r.ok; }).length, acc = firsts.length ? Math.round(100 * good / firsts.length) : 0;
-  var bonus = acc === 100 ? 50 * blessMul() : 0;
+  var warmOnly = firsts.length && firsts.every(function (r) { var q = CUR.QBY[r.id]; return q && q.t === 'tw'; });
+  var bonus = acc === 100 && !warmOnly && !coolOn() ? 50 * blessMul() : 0;   /* no perfect-run bonus for a warm-up */
   if (bonus) { run.xp += bonus; addXP(bonus); }
   save(); Snd.done(); buzz([25, 40, 25]); if (acc >= 80) FX.burst(100, 0.5, 0.3);
   var weak = {};
@@ -18882,8 +18958,9 @@ function infNext() {
     var second = !!(it.retry || it.fresh), R = infRec(run.cfg.key);
     run.n++; R.n++;
     if (res.ok) { run.ok++; run.combo++; run.best = Math.max(run.best, run.combo); } else run.combo = 0;
-    var gain = Math.round(xpBase(q) * res.frac * multOf(Math.max(0, run.combo - 1)) * (card.hinted ? 0.5 : 1) * (second ? 0.5 : 1) * blessMul());
+    var raw = Math.round(xpBase(q) * res.frac * multOf(Math.max(0, run.combo - 1)) * (card.hinted ? 0.5 : 1) * (second ? 0.5 : 1) * blessMul()), gain = xpGate(raw);
     run.xp += gain; addXP(gain);
+    if (raw && !gain) floatXP(card.el, 'XP paused');
     if (orig) record(orig.id, res.ok, it.retry);
     bumpToday(1);
     run.res.push({ c: CUR.id, q: q, ok: res.ok, frac: res.frac, second: second, state: JSON.parse(JSON.stringify(st)) }); pvOn();

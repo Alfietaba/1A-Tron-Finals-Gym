@@ -895,7 +895,9 @@ function birdAll() {
     .concat(BIRD_EXTRAS.map(function (x) { return { k: 'acc', it: x, label: x.name }; }))
     .filter(function (u) { return u.it.ach || u.it.xp > 0; });
 }
-function birdHas(it) { return it.ach ? !!(birdCfg().got || {})[it.ach] : it.xp <= totalXP(); }
+/* XP that counts for unlocks: your total, or more if XP was ever taken back (items once unlocked stay unlocked) */
+function birdUnlockXP() { return Math.max(totalXP(), birdCfg().keep || 0); }
+function birdHas(it) { return it.ach ? !!(birdCfg().got || {})[it.ach] : it.xp <= birdUnlockXP(); }
 function birdNext(t) {
   var xs = birdAll().filter(function (u) { return !u.it.ach && u.it.xp > t; }).sort(function (a, b) { return a.it.xp - b.it.xp; });
   return xs[0] || null;
@@ -929,7 +931,8 @@ function birdItemsFor(achId) { return birdAll().filter(function (u) { return u.i
 function birdAfter(before, delay) {
   var after = totalXP(), list = [];
   birdCheck().forEach(function (a) { birdItemsFor(a.id).forEach(function (u) { list.push({ u: u, why: a.done }); }); });
-  birdAll().forEach(function (u) { if (!u.it.ach && u.it.xp > before && u.it.xp <= after) list.push({ u: u, why: u.it.xp.toLocaleString('en-CA') + ' XP earned.' }); });
+  var keep = birdCfg().keep || 0;   /* items already unlocked before XP was taken back don't announce themselves again */
+  birdAll().forEach(function (u) { if (!u.it.ach && u.it.xp > Math.max(before, keep) && u.it.xp <= after) list.push({ u: u, why: u.it.xp.toLocaleString('en-CA') + ' XP earned.' }); });
   if (list.length) birdToast(list, delay);
 }
 function birdToast(list, delay) {
@@ -945,10 +948,10 @@ function birdToast(list, delay) {
 
 /* ---------- Summary card and the dress-up panel ---------- */
 function birdCardHTML() {
-  var b = birdCfg(), t = totalXP(), nx = birdNext(t), prev = 0;
-  birdAll().forEach(function (u) { if (!u.it.ach && u.it.xp <= t) prev = u.it.xp; });
+  var b = birdCfg(), t = totalXP(), ux = birdUnlockXP(), nx = birdNext(ux), prev = 0;
+  birdAll().forEach(function (u) { if (!u.it.ach && u.it.xp <= ux) prev = u.it.xp; });
   var gotN = Object.keys(b.got || {}).length;
-  var pct = nx ? Math.round(100 * (t - prev) / (nx.it.xp - prev)) : 100;
+  var pct = nx ? Math.max(0, Math.round(100 * (t - prev) / (nx.it.xp - prev))) : 100;
   return '<section class="hl-card hl-bird" aria-label="Your duck">' +
     '<button type="button" class="hb-pic" id="hb-pic" aria-label="Say hi to ' + birdEsc(b.name) + '"><span class="bird-bub" role="status" aria-live="polite"></span>' + birdSVG(b) + '</button>' +
     '<div class="hb-main"><span class="hl-tag bdt">' + duckIcon() + 'Your duck</span><div class="hb-name">' + birdEsc(b.name) + '</div>' +

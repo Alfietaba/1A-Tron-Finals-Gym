@@ -11,7 +11,7 @@ var T = [
   { id: 'c8', name: 'Classes', sec: 'Private data, getters, setters' },
   { id: 'c9', name: 'Class files and operators', sec: 'Headers, ::, operator overloading' },
   { id: 'c10', name: 'Pointers and dynamic memory', sec: 'new, delete, ->, *p' },
-  { id: 'tw', name: 'Pre-exam warm-up', sec: 'In your head', extra: 'Quick, easy questions on the basics to settle your nerves before the exam. Not counted in mastery or mock exams.' }
+  { id: 'tw', name: 'Pre-exam warm-up', sec: 'In your head', extra: 'Quick, easy questions on the basics to settle your nerves before the exam. Not counted in mastery or mock exams, and worth no XP.' }
 ];
 var W = 'The code runs inside main(). Type the exact output.';
 var P = 'Assume ' + K`#include <iostream>` + ' and ' + K`using namespace std;` + ' Type the exact output.';

@@ -21,7 +21,7 @@ var TOPICS = [
   { id: 't18', name: 'Complex numbers', sec: 'Unit 7' },
   { id: 't19', name: 'Eigenvalues and eigenvectors', sec: 'Unit 8' },
   { id: 't20', name: 'Diagonalization', sec: 'Unit 8' },
-  { id: 'tw', name: 'Pre-exam warm-up', sec: 'In your head', extra: 'Quick, easy questions on the basics to settle your nerves before the exam. Not counted in mastery or mock exams.' }
+  { id: 'tw', name: 'Pre-exam warm-up', sec: 'In your head', extra: 'Quick, easy questions on the basics to settle your nerves before the exam. Not counted in mastery or mock exams, and worth no XP.' }
 ];
 
 

@@ -25,7 +25,7 @@ var T = [
   { id: 'k22', name: 'Area between curves', sec: '∫(top − bottom)' },
   { id: 'k23', name: 'Volumes of revolution', sec: 'Disks, washers, shells' },
   { id: 'k24', name: 'Average value and work', sec: 'f_avg and W = ∫F dx' },
-  { id: 'tw', name: 'Pre-exam warm-up', sec: 'In your head', extra: 'Quick, easy questions on the basics to settle your nerves before the exam. Not counted in mastery or mock exams.' }
+  { id: 'tw', name: 'Pre-exam warm-up', sec: 'In your head', extra: 'Quick, easy questions on the basics to settle your nerves before the exam. Not counted in mastery or mock exams, and worth no XP.' }
 ];
 /* base graph used by the transformation questions: (-2,0) to (0,2) to (2,1) */
 function f0(x) { return x <= 0 ? x + 2 : 2 - x / 2; }

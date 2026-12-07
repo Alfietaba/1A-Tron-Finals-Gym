@@ -23,7 +23,7 @@ var T = [
   { id: 'h20', name: 'Le Chatelier and van \'t Hoff', sec: 'Unit 5' },
   { id: 'h21', name: 'Redox and galvanic cells', sec: 'Unit 6' },
   { id: 'h22', name: 'Nernst, K and electrolysis', sec: 'Unit 6' },
-  { id: 'tw', name: 'Pre-exam warm-up', sec: 'In your head', extra: 'Quick, easy questions on the basics to settle your nerves before the exam. Not counted in mastery or mock exams.' }
+  { id: 'tw', name: 'Pre-exam warm-up', sec: 'In your head', extra: 'Quick, easy questions on the basics to settle your nerves before the exam. Not counted in mastery or mock exams, and worth no XP.' }
 ];
 
 /* --- diagrams --- */

@@ -1030,6 +1030,24 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 @keyframes bd-pump { 50% { transform: scale(1.08, 1.22); } }
 .flex .bd .bd-all { animation: none; }
 @media (prefers-reduced-motion: reduce) { .bd .bd-up, .bd .bd-fo { transition: none; } .flex .bd .bd-arm .bd-up > path:first-child { animation: none; } }
+/* the one-time "take that" for farmed XP */
+.ttp { position: fixed; inset: 0; z-index: 300; cursor: pointer; background: rgba(90, 55, 20, .12); animation: tt-in .2s ease-out; }
+.ttp svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ttp .tt-b { transform-box: fill-box; transform-origin: center; animation: tt-splat .45s cubic-bezier(.2, 1.6, .4, 1) var(--d) both; }
+.ttp .tt-drip { stroke-dasharray: 120; stroke-dashoffset: 120; animation: tt-drip 2.6s ease-in calc(var(--d) + .4s) forwards; }
+.ttp .tt-smear { stroke-dasharray: 160; stroke-dashoffset: 160; animation: tt-drip .9s ease-out .7s forwards; }
+.ttp .tt-msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: .3rem; text-align: center; color: #fff;
+  background: rgba(60, 34, 14, .82); padding: 1.2rem 1.8rem 1rem; border-radius: 1.2rem; animation: tt-pop .5s cubic-bezier(.2, 1.6, .4, 1) .55s both; }
+.ttp .tt-msg b { font-family: var(--font-display); font-size: clamp(2.4rem, 8vw, 4.4rem); line-height: 1; letter-spacing: -.01em; }
+.ttp .tt-msg span { font-size: 2.6rem; line-height: 1; }
+.ttp .tt-msg small { font-size: .85rem; opacity: .85; }
+.ttp.off { animation: tt-out .7s ease-in forwards; }
+@keyframes tt-in { from { opacity: 0; } }
+@keyframes tt-splat { from { transform: scale(.1); opacity: 0; } }
+@keyframes tt-drip { to { stroke-dashoffset: 0; } }
+@keyframes tt-pop { from { transform: translate(-50%, -50%) scale(.3) rotate(-8deg); opacity: 0; } }
+@keyframes tt-out { to { opacity: 0; transform: translateY(40px); } }
+.toast.cool .cool-ic { background: none; font-size: 1.6rem; display: grid; place-items: center; }
 /* ---------- Latent invite ---------- */
 .modal.lt-modal { width: min(32rem, 100%); }
 .lt h3 { font-size: 1.35rem; margin: .1rem 0 .55rem; }
