@@ -1317,8 +1317,12 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .lb-k { display: inline-flex; align-items: center; gap: .35rem; color: var(--gold); }
 .lt-k.lb-k { background: var(--gold-soft); }
 .lb-k svg { width: 1.05rem; height: 1.05rem; }
-.lb-seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface-2); border-radius: .7rem; padding: .2rem; gap: .2rem; margin-bottom: .9rem; max-width: 22rem; }
-.lb-seg button { all: unset; text-align: center; padding: .45rem .6rem; border-radius: .55rem; font-weight: 600; font-size: .92rem; cursor: pointer; color: var(--muted); }
+.lb-seg { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface-2); border-radius: .7rem; padding: .2rem; gap: .2rem; margin-bottom: .9rem; max-width: 32rem; }
+.lb-per { margin: -.2rem 0 .7rem; font-size: .85rem; color: var(--muted); }
+.lb-per b { color: var(--ink); margin-right: .25rem; }
+.lb-none, .lb-rest { margin: .9rem 0 0; font-size: .88rem; color: var(--muted); text-align: center; }
+.lb-none { padding: 1.4rem 1rem; background: var(--surface-2); border-radius: .9rem; }
+.lb-seg button { all: unset; text-align: center; padding: .45rem .4rem; white-space: nowrap; border-radius: .55rem; font-weight: 600; font-size: .92rem; cursor: pointer; color: var(--muted); }
 .lb-seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
 .lb-seg button:focus-visible { outline: 2px solid var(--brand); }
 .lb-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .9rem; align-items: center; }
@@ -1402,6 +1406,7 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .bs-lbn { font-size: .78rem; color: var(--muted); margin: .3rem 0 .2rem; }
 .bs-lbn.bad { color: var(--bad); }
 @media (max-width: 44rem) {
+  .lb-seg button { font-size: .84rem; padding-inline: .2rem; }
   .lb-row { grid-template-columns: 2rem minmax(0, 1fr) auto; cursor: pointer; }
   .lb-hd, .lb-tot, .lb-c, .lb-m { display: none; }
   .lb-big { display: block; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -15038,7 +15043,8 @@ function fxPhoenix(w, side) {
 /* ============================================================
    Leaderboard: every duck in the gym on one board.
    Your duck is your name and picture: the name you gave it in Dress up and the look you put on it.
-   Rankings: total XP, XP in each course and questions mastered, sortable by any of them.
+   All time: total XP, XP in each course and questions mastered, sortable by any of them.
+   This week and Today: the XP each duck earned since Monday / since midnight, from its day-by-day history.
    Progress: everyone's total XP day by day, your line bold in your duck's colour, everyone else faint.
    Everyone is on it unless they switch "Show my duck on the leaderboard" off in Settings.
    The rows will live in a shared table; until that is connected, sample ducks fill the board.
@@ -15116,6 +15122,9 @@ function lbMine() {
     var day = { t: 0 }; COURSES.forEach(function (c) { day[c.id] = Math.max(0, run[c.id]); day.t += day[c.id]; }); days[keys[i]] = day;
     var d = xd[keys[i]]; if (d) COURSES.forEach(function (c) { run[c.id] -= d[c.id] || 0; });
   }
+  if (i >= 0) {   /* and the day before it starts, so "earned this week / today" has a starting point even for a brand-new duck */
+    var pre = { t: 0 }; COURSES.forEach(function (c) { pre[c.id] = Math.max(0, run[c.id]); pre.t += pre[c.id]; }); days[keys[i]] = pre;
+  }
   return { id: 'me', me: true, name: b.name, look: { col: b.col, hat: b.hat, acc: b.acc }, xp: xp, mastered: m, days: days };
 }
 /* sample ducks for the mockup: looks only from what their XP would have unlocked */
@@ -15123,7 +15132,7 @@ var LB_SAMPLE = ['Quackers', 'Sir Waddles', 'duckzilla', 'Professor Quack', 'Bre
   'Mx. Paddles', 'Noodle', 'Tofu', 'Pickles', 'Biscuit', 'Beakon', 'Splash', 'Drizzle', 'Mallard', 'Ducktape', 'Pond Life'];
 function lbSample() {
   var R = lbRng(1204), keys = lbDays(LB_TERM0, dayKey()), core = COURSES.reduce(function (s, c) { return s + coreQ(c).length; }, 0);
-  var pick = function (list, t) { var ok = list.filter(function (x) { return !x.ach && (x.xp || 0) <= t; }); return ok[Math.floor(R() * ok.length)].id; };
+  var pick = function (list, t) { var ok = list.filter(function (x) { return !x.ach && !x.secret && (x.xp || 0) <= t; }); return ok[Math.floor(R() * ok.length)].id; };
   return LB_SAMPLE.map(function (name, i) {
     var target = 300 + Math.pow(R(), 1.6) * 9500, w = COURSES.map(function () { return 0.25 + R(); }), ws = w.reduce(function (a, b) { return a + b; }, 0), xp = { total: 0 };
     COURSES.forEach(function (c, j) { xp[c.id] = Math.round(target * w[j] / ws); xp.total += xp[c.id]; });
@@ -15357,7 +15366,9 @@ function showLeaderboard(tab) {
     '<div class="lb">' +
       '<div class="mhead"><div><p class="lt-k lb-k">' + trophyIcon() + 'Leaderboard</p><h3>Every duck in the gym</h3></div><button class="hl-link" type="button" id="lb-x">Done</button></div>' +
       '<div class="lb-seg" role="tablist" aria-label="Leaderboard view">' +
-        '<button type="button" role="tab" data-tab="rank" aria-selected="' + (LB.tab === 'rank') + '">Rankings</button>' +
+        '<button type="button" role="tab" data-tab="rank" aria-selected="' + (LB.tab === 'rank') + '">All time</button>' +
+        '<button type="button" role="tab" data-tab="week" aria-selected="' + (LB.tab === 'week') + '">This week</button>' +
+        '<button type="button" role="tab" data-tab="day" aria-selected="' + (LB.tab === 'day') + '">Today</button>' +
         '<button type="button" role="tab" data-tab="prog" aria-selected="' + (LB.tab === 'prog') + '">Progress</button></div>' +
       '<div class="lb-body"></div>' +
       '<p class="lb-foot"><span id="lb-cnt">' + rows.length + ' ducks · ' + lbAgo() + '</span>' +
@@ -15367,8 +15378,8 @@ function showLeaderboard(tab) {
   var body = m.m.querySelector('.lb-body');
   var draw = function () {
     m.m.querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === LB.tab); });
-    if (LB.tab === 'rank') { body.innerHTML = lbRankHTML(rows); lbRankBind(body, draw); }
-    else { body.innerHTML = lbProgHTML(rows, body.clientWidth || 600); lbProgBind(body, rows, draw); }
+    if (LB.tab === 'prog') { body.innerHTML = lbProgHTML(rows, body.clientWidth || 600); lbProgBind(body, rows, draw); }
+    else { body.innerHTML = lbRankHTML(rows, LB.tab === 'rank' ? null : lbPeriod(LB.tab)); lbRankBind(body, draw); }
   };
   m.m.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); LB.tab = b.getAttribute('data-tab'); draw(); }); });
   m.m.querySelector('#lb-x').addEventListener('click', m.close);
@@ -15377,33 +15388,64 @@ function showLeaderboard(tab) {
   if (LB.url) lbLoad().then(function (fresh) { if (!document.body.contains(m.m)) return; rows = fresh; draw(); var c = m.m.querySelector('#lb-cnt'); if (c) c.innerHTML = rows.length + ' ducks · ' + lbAgo(); });
   return m;
 }
-function lbRankHTML(rows) {
-  var k = LB.sort, S = lbSorted(rows, k), cs = sortedCourses(), unit = k === 'mastered' ? ' mastered' : ' XP';
+/* ---------- this week and today ---------- */
+function lbPeriod(tab) {   /* where the Today or This week board starts, and how to say it */
+  var now = new Date(), f = function (d) { return d.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' }); };
+  if (tab === 'day') {
+    var mid = new Date(now); mid.setHours(24, 0, 0, 0);
+    var left = mid - now, hh = Math.floor(left / 3600000), mm = Math.floor(left % 3600000 / 60000);
+    return { from: dayKey(now), word: 'today', name: 'Today', note: f(now) + '. Starts fresh at midnight, ' + (hh ? hh + 'h ' : '') + mm + 'm from now.' };
+  }
+  var mon = new Date(now); mon.setDate(now.getDate() - (now.getDay() + 6) % 7);
+  var sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+  return { from: dayKey(mon), word: 'this week', name: 'This week', note: f(mon) + ' to ' + f(sun) + '. Starts fresh on Monday.' };
+}
+/* XP a duck earned from day `from` on: what it has now, less what it had the last day before `from`.
+   Its history only says what it had at the end of each day it studied, so with nothing from before `from` it counts as 0
+   rather than crediting XP that may be older. */
+function lbGains(r, from) {
+  var ks = Object.keys(r.days || {}).filter(function (d) { return d < from; }).sort(), g = { total: 0 }, base = ks.length ? r.days[ks[ks.length - 1]] : null;
+  LB_CI.forEach(function (c) { g[c] = base ? Math.max(0, (r.xp[c] || 0) - (base[c] || 0)) : 0; g.total += g[c]; });
+  return g;
+}
+function lbRankHTML(rows, per) {
+  var k = per && LB.sort === 'mastered' ? 'total' : LB.sort, cs = sortedCourses(), unit = k === 'mastered' ? ' mastered' : ' XP';
+  if (per) rows.forEach(function (r) { r._g = lbGains(r, per.from); });
+  var val = function (r, key) { return per ? r._g[key] || 0 : lbVal(r, key); };
+  var S = rows.slice().sort(function (a, b) { return val(b, k) - val(a, k) || (lbName(a) < lbName(b) ? -1 : 1); }), rest = [];
+  if (per) { rest = S.filter(function (r) { return !(val(r, k) > 0); }); S = S.filter(function (r) { return val(r, k) > 0; }); }
   var col = function (c) { return (RINGC[c.hue] || RINGC.c1)[0]; };
+  var totN = per ? per.name : 'Total XP', lastN = per ? 'All time' : 'Mastered', last = function (r) { return per ? lbFmt(r.xp.total) : lbFmt(r.mastered); };
   var chips = '<div class="lb-chips" role="group" aria-label="Rank by">' +
-    [['total', 'Total XP', '']].concat(cs.map(function (c) { return [c.id, c.code, col(c)]; })).concat([['mastered', 'Mastered', '']]).map(function (x) {
+    [['total', 'Total XP', '']].concat(cs.map(function (c) { return [c.id, c.code, col(c)]; })).concat(per ? [] : [['mastered', 'Mastered', '']]).map(function (x) {
       return '<button type="button" class="chip" data-sort="' + x[0] + '" aria-pressed="' + (k === x[0]) + '">' + (x[2] ? '<i style="background:' + x[2] + '"></i>' : '') + x[1] + '</button>';
     }).join('') + '</div>';
+  var intro = per ? '<p class="lb-per"><b>XP earned ' + per.word + '</b> ' + per.note + '</p>' : '';
   var pod = S.length >= 3 ? '<div class="lb-pod">' + [1, 0, 2].map(function (i) {
     var r = S[i];
     return '<div class="lb-p p' + (i + 1) + (r.me ? ' me' : '') + '"><span class="lb-pav">' + birdSVG(r.look) + '</span><b>' + esc(lbName(r)) + (r.me ? ' <em>you</em>' : '') + '</b>' +
-      '<span class="lb-pv">' + lbFmt(lbVal(r, k)) + unit + '</span><span class="lb-step">' + (i + 1) + '</span></div>';
+      '<span class="lb-pv">' + (per ? '+' : '') + lbFmt(val(r, k)) + unit + '</span><span class="lb-step">' + (i + 1) + '</span></div>';
   }).join('') + '</div>' : '';
-  var head = '<div class="lb-row lb-hd" aria-hidden="true"><span class="lb-rk">#</span><span class="lb-who">Duck</span><span class="lb-n lb-tot' + (k === 'total' ? ' on' : '') + '">Total XP</span>' +
+  var head = '<div class="lb-row lb-hd" aria-hidden="true"><span class="lb-rk">#</span><span class="lb-who">Duck</span><span class="lb-n lb-tot' + (k === 'total' ? ' on' : '') + '">' + totN + '</span>' +
     cs.map(function (c) { return '<span class="lb-n lb-c' + (k === c.id ? ' on' : '') + '"><i style="background:' + col(c) + '"></i>' + c.code + '</span>'; }).join('') +
-    '<span class="lb-n lb-m' + (k === 'mastered' ? ' on' : '') + '">Mastered</span></div>';
+    '<span class="lb-n lb-m' + (k === 'mastered' ? ' on' : '') + '">' + lastN + '</span></div>';
   var list = S.map(function (r, i) {
     return '<button type="button" class="lb-row' + (r.me ? ' me' : '') + '" aria-expanded="false">' +
       '<span class="lb-rk">' + (i < 3 ? '<span class="lb-medal m' + (i + 1) + '">' + (i + 1) + '</span>' : i + 1) + '</span>' +
       '<span class="lb-who">' + lbAv(r.look) + '<span class="lb-nm">' + esc(lbName(r)) + (r.me ? '<em>you</em>' : '') + '</span></span>' +
-      '<span class="lb-n lb-tot' + (k === 'total' ? ' on' : '') + '" data-k="Total">' + lbFmt(r.xp.total) + '</span>' +
-      cs.map(function (c) { return '<span class="lb-n lb-c' + (k === c.id ? ' on' : '') + '" data-k="' + c.code + '" style="--cc:' + col(c) + '">' + lbFmt(r.xp[c.id]) + '</span>'; }).join('') +
-      '<span class="lb-n lb-m' + (k === 'mastered' ? ' on' : '') + '" data-k="Mastered">' + lbFmt(r.mastered) + '</span>' +
-      '<span class="lb-big">' + lbFmt(lbVal(r, k)) + '<small>' + unit + '</small></span>' +
-      '<span class="lb-det">' + [['Total', lbFmt(r.xp.total) + ' XP', '']].concat(cs.map(function (c) { return [c.code, lbFmt(r.xp[c.id]) + ' XP', col(c)]; })).concat([['Mastered', lbFmt(r.mastered), '']]).map(function (x) {
+      '<span class="lb-n lb-tot' + (k === 'total' ? ' on' : '') + '" data-k="' + totN + '">' + lbFmt(val(r, 'total')) + '</span>' +
+      cs.map(function (c) { return '<span class="lb-n lb-c' + (k === c.id ? ' on' : '') + '" data-k="' + c.code + '" style="--cc:' + col(c) + '">' + lbFmt(val(r, c.id)) + '</span>'; }).join('') +
+      '<span class="lb-n lb-m' + (k === 'mastered' ? ' on' : '') + '" data-k="' + lastN + '">' + last(r) + '</span>' +
+      '<span class="lb-big">' + (per ? '+' : '') + lbFmt(val(r, k)) + '<small>' + unit + '</small></span>' +
+      '<span class="lb-det">' + [[totN, lbFmt(val(r, 'total')) + ' XP', '']].concat(cs.map(function (c) { return [c.code, lbFmt(val(r, c.id)) + ' XP', col(c)]; })).concat([[lastN, last(r) + (per ? ' XP' : ''), '']]).map(function (x) {
         return '<span>' + (x[2] ? '<i style="background:' + x[2] + '"></i>' : '') + x[0] + ' <b>' + x[1] + '</b></span>'; }).join('') + '</span></button>';
   }).join('');
-  return chips + pod + '<div class="lb-tab" style="--nc:' + cs.length + '">' + head + list + '</div>';
+  var what = k === 'total' ? 'XP' : (cs.filter(function (c) { return c.id === k; })[0] || {}).code + ' XP';
+  var idle = rest.some(function (r) { return r.me; });
+  var none = per && !S.length ? '<p class="lb-none">No duck has earned ' + what + ' ' + per.word + ' yet. Answer a question and the top spot is yours.</p>' : '';
+  var tail = per && rest.length && S.length ? '<p class="lb-rest">' + rest.length + (rest.length === 1 ? ' more duck hasn\'t' : ' more ducks haven\'t') + ' earned ' + what + ' ' + per.word + ' yet' +
+    (idle ? ', including yours. Answer a question to get on the board.' : '.') + '</p>' : '';
+  return intro + chips + pod + (S.length ? '<div class="lb-tab" style="--nc:' + cs.length + '">' + head + list + '</div>' : none) + tail;
 }
 function lbRankBind(body, draw) {
   body.querySelectorAll('[data-sort]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); LB.sort = b.getAttribute('data-sort'); draw(); }); });
