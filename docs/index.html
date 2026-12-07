@@ -19083,9 +19083,13 @@ function finishMock() {
     var p = Math.round(100 * x.got / x.max);
     return '<div class="stat"><span class="lab">' + x.s.label + '</span><div class="big-n">' + (Math.round(x.got * 10) / 10) + '<span class="muted" style="font-size:.85rem;font-family:var(--font-ui)"> / ' + x.max + '</span></div><div class="mbar' + (p < 50 ? ' lo' : '') + '" aria-hidden="true"><i style="width:' + p + '%"></i></div></div>';
   }).join('') + '</div>';
-  var pct = Math.round(100 * got / max), xp = (Math.round(got / max * 50) + 30) * blessMul();
-  birdCfg().mock = 1;   /* for the duck's Visor milestone */
-  addXP(xp); bumpToday(exam.ids.length); save();
+  /* XP comes only from the score, and only when at least half the questions were answered,
+     so handing in a blank or nearly blank exam earns nothing (it used to pay a flat 30 XP) */
+  var nAns = exam.ids.filter(function (_, i) { return answeredMock(i); }).length, counts = nAns * 2 >= exam.ids.length;
+  var pct = Math.round(100 * got / max), xp = counts ? Math.round(got / max * 80) * blessMul() : 0;
+  if (counts) birdCfg().mock = 1;   /* for the duck's Visor milestone */
+  if (xp) addXP(xp);
+  bumpToday(exam.ids.length); save();
   Snd.done(); buzz([25, 40, 25, 40, 60]); if (pct >= 70) FX.burst(110, 0.5, 0.3);
   var items = rows.map(function (r, i) {
     var T = CUR.TBY[CUR.QBY[r.id].t], cls = r.ok ? '' : (r.frac > 0 ? ' part' : ' no');
@@ -19096,6 +19100,7 @@ function finishMock() {
     '<div class="sum-top"><p class="eyebrow">' + CUR.code + ' · Mock exam result</p><div class="score" id="acc">0%</div><p class="muted">' + (Math.round(got * 10) / 10) + ' of ' + max + ' points · ' + fmtTime(used) + ' used of ' + exam.mins + ':00</p></div>' +
     '<div class="kpis"><div class="stat"><span class="lab">XP earned</span><div class="big-n" id="kxp">0</div></div><div class="stat"><span class="lab">Missed</span><div class="big-n">' + rows.filter(function (r) { return !r.ok; }).length + '</div></div><div class="stat"><span class="lab">Level</span><div class="big-n">' + lvlInfo(CUR.S.xp).L + '</div></div></div>' +
     secHTML +
+    (counts ? '' : '<p class="due-note" style="margin-top:1rem"><b>No XP this time.</b> A mock exam earns XP only when you answer at least half the questions. You answered ' + nAns + ' of ' + exam.ids.length + '.</p>') +
     '<p class="due-note" style="margin-top:1rem">Tap a question to see your answer and the full solution. Anything you missed is now in your review schedule.</p>' +
     '<div class="rlist">' + items + '</div>' +
     '<div class="cta" style="margin-top:1.2rem"><button class="btn big" type="button" id="redo">Practice your misses <small>smart run</small></button><button class="link" type="button" id="home">Back to ' + CUR.code + '</button></div>';
