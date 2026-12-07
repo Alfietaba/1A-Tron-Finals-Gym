@@ -1020,6 +1020,16 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
   .bd .bd-cloud2, .bd .bd-bln, .bd .bd-ant, .bd .bd-steam path, .bd .bd-spk, .bd .bd-pin, .sad .bd .bd-rain path, .sad .bd .bd-bolt { animation: none; }
   .magic .bd .bd-all, .magic .bd .bd-smoke, .magic .bd .bd-smoke * { animation: none; }
 }
+/* buff arms: hang down, then a double flex with a bicep pump when petted */
+.bd .bd-up, .bd .bd-fo { transform-box: view-box; transform-origin: 0 0; transition: transform .28s cubic-bezier(.3, 1.5, .5, 1); }
+.bd .bd-arm .bd-up { transform: rotate(60deg); } .bd .bd-arm .bd-fo { transform: rotate(32deg); }
+.bd .bd-arm.far .bd-up { transform: rotate(80deg); } .bd .bd-arm.far .bd-fo { transform: rotate(-150deg); }
+.flex .bd .bd-arm .bd-up { transform: rotate(-8deg); } .flex .bd .bd-arm .bd-fo { transform: rotate(4deg); }
+.flex .bd .bd-arm.far .bd-up { transform: rotate(-10deg); } .flex .bd .bd-arm.far .bd-fo { transform: rotate(-14deg); }
+.flex .bd .bd-arm .bd-up > path:first-child { animation: bd-pump .5s ease-in-out .3s 2; transform-box: fill-box; transform-origin: 50% 80%; }
+@keyframes bd-pump { 50% { transform: scale(1.08, 1.22); } }
+.flex .bd .bd-all { animation: none; }
+@media (prefers-reduced-motion: reduce) { .bd .bd-up, .bd .bd-fo { transition: none; } .flex .bd .bd-arm .bd-up > path:first-child { animation: none; } }
 /* ---------- Latent invite ---------- */
 .modal.lt-modal { width: min(32rem, 100%); }
 .lt h3 { font-size: 1.35rem; margin: .1rem 0 .55rem; }

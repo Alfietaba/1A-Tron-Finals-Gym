@@ -427,6 +427,7 @@ function record(qid, ok, redeem) {
   r.seen++;
   if (ok) { r.ok++; r.b = redeem ? 2 : (r.b ? Math.min(5, r.b + 1) : 2); } else r.b = 1;
   r.due = Date.now() + INTERVALS[r.b - 1];
+  if (r.seen === 1 && typeof birdFirstAnswer === 'function') birdFirstAnswer();   /* the very first answer unlocks the buff arms */
 }
 /* topics flagged extra (not on the midterm) stay out of smart runs, mocks and the overall mastery bar */
 function coreQ(c) { c = c || CUR; return c.CQ || (c.CQ = c.Q.filter(function (q) { return !c.TBY[q.t].extra; })); }

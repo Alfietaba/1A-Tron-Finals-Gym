@@ -10,6 +10,12 @@ function fxSnd() { return !!birdCfg().q; }
 /* ---------- tapping ---------- */
 function fxPoke(w, quiet) {   /* returns a line to say, or null */
   var b = birdCfg(), r = Math.random();
+  if (b.acc === 'buff') {   /* every pet gets a flex */
+    w.classList.remove('flex'); void w.offsetWidth; w.classList.add('flex');
+    clearTimeout(w._fx); w._fx = setTimeout(function () { w.classList.remove('flex'); }, 1700);
+    if (fxSnd()) { Snd.init(); Snd.tone(150, 0.05, 0.22, 'sawtooth', 0.05, 110); }
+    if (r < 0.6) return ['Feel these guns!', 'Do you even quack?', 'Gains!', 'Leg day is tomorrow.', 'Studying AND lifting.', 'Pure protein. And seeds.'][Math.floor(Math.random() * 6)];
+  }
   if (b.hat === 'magic' && !quiet && r < 0.34) { fxVanish(w); return 'Ta-da!'; }
   if (b.acc === 'trophy' && r < 0.45) return ['Champion!', 'Number one duck!', 'Look what we won!'][Math.floor(Math.random() * 3)];
   if (b.hat === 'cloud' && r < 0.35) return 'Look, a rainbow!';

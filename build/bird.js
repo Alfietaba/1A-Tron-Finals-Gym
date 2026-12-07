@@ -82,6 +82,7 @@ var BIRD_EXTRAS = [
   { id: 'pogo', name: 'Pogo stick', xp: 85000, fx: 'Drop it and it bounces, then boings home' },
   { id: 'balloon', name: 'Balloon', xp: 105000, fx: 'Drop it and it floats down gently. Throw it and pop!' },
   { id: 'skate', name: 'Skateboard', xp: 135000, fx: 'Rolls home on its skateboard instead of walking' },
+  { id: 'buff', name: 'Buff arms', ach: 'first', fx: 'Pet it and it flexes' },
   { id: 'swim', name: 'Swim ring', ach: 'ring1' },
   { id: 'pencil', name: 'Pencil', ach: 'q50' },
   { id: 'whistle', name: 'Whistle', ach: 'ringall' },
@@ -91,6 +92,7 @@ var BIRD_EXTRAS = [
 /* milestones: once earned they stay earned (G.bird.got), even if a question later drops a box. Mastered = the top box, the green state */
 function bestProg(s) { return s.bestC ? 'Best so far: ' + s.bestC.code + ', ' + Math.floor(s.best * 100) + '% mastered' : 'Nothing mastered yet'; }
 var BIRD_ACH = [
+  { id: 'first', label: 'Answer your first question', done: 'You answered your first question.', test: function (s) { return s.answered >= 1; } },
   { id: 'q1', label: 'Master your first question', done: 'You mastered your first question.', test: function (s) { return s.total >= 1; } },
   { id: 'ring1', label: 'Close your first ring', done: 'You closed your first ring.', test: function (s) { return s.ring1; } },
   { id: 'mock', label: 'Finish a mock exam', done: 'You finished a mock exam.', test: function (s) { return s.mock; } },
@@ -184,8 +186,9 @@ function birdHat(id) {
   }
   return '';
 }
-function birdExtra(id) {
+function birdExtra(id, c, fill) {
   switch (id) {
+    case 'buff': return birdArm(c, fill, false);
     case 'glasses': return '<path d="M62.4 42.5L46 40" stroke="#2a2a35" stroke-width="2.2" stroke-linecap="round"/><circle cx="72" cy="43.5" r="9.8" fill="rgba(255,255,255,.28)" stroke="#2a2a35" stroke-width="2.4"/>';
     case 'goggles': return '<path d="M44 40Q54 33 64 39" fill="none" stroke="#3a4152" stroke-width="5" stroke-linecap="round"/><rect x="62.5" y="35.5" width="19" height="16" rx="6.5" fill="rgba(120,215,255,.45)" stroke="#2f3644" stroke-width="2.5"/>' +
       '<path d="M66 39.5l3-2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>';
@@ -238,8 +241,9 @@ function birdExtra(id) {
   }
   return '';
 }
-function birdBack(id) {   /* things worn on the back sit behind the body */
+function birdBack(id, c, fill) {   /* things worn on the back sit behind the body */
   switch (id) {
+    case 'buff': return birdArm(c, fill, true);
     case 'backpack': return '<rect x="13" y="58" width="27" height="34" rx="8" fill="#1e7ae6"/><rect x="16.5" y="73" width="20" height="14" rx="4.5" fill="#0a5cc2"/><path d="M19 79h15" stroke="#ffcc00" stroke-width="1.6" stroke-linecap="round"/>' +
       '<path d="M19 58Q26 52 33 58" fill="none" stroke="#0a5cc2" stroke-width="2.4" stroke-linecap="round"/>';
     case 'balloon': return '<g class="bd-bln"><path d="M15 18.5Q10 34 20 46Q28 56 33 70" fill="none" stroke="#9aa1ad" stroke-width="1.1"/><ellipse cx="14" cy="4.5" rx="11.5" ry="13.5" fill="#ff3b30"/>' +
@@ -250,6 +254,20 @@ function birdBack(id) {   /* things worn on the back sit behind the body */
       '<g class="bd-flame"><path d="M22.5 92Q19 99 22.5 106Q26 99 22.5 92Z" fill="#ff9500"/><path d="M33.5 92Q30 99 33.5 106Q37 99 33.5 92Z" fill="#ff9500"/><path d="M22.5 93Q21 98 22.5 101.5Q24 98 22.5 93ZM33.5 93Q32 98 33.5 101.5Q35 98 33.5 93Z" fill="#ffd60a"/></g></g>';
   }
   return '';
+}
+/* a muscly arm. Drawn in its own frame (shoulder at 0,0, upper arm along +x, forearm up from the elbow) so CSS can
+   swing the upper arm about the shoulder and the forearm about the elbow: hanging down normally, a double flex when petted.
+   The far arm is the same arm mirrored, behind the body, in the darker shade. */
+function birdArm(c, fill, far) {
+  c = c || BIRD_COLS[0];
+  var skin = far ? c.dark : (fill || c.body), edge = far ? 'rgba(0,0,0,.28)' : c.dark;
+  var upper = '<path d="M-4.5 -6.5Q2 -8.6 5 -8.6Q12.5 -20.5 20.5 -9Q24.5 -7 26.5 -5L26.5 6Q13 10.5 -4.5 7Z" fill="' + skin + '" stroke="' + edge + '" stroke-width="1.2" stroke-linejoin="round"/>' +
+    (far ? '' : '<path d="M8.5 -11Q12.6 -16 17.5 -11" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><path d="M7 2.6Q13.5 4.8 20 2.6" fill="none" stroke="' + edge + '" stroke-width="1" stroke-linecap="round" opacity=".5"/>');
+  var fore = '<path d="M-5 3L-7.4 -10.5Q-7.4 -15 0 -15.4Q7.4 -15 7.4 -10.5L5 3Q0 5.8 -5 3Z" fill="' + skin + '" stroke="' + edge + '" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<circle cx="0" cy="-18" r="7" fill="' + skin + '" stroke="' + edge + '" stroke-width="1.2"/>' +
+    (far ? '' : '<path d="M-4 -21h8M-4.6 -18h9.2M-4 -15h8" stroke="' + edge + '" stroke-width=".9" stroke-linecap="round" opacity=".5"/><path d="M-3.2 -8Q0 -6.6 3.2 -8" fill="none" stroke="' + edge + '" stroke-width=".9" stroke-linecap="round" opacity=".45"/>');
+  return '<g class="bd-arm' + (far ? ' far' : '') + '" transform="' + (far ? 'translate(48 64) scale(-1 1)' : 'translate(55 83)') + '">' +
+    '<g class="bd-up">' + upper + '<g transform="translate(24 0)"><g class="bd-fo">' + fore + '</g></g></g></g>';
 }
 function birdUnder(id) {   /* things under the feet sit behind them */
   if (id !== 'skate') return '';
@@ -298,7 +316,7 @@ function birdSVG(b, cls) {
     '<g class="bd-all"><g class="bd-tilt">' + birdUnder(b.acc) +
     '<g class="bd-fl"><path d="M47.5 96V104" stroke="#ff9a1f" stroke-width="2.6" stroke-linecap="round"/><path d="M41 111L47.5 102.5L54 111Q51 109 47.5 111.5Q44 109 41 111Z" fill="#ff9a1f"/></g>' +
     '<g class="bd-fr"><path d="M63.5 96V104" stroke="#f08a10" stroke-width="2.6" stroke-linecap="round"/><path d="M57 111L63.5 102.5L70 111Q67 109 63.5 111.5Q60 109 57 111Z" fill="#f08a10"/></g>' +
-    birdBack(b.acc) +
+    birdBack(b.acc, c, fill) +
     '<path d="M27 78Q12 71 15 59Q24 70 35 71Z" fill="' + c.dark + '"/>' +
     '<ellipse cx="58" cy="82" rx="34" ry="27" fill="' + fill + '"/>' +
     '<ellipse cx="66" cy="89.5" rx="21" ry="15" fill="' + c.belly + '"/>' +
@@ -314,7 +332,7 @@ function birdSVG(b, cls) {
     '<path d="M84 49Q98 46 103 51Q100.5 55.5 85 55Z" fill="#ff9a1f"/>' +
     '<g class="bd-jaw"><path d="M85 55Q98 55.5 101.5 55Q97.5 61 86 59.5Z" fill="#e3700f"/></g>' +
     '<g class="bd-scuff"><path d="M30 93C34 90 41 91 44 95C41 99 34 100 30 97Z" fill="#7a5a3c" opacity=".35"/><path d="M32 94.5l8 1.5M33 97l6 1" stroke="#7a5a3c" stroke-width="1.1" stroke-linecap="round" opacity=".55"/></g>' +
-    birdExtra(b.acc) + birdHat(b.hat) +
+    birdExtra(b.acc, c, fill) + birdHat(b.hat) +
     '<g class="bd-dizzy"><path d="M52 8l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3Z" fill="#ffcc00" stroke="#c99700" stroke-width=".6"/>' +
       '<path d="M80 6l1 2.2 2.4.3-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.6 2.4-.3Z" fill="#ffcc00" stroke="#c99700" stroke-width=".6"/><circle cx="66" cy="1" r="1.8" fill="#ffcc00"/></g>' +
     '</g></g></svg>';
@@ -382,7 +400,7 @@ function birdReadyLine() {
 }
 function birdPoke(wrap, quiet) {
   if (birdSadNow()) { birdSulk(wrap); return; }
-  var b = birdCfg(), two = false, oops = !quiet && Math.random() < 0.2;
+  var b = birdCfg(), two = false, oops = !quiet && b.acc !== 'buff' && Math.random() < 0.2;   /* buff ducks never fall over: every pet is a flex */
   if (b.q && !quiet) { two = quackSound(); if (oops) thudSound(0.62); }
   buzz(oops ? [15, 600, 45] : 15);
   wrap.classList.remove('flap', 'oops', 'quack'); void wrap.offsetWidth; wrap.classList.add(oops ? 'oops' : 'flap', 'quack');
@@ -883,8 +901,9 @@ function birdNext(t) {
   return xs[0] || null;
 }
 function birdStats() {
-  var s = { total: 0, best: 0, bestC: null, done: 0, all: true, ring1: false, ringAll: false, streak: G.streak || 0, mock: !!birdCfg().mock };
+  var s = { total: 0, best: 0, bestC: null, done: 0, all: true, ring1: false, ringAll: false, streak: G.streak || 0, mock: !!birdCfg().mock, answered: 0 };
   COURSES.forEach(function (c) {
+    Object.keys(c.S.q || {}).forEach(function (id) { if (c.S.q[id].seen > 0) s.answered++; });
     var n = coreQ(c).length, k = solidN(c), f = n ? k / n : 0;
     s.total += k;
     if (f > s.best) { s.best = f; s.bestC = c; }
@@ -904,6 +923,7 @@ function birdCheck() {
   if (fresh.length) save();
   return fresh;
 }
+function birdFirstAnswer() { var b = birdCfg(); if (!(b.got && b.got.first)) birdAfter(totalXP(), 900); }
 function birdItemsFor(achId) { return birdAll().filter(function (u) { return u.it.ach === achId; }); }
 /* after XP is earned: one toast for whatever just unlocked, by XP or by milestone */
 function birdAfter(before, delay) {
