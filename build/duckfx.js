@@ -16,12 +16,34 @@ function fxPoke(w, quiet) {   /* returns a line to say, or null */
     if (fxSnd()) { Snd.init(); Snd.tone(150, 0.05, 0.22, 'sawtooth', 0.05, 110); }
     if (r < 0.6) return ['Feel these guns!', 'Do you even quack?', 'Gains!', 'Leg day is tomorrow.', 'Studying AND lifting.', 'Pure protein. And seeds.'][Math.floor(Math.random() * 6)];
   }
+  if (b.hat === 'poophat' && !quiet && r < 0.6) return fxToot(w);
   if (b.hat === 'magic' && !quiet && r < 0.34) { fxVanish(w); return 'Ta-da!'; }
   if (b.acc === 'trophy' && r < 0.45) return ['Champion!', 'Number one duck!', 'Look what we won!'][Math.floor(Math.random() * 3)];
   if (b.hat === 'cloud' && r < 0.35) return 'Look, a rainbow!';
   if (b.hat === 'dcrown' && r < 0.35) return 'Sparkly!';
   if (b.hat === 'alien' && r < 0.3) return 'Take me to your leader. Quack.';
   return null;
+}
+/* the gift poop hat: a toot, a little green cloud out the back, and a line about it */
+var FX_TOOT = ['Excuse me.', 'Pardon me!', 'Wasn\u2019t me.', 'Better out than in.', 'Oops. That one was loud.', 'Merry Christmas to you too.', 'Smells like XP.'];
+function fxTootSound(at, len) {   /* a wobbly low buzz with a rasp of noise on top */
+  Snd.init(); var c = Snd.ctx;
+  if (c && G.snd) {
+    var t0 = c.currentTime + at, o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(), g = c.createGain(), lp = c.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(95 + Math.random() * 40, t0); o.frequency.exponentialRampToValueAtTime(58, t0 + len);
+    lfo.type = 'square'; lfo.frequency.value = 22 + Math.random() * 14; lg.gain.value = 30; lfo.connect(lg); lg.connect(o.frequency);
+    lp.type = 'lowpass'; lp.frequency.value = 520;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.32, t0 + 0.03); g.gain.setValueAtTime(0.3, t0 + len * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+    o.connect(lp); lp.connect(g); g.connect(c.destination); o.start(t0); lfo.start(t0); o.stop(t0 + len + 0.05); lfo.stop(t0 + len + 0.05);
+  }
+  if (typeof songNoise === 'function') songNoise(at, len, 'bandpass', 300, 140, 0.18, 2);
+}
+function fxToot(w) {
+  w.classList.remove('toot'); void w.offsetWidth; w.classList.add('toot');
+  clearTimeout(w._tt); w._tt = setTimeout(function () { w.classList.remove('toot'); }, 1300);
+  if (fxSnd()) fxTootSound(0.12, 0.32 + Math.random() * 0.3);
+  buzz([20, 30, 20, 30, 40]);
+  return FX_TOOT[Math.floor(Math.random() * FX_TOOT.length)];
 }
 function fxVanish(w) {   /* a puff of smoke, gone, and back again */
   w.classList.remove('magic'); void w.offsetWidth; w.classList.add('magic');
@@ -141,25 +163,41 @@ function fxBeam(w) {   /* a flying saucer comes down, beams the duck up, carries
 
 /* ---------- moving: the rainbow trail ---------- */
 function fxTrail(w, x, y) {
-  if (birdCfg().col !== 'prism' || reduced) return;
+  var b = birdCfg(), tp = b.acc === 'tp';
+  if ((b.col !== 'prism' && !tp) || reduced) return;
   var cx = x + w.offsetWidth / 2, cy = y + w.offsetHeight * 0.6, l = w._tl;
-  if (l && Math.hypot(cx - l.x, cy - l.y) < 9) return;
+  if (l && Math.hypot(cx - l.x, cy - l.y) < (tp ? 16 : 9)) return;
   var ang = l ? Math.atan2(cy - l.y, cx - l.x) * 180 / Math.PI : 0;
   w._tl = { x: cx, y: cy };
   if (document.querySelectorAll('.fx-trail').length > 60) return;
+  if (tp) {   /* toilet paper squares, one after another, that flutter down and fade */
+    var sv = w.querySelector('.bd'), fl = sv && /^matrix\(-1/.test(getComputedStyle(sv).transform);   /* which way it faces: the roll is on its back */
+    cx = x + w.offsetWidth * (fl ? 0.755 : 0.245); cy = y + w.offsetHeight * 0.67;
+    var sq = h('div', 'fx-trail tp'); sq.style.setProperty('--at', 'translate(' + (cx - 9).toFixed(1) + 'px,' + (cy - 9).toFixed(1) + 'px) rotate(' + (ang + (Math.random() - 0.5) * 30).toFixed(0) + 'deg)');
+    document.body.appendChild(sq); setTimeout(function () { sq.remove(); }, 1500); return;
+  }
   var d = h('div', 'fx-trail'); d.style.setProperty('--at', 'translate(' + (cx - 17).toFixed(1) + 'px,' + (cy - 11).toFixed(1) + 'px) rotate(' + ang.toFixed(0) + 'deg)');
   document.body.appendChild(d); setTimeout(function () { d.remove(); }, 820);
 }
 
 /* ---------- exploding ---------- */
 function fxPoofCols(c) { return birdCfg().col === 'prism' ? ['#ff5e62', '#ffb03b', '#ffe14d', '#4cd964', '#3fa9f5', '#a66bff'] : null; }
-function fxBit(i, fill, rib) {   /* what flies out: feathers, or diamond shards */
+var FX_POOP = '<svg viewBox="0 0 16 14" aria-hidden="true"><path d="M1.6 13Q.4 10.6 3 10Q2.2 7.4 5 7Q5 4.2 8 3.6Q9 1.4 10.6.6Q9.8 2.6 11 3.8Q13.4 4.6 12.6 7Q15.2 7.6 14 10Q16 11 14.4 13Z" fill="#7a4724" stroke="#5a3215" stroke-width=".8" stroke-linejoin="round"/><path d="M3.4 11.4Q5 10.6 7 10.8M6 8.6Q7.4 8 9 8.2" stroke="#b07a46" stroke-width=".8" stroke-linecap="round" fill="none"/></svg>';
+function fxBit(i, fill, rib) {   /* what flies out: feathers, diamond shards, or (the gift feathers) little poops */
+  if (birdCfg().col === 'poop') return i % 4 === 3 ? null : { cls: 'poo', w: 21, h: 18, heavy: true, svg: FX_POOP };
   if (birdCfg().col === 'diamond') return { cls: 'shard', w: 12, h: 16, svg: '<svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 .4L11.6 6L6 15.6L.4 6Z" fill="' + (i % 3 ? '#e4f7ff' : '#bfe9ff') + '" stroke="#8fc7ea" stroke-width=".8" stroke-linejoin="round"/><path d="M.4 6H11.6M6 .4L4.2 6L6 15.6L7.8 6Z" fill="none" stroke="#a9dcf7" stroke-width=".6"/></svg>' };
   return null;
 }
 /* extra bits that burst out with the feathers: the piñata's candy, a popped balloon */
 function fxExtraBits(lay, F, cx, cy, base, ground) {
   var b = birdCfg(), add = [];
+  if (b.col === 'poop') {   /* a squelch, and a fly or two to come and see */
+    if (fxSnd() && typeof songNoise === 'function') { songNoise(0, 0.35, 'lowpass', 900, 120, 0.55, 3); Snd.tone(70, 0.02, 0.3, 'sawtooth', 0.06, 45); }
+    setTimeout(function () { var w = document.getElementById('bird'); if (w) birdSay(w, ['Splat.', 'Well, that stinks.', 'Squelch!'][Math.floor(Math.random() * 3)], 1500); }, 350);
+  }
+  if (b.acc === 'tp') {
+    for (var q = 0; q < 12; q++) add.push({ cls: 'tps', w: 13, h: 13, svg: '<svg viewBox="0 0 13 13" aria-hidden="true"><rect x=".5" y=".5" width="12" height="12" rx="1" fill="#fbfbf6" stroke="#d4d4ca" stroke-width=".8"/><path d="M.5 6.5h12" stroke="#c9c9bf" stroke-width=".7" stroke-dasharray="1.2 1"/></svg>' });
+  }
   if (b.col === 'diamond' && fxSnd()) { Snd.init(); [2637, 3136, 2349, 3520].forEach(function (f, i) { Snd.tone(f, 0.03 + i * 0.07, 0.35, 'triangle', 0.035); }); }
   if (b.acc === 'pinata') {
     var cc = ['#ff5fa2', '#ffd23f', '#3fa9f5', '#4cd964', '#a66bff', '#ff8f5a'];

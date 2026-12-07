@@ -27,6 +27,7 @@ var BIRD_COLS = [
   { id: 'diamond', name: 'Diamond', xp: 70000, body: '#d8f2ff', dark: '#8fbfe0', belly: '#ffffff', grad: ['#e0f7ff', '#b8e8ff', '#ffffff', '#c9d8ff'], shine: true, fx: 'Throw it and it shatters into glittering diamonds' },
   { id: 'phoenix', name: 'Phoenix', xp: 90000, body: '#ff7a1a', dark: '#c2410c', belly: '#ffe6a8', grad: ['#ffd23f', '#ff7a1a', '#e0241b'], shine: true, fx: 'Throw it and it bursts into flames, then rises from the embers' },
   { id: 'prism', name: 'Prism', xp: 115000, body: '#c9a0ff', dark: '#8a6ae0', belly: '#f4fbff', grad: ['#ff9ad5', '#ffd59a', '#9af0d0', '#9ad8ff', '#c9a0ff'], shine: true, ring: true, fx: 'Leaves a rainbow behind it when you pick it up or throw it' },
+  { id: 'poop', name: 'Poop', secret: 'xmas', body: '#7a4a24', dark: '#5a3215', belly: '#a8703f', fx: 'Stink lines rise off it. Throw it and it splats into a pile of little poops' },
   { id: 'rainbow', name: 'Rainbow', ach: 'all', body: '#ffcc00', dark: '#5856d6', belly: '#fff6fb', grad: ['#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#007aff', '#af52de'] }
 ];
 var BIRD_HATS = [
@@ -53,6 +54,7 @@ var BIRD_HATS = [
   { id: 'alien', name: 'Alien antennae', xp: 80000, fx: 'Drop it and a flying saucer beams it home' },
   { id: 'cloud', name: 'Storm cloud', xp: 100000, fx: 'Rains on it when it\'s sad, shows a rainbow when you tap it' },
   { id: 'magic', name: 'Magician\'s hat', xp: 130000, fx: 'Drop it and it vanishes, then pops up back home. Sometimes it does it when you tap it too' },
+  { id: 'poophat', name: 'Poop hat', secret: 'xmas', fx: 'Flies buzz around it. Tap it and it toots' },
   { id: 'sprout', name: 'Sprout', ach: 'q1' },
   { id: 'visor', name: 'Visor', ach: 'mock' },
   { id: 'sweat', name: 'Sweatband', ach: 'st7' },
@@ -82,6 +84,7 @@ var BIRD_EXTRAS = [
   { id: 'pogo', name: 'Pogo stick', xp: 85000, fx: 'Drop it and it bounces, then boings home' },
   { id: 'balloon', name: 'Balloon', xp: 105000, fx: 'Drop it and it floats down gently. Throw it and pop!' },
   { id: 'skate', name: 'Skateboard', xp: 135000, fx: 'Rolls home on its skateboard instead of walking' },
+  { id: 'tp', name: 'Toilet paper backpack', secret: 'xmas', fx: 'Pick it up and it leaves a trail of toilet paper. Throw it and TP goes everywhere' },
   { id: 'buff', name: 'Buff arms', ach: 'first', fx: 'Pet it and it flexes' },
   { id: 'swim', name: 'Swim ring', ach: 'ring1' },
   { id: 'pencil', name: 'Pencil', ach: 'q50' },
@@ -181,6 +184,14 @@ function birdHat(id) {
       '<rect x="51.7" y="20" width="28.6" height="6" fill="#8b5cf6"/><path d="M57 2V18" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".14"/>' +
       '<path d="M62 7l.9 2 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.4 2.1-.3Z" fill="#ffd60a"/><path d="M73.5 12.5l.6 1.3 1.4.2-1 .9.3 1.4-1.3-.7-1.3.7.3-1.4-1-.9 1.4-.2Z" fill="#fff"/>' +
       '<g transform="rotate(28 92 12)"><rect x="90.6" y="0" width="3" height="20" rx="1.2" fill="#1b1430"/><rect x="90.6" y="0" width="3" height="4" rx="1" fill="#fff"/></g>';
+    case 'poophat': return '<g class="bd-flies"><g class="bd-fly"><ellipse cx="90" cy="2" rx="1.8" ry="1.4" fill="#1f2233"/><ellipse class="bd-wg" cx="89.2" cy=".5" rx="1.5" ry=".9" fill="#d6ecff" opacity=".85"/><ellipse class="bd-wg" cx="91" cy=".6" rx="1.5" ry=".9" fill="#d6ecff" opacity=".85"/></g>' +
+      '<g class="bd-fly f2"><ellipse cx="44" cy="8" rx="1.6" ry="1.3" fill="#1f2233"/><ellipse class="bd-wg" cx="43.3" cy="6.6" rx="1.4" ry=".8" fill="#d6ecff" opacity=".85"/><ellipse class="bd-wg" cx="44.9" cy="6.7" rx="1.4" ry=".8" fill="#d6ecff" opacity=".85"/></g></g>' +
+      '<path d="M44 33Q41.5 25 51 23.4Q66 21 81 23.4Q90.5 25 88 33Q66 37.5 44 33Z" fill="#7a4a24" stroke="#5a3215" stroke-width="1.2"/>' +
+      '<path d="M49 25Q47 16.8 55.5 15.4Q66 13.6 76.5 15.4Q85 16.8 83 25Q66 28.4 49 25Z" fill="#84512a" stroke="#5a3215" stroke-width="1.2"/>' +
+      '<path d="M55 17Q53 9.8 59.6 8.4Q61.2 2 67.6-.6Q65.6 4.6 69.6 7.6Q78.6 9 77 17Q66 19.6 55 17Z" fill="#8d5a30" stroke="#5a3215" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M49 28.6Q54 26.2 60 26.2M53.5 19.6Q57.5 17.6 62 17.6M59 11.6Q61.5 10.2 64 10.2" fill="none" stroke="#c08a55" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>' +
+      '<ellipse cx="62" cy="20.6" rx="3" ry="3.3" fill="#fff"/><ellipse cx="71.5" cy="20.6" rx="3" ry="3.3" fill="#fff"/><circle cx="62.8" cy="21.1" r="1.6" fill="#1f2233"/><circle cx="72.3" cy="21.1" r="1.6" fill="#1f2233"/>' +
+      '<path d="M60.5 28.4Q66.6 32.6 73 28.4" fill="none" stroke="#2e1708" stroke-width="1.6" stroke-linecap="round"/>';
     case 'crown': return '<path d="M47 31V15L56.5 23L66 9L75.5 23L85 15V31Z" fill="#ffcf33" stroke="#e0a400" stroke-width="1.4" stroke-linejoin="round"/>' +
       '<rect x="47" y="27" width="38" height="5" fill="#f2b705"/><circle cx="56" cy="29.5" r="1.9" fill="#e5484d"/><circle cx="66" cy="29.5" r="2.2" fill="#3fa9f5"/><circle cx="76" cy="29.5" r="1.9" fill="#36b37e"/>';
   }
@@ -204,6 +215,7 @@ function birdExtra(id, c, fill) {
     case 'silver': return birdMedal('#007aff', '#d1d5dc', '#9aa1ad');
     case 'gold': return birdMedal('#ff3b30', '#ffcc00', '#d4a000');
     case 'backpack': return '<path d="M47 63Q52 76 48.5 93" fill="none" stroke="#0a5cc2" stroke-width="3.2" stroke-linecap="round"/>';
+    case 'tp': return '<path d="M47 63Q52 76 48.5 93" fill="none" stroke="#e4e4dc" stroke-width="3.2" stroke-linecap="round"/><path d="M47 63Q52 76 48.5 93" fill="none" stroke="#c9c9bf" stroke-width="1" stroke-dasharray="2 2"/>';
     case 'book': return '<g transform="rotate(-14 77 83)"><rect x="66" y="73" width="23" height="17" rx="1.8" fill="#e5484d"/><rect x="66.6" y="86.6" width="21.8" height="3.2" fill="#f6f1e7"/>' +
       '<rect x="66" y="73" width="3.2" height="17" fill="#b8323a"/><text x="79" y="84" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Georgia, serif">∫</text></g>';
     case 'coffee': return '<g transform="rotate(-6 80 81)"><path d="M72.5 72.5H88L86.2 90.5Q86 92.5 84 92.5H76.5Q74.5 92.5 74.3 90.5Z" fill="#fff" stroke="#cfd4dc" stroke-width="1"/>' +
@@ -246,6 +258,10 @@ function birdBack(id, c, fill) {   /* things worn on the back sit behind the bod
     case 'buff': return birdArm(c, fill, true);
     case 'backpack': return '<rect x="13" y="58" width="27" height="34" rx="8" fill="#1e7ae6"/><rect x="16.5" y="73" width="20" height="14" rx="4.5" fill="#0a5cc2"/><path d="M19 79h15" stroke="#ffcc00" stroke-width="1.6" stroke-linecap="round"/>' +
       '<path d="M19 58Q26 52 33 58" fill="none" stroke="#0a5cc2" stroke-width="2.4" stroke-linecap="round"/>';
+    case 'tp': return '<g class="bd-tp"><path d="M9 73H23V103Q19.5 100.6 16 103.2Q12.5 105.8 9 103Z" fill="#fbfbf6" stroke="#d4d4ca" stroke-width="1"/>' +
+      '<path d="M9 84.5h14M9 95h14" stroke="#c9c9bf" stroke-width="1" stroke-dasharray="1.6 1.3"/></g>' +
+      '<circle cx="23.5" cy="73" r="14.5" fill="#fbfbf6" stroke="#d4d4ca" stroke-width="1.2"/><path d="M23.5 61.5A11.5 11.5 0 0 1 35 73" fill="none" stroke="#e6e6dd" stroke-width="1.2"/>' +
+      '<circle cx="23.5" cy="73" r="5.6" fill="#c9a274" stroke="#a37c4f" stroke-width="1"/><circle cx="23.5" cy="73" r="3.2" fill="#7a5a36"/>';
     case 'balloon': return '<g class="bd-bln"><path d="M15 18.5Q10 34 20 46Q28 56 33 70" fill="none" stroke="#9aa1ad" stroke-width="1.1"/><ellipse cx="14" cy="4.5" rx="11.5" ry="13.5" fill="#ff3b30"/>' +
       '<path d="M12 17.6l2 3.2 2-3.2Z" fill="#d42a20"/><ellipse cx="9.6" cy="-1" rx="3" ry="4.6" transform="rotate(-18 9.6 -1)" fill="#fff" opacity=".45"/></g>';
     case 'cape': return '<path d="M52 62Q24 64 6 108Q24 100 38 106Q48 99 56 104Q58 86 62 68Z" fill="#e5484d"/><path d="M47 66Q28 80 18 102M52 70Q42 86 40 102" fill="none" stroke="#c91f37" stroke-width="2" stroke-linecap="round" opacity=".7"/>';
@@ -313,6 +329,7 @@ function birdSVG(b, cls) {
       '<circle class="bd-puff" style="--dx:-7px" cx="27" cy="110" r="4.5" fill="#c9c2b8"/><circle class="bd-puff" style="--dx:6px" cx="44" cy="111" r="4" fill="#d6d0c7"/><circle class="bd-puff" style="--dx:-1px" cx="35" cy="112" r="5" fill="#d0c9bf"/></g>' +
     (b.hat === 'magic' ? '<g class="bd-smoke"><circle cx="46" cy="80" r="14" fill="#e9e4f5"/><circle cx="66" cy="64" r="17" fill="#f3effa"/><circle cx="78" cy="88" r="13" fill="#ddd5ee"/><circle cx="56" cy="96" r="12" fill="#ece7f7"/>' +
       '<path d="M88 40l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2Z" fill="#ffd60a"/><path d="M34 52l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1Z" fill="#a66bff"/></g>' : '') +
+    (b.hat === 'poophat' ? '<g class="bd-gas"><circle cx="10" cy="76" r="6.5" fill="#b5d36a"/><circle cx="3.5" cy="69" r="4.6" fill="#c9e08a"/><circle cx="4.5" cy="82" r="4.2" fill="#a9c95a"/><circle cx="-1" cy="76" r="3.4" fill="#d3e7a0"/></g>' : '') +
     '<g class="bd-all"><g class="bd-tilt">' + birdUnder(b.acc) +
     '<g class="bd-fl"><path d="M47.5 96V104" stroke="#ff9a1f" stroke-width="2.6" stroke-linecap="round"/><path d="M41 111L47.5 102.5L54 111Q51 109 47.5 111.5Q44 109 41 111Z" fill="#ff9a1f"/></g>' +
     '<g class="bd-fr"><path d="M63.5 96V104" stroke="#f08a10" stroke-width="2.6" stroke-linecap="round"/><path d="M57 111L63.5 102.5L70 111Q67 109 63.5 111.5Q60 109 57 111Z" fill="#f08a10"/></g>' +
@@ -332,6 +349,7 @@ function birdSVG(b, cls) {
     '<path d="M84 49Q98 46 103 51Q100.5 55.5 85 55Z" fill="#ff9a1f"/>' +
     '<g class="bd-jaw"><path d="M85 55Q98 55.5 101.5 55Q97.5 61 86 59.5Z" fill="#e3700f"/></g>' +
     '<g class="bd-scuff"><path d="M30 93C34 90 41 91 44 95C41 99 34 100 30 97Z" fill="#7a5a3c" opacity=".35"/><path d="M32 94.5l8 1.5M33 97l6 1" stroke="#7a5a3c" stroke-width="1.1" stroke-linecap="round" opacity=".55"/></g>' +
+    (c.id === 'poop' ? '<g class="bd-stink" fill="none" stroke="#9bb547" stroke-width="1.7" stroke-linecap="round"><path d="M25 55q-3-4 0-8t0-8"/><path d="M33 49q-3-4 0-8t0-8"/><path d="M40.5 41q-3-4 0-8t0-8"/></g>' : '') +
     birdExtra(b.acc, c, fill) + birdHat(b.hat) +
     '<g class="bd-dizzy"><path d="M52 8l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3Z" fill="#ffcc00" stroke="#c99700" stroke-width=".6"/>' +
       '<path d="M80 6l1 2.2 2.4.3-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.6 2.4-.3Z" fill="#ffcc00" stroke="#c99700" stroke-width=".6"/><circle cx="66" cy="1" r="1.8" fill="#ffcc00"/></g>' +
@@ -683,9 +701,10 @@ function birdPoof(w, side) {
     el.className = 'bd-fth' + (bit ? ' ' + bit.cls : ''); el.style.width = ((bit ? bit.w : 10) * sz).toFixed(1) + 'px'; el.style.height = ((bit ? bit.h : 24) * sz).toFixed(1) + 'px';
     el.innerHTML = bit ? bit.svg : birdFeatherSVG(cols[i % cols.length], c.dark);
     lay.appendChild(el);
+    var hv = bit && bit.heavy;   /* heavy bits (the gift poops) drop like stones and land upright instead of drifting like feathers */
     F.push({ el: el, x: cx - 5 * sz, y: cy - 12 * sz, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 70, rot: Math.random() * 360, vr: (Math.random() - 0.5) * 1100,
-      ph: Math.random() * 6.28, f: 0.9 + Math.random() * 0.9, amp: 22 + Math.random() * 30, term: 95 + Math.random() * 70,
-      gy: ground - 24 * sz * 0.55 - Math.random() * 7, rest: (Math.random() < 0.5 ? -1 : 1) * (72 + Math.random() * 30), on: false, h: 24 * sz });
+      ph: Math.random() * 6.28, f: 0.9 + Math.random() * 0.9, amp: hv ? 3 : 22 + Math.random() * 30, term: hv ? 360 : 95 + Math.random() * 70,
+      gy: ground - (hv ? bit.h * sz * 0.9 : 24 * sz * 0.55) - Math.random() * 7, rest: hv ? (Math.random() - 0.5) * 24 : (Math.random() < 0.5 ? -1 : 1) * (72 + Math.random() * 30), on: false, h: 24 * sz });
   }
   if (typeof fxExtraBits === 'function') fxExtraBits(lay, F, cx, cy, base, ground);
   var t0 = performance.now(), last = t0, settled = 0;
@@ -897,7 +916,7 @@ function birdAll() {
 }
 /* XP that counts for unlocks: your total, or more if XP was ever taken back (items once unlocked stay unlocked) */
 function birdUnlockXP() { return Math.max(totalXP(), birdCfg().keep || 0); }
-function birdHas(it) { return it.ach ? !!(birdCfg().got || {})[it.ach] : it.xp <= birdUnlockXP(); }
+function birdHas(it) { return it.secret ? !!(birdCfg().gifts || {})[it.secret] : it.ach ? !!(birdCfg().got || {})[it.ach] : it.xp <= birdUnlockXP(); }
 function birdNext(t) {
   var xs = birdAll().filter(function (u) { return !u.it.ach && u.it.xp > t; }).sort(function (a, b) { return a.it.xp - b.it.xp; });
   return xs[0] || null;
@@ -973,9 +992,10 @@ var BIRD_GLYPHS = 'ÆØÐÞŁŊŦƧƩƱɅʘΞΨϞЖЯЩѢ§¤#%@?Ωβ∆◊ẌȜ
 function birdScramble(name) { return String(name).replace(/\S/g, function () { return BIRD_GLYPHS.charAt(Math.floor(Math.random() * BIRD_GLYPHS.length)); }); }
 function birdNoun(k) { return k === 'col' ? 'new feathers' : k === 'hat' ? 'a mystery hat' : 'a mystery extra'; }
 function birdVisible(list) {   /* unlocked XP items, the next locked one, then milestone items; and how many stay hidden */
-  var xs = list.filter(function (it) { return !it.ach; }).sort(function (a, b) { return a.xp - b.xp; }), out = [], hidden = 0, peek = false;
+  var xs = list.filter(function (it) { return !it.ach && !it.secret; }).sort(function (a, b) { return a.xp - b.xp; }), out = [], hidden = 0, peek = false;
   xs.forEach(function (it) { if (birdHas(it)) out.push(it); else if (!peek) { peek = true; out.push(it); } else hidden++; });
-  return { list: out.concat(list.filter(function (it) { return it.ach; })), hidden: hidden };
+  /* gifts only ever show for the one person who got them: never as a mystery, never counted */
+  return { list: out.concat(list.filter(function (it) { return it.ach; }), list.filter(function (it) { return it.secret && birdHas(it); })), hidden: hidden };
 }
 function birdSeen() {   /* items you've already looked at in Dress up; the first time, everything you already have counts as seen */
   var b = birdCfg();
@@ -999,7 +1019,7 @@ function showBirdShop() {
     return '<button type="button" class="bs-opt' + (on ? ' on' : '') + (lock ? ' locked mystery' : '') + (isNew ? ' fresh' : '') + (it.fx && !lock ? ' fx' : '') + '" data-k="' + k + '" data-id="' + it.id + '" aria-pressed="' + on + '"' +
       (lock ? ' aria-disabled="true" aria-label="Mystery item, unlocks ' + (ach ? 'with a milestone: ' + birdEsc(ach.label) : 'at ' + it.xp.toLocaleString('en-CA') + ' XP') + '"' : '') + (it.fx && !lock ? ' title="' + birdEsc(it.fx) + '"' : '') + '>' +
       (isNew ? '<span class="bs-new">New</span>' : '') + (it.fx && !lock ? '<span class="bs-fxb" aria-hidden="true">✦</span>' : '') +
-      pic + nm + (lock ? (ach ? '<span class="bs-x ach">' + lockIcon() + ach.label + '</span>' : '<span class="bs-x">' + lockIcon() + it.xp.toLocaleString('en-CA') + ' XP</span>') : (ach ? '<span class="bs-x won">Milestone</span>' : '')) + '</button>';
+      pic + nm + (it.secret ? '<span class="bs-x gift">🎁 Christmas gift</span>' : '') + (lock ? (ach ? '<span class="bs-x ach">' + lockIcon() + ach.label + '</span>' : '<span class="bs-x">' + lockIcon() + it.xp.toLocaleString('en-CA') + ' XP</span>') : (ach ? '<span class="bs-x won">Milestone</span>' : '')) + '</button>';
   };
   var grid = function (k, list) {
     var v = birdVisible(list);

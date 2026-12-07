@@ -196,24 +196,93 @@ function lbPenalty() {
   });
   G.pen = G.pen || {}; G.pen[LB_PENALTY.day] = took || 1; save();
   setTimeout(function () { lbTakeThat(took); }, 1600);
+  return true;
+}
+/* poop splats for the screen: [x%, y%, size, turn] each, staggered */
+function lbSmear(blobs, gap) {
+  var blob = 'M0-30C14-34 30-24 32-8C46-6 50 10 40 20C44 34 28 44 14 38C6 50-14 48-20 36C-36 40-46 26-38 12C-50 2-44-18-28-20C-24-30-12-32 0-30Z';
+  return '<svg class="tt-sm" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + blobs.map(function (b, i) {
+      return '<g transform="translate(' + b[0] + ' ' + b[1] + ') scale(' + (b[2] * 0.42) + ') rotate(' + b[3] + ')"><g class="tt-b" style="--d:' + (i * (gap || 90)) + 'ms">' +
+        '<path d="' + blob + '" fill="' + (i % 2 ? '#6b3e1f' : '#7a4724') + '"/>' +
+        '<path class="tt-drip" d="M-10 38V' + (70 + i % 7 * 9) + 'M8 40V' + (58 + i % 7 * 6) + 'M22 32V' + (64 + i % 7 * 5) + '" stroke="' + (i % 2 ? '#6b3e1f' : '#7a4724') + '" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+        '<path d="M-14-16Q-2-24 12-18" stroke="#a8693a" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/></g></g>';
+    }).join('') + '<path class="tt-smear" d="M2 44C20 38 34 52 50 46S82 36 98 48" stroke="#6b3e1f" stroke-width="7" stroke-linecap="round" fill="none" opacity=".85"/></svg>';
 }
 function lbTakeThat(took) {   /* poop smeared across the screen, once; tap to wipe it off */
-  var ov = h('div', 'ttp'), blobs = [[18, 22, 1.25, -12], [74, 18, 1, 20], [52, 58, 1.5, 4], [12, 72, .9, -28], [86, 68, 1.15, 36], [36, 36, .7, 50], [66, 86, .8, -8]];
-  var blob = 'M0-30C14-34 30-24 32-8C46-6 50 10 40 20C44 34 28 44 14 38C6 50-14 48-20 36C-36 40-46 26-38 12C-50 2-44-18-28-20C-24-30-12-32 0-30Z';
-  ov.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + blobs.map(function (b, i) {
-      return '<g transform="translate(' + b[0] + ' ' + b[1] + ') scale(' + (b[2] * 0.42) + ') rotate(' + b[3] + ')"><g class="tt-b" style="--d:' + (i * 90) + 'ms">' +
-        '<path d="' + blob + '" fill="' + (i % 2 ? '#6b3e1f' : '#7a4724') + '"/>' +
-        '<path class="tt-drip" d="M-10 38V' + (70 + i * 9) + 'M8 40V' + (58 + i * 6) + 'M22 32V' + (64 + i * 5) + '" stroke="' + (i % 2 ? '#6b3e1f' : '#7a4724') + '" stroke-width="7" stroke-linecap="round" fill="none"/>' +
-        '<path d="M-14-16Q-2-24 12-18" stroke="#a8693a" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/></g></g>';
-    }).join('') + '<path class="tt-smear" d="M2 44C20 38 34 52 50 46S82 36 98 48" stroke="#6b3e1f" stroke-width="7" stroke-linecap="round" fill="none" opacity=".85"/></svg>' +
+  var ov = h('div', 'ttp');
+  ov.innerHTML = lbSmear([[18, 22, 1.25, -12], [74, 18, 1, 20], [52, 58, 1.5, 4], [12, 72, .9, -28], [86, 68, 1.15, 36], [36, 36, .7, 50], [66, 86, .8, -8]]) +
     '<div class="tt-msg"><b>Take that.</b><span>💩</span><small>' + (took > 1 ? took.toLocaleString('en-CA') + ' XP from Dec 6, flushed.' : 'Flushed.') + ' Tap to wipe it off.</small></div>';
   document.body.appendChild(ov);
   try { if (birdCfg().q) { Snd.init(); Snd.tone(110, 0, 0.35, 'sawtooth', 0.12, 60); Snd.tone(90, 0.15, 0.4, 'square', 0.06, 50); } } catch (e) { /* no sound */ }
   buzz([80, 40, 120]);
-  ov.addEventListener('click', function () { ov.classList.add('off'); setTimeout(function () { ov.remove(); }, 700); });
+  ov.addEventListener('click', function () { ov.classList.add('off'); setTimeout(function () { ov.remove(); }, 700); setTimeout(lbGift, 1600); });
+}
+/* ---------- a Christmas present, for that same device only ----------
+   He said he farmed XP because the ducks with abilities are more fun. So: a present that poops all over his screen,
+   then three items nobody else can ever unlock (b.gifts.xmas), each with an ability of its own. Wearing them is up to him. */
+var LB_GIFT = { id: LB_PENALTY.id, key: 'xmas' };
+var XG_BOX = '<svg viewBox="0 0 120 124" aria-hidden="true">' +
+  '<ellipse cx="60" cy="118" rx="44" ry="4.5" fill="rgba(0,0,0,.18)"/>' +
+  '<g class="xg-body"><rect x="18" y="52" width="84" height="64" rx="4" fill="#e5484d"/><rect x="18" y="52" width="84" height="6" fill="#000" opacity=".12"/>' +
+    '<g fill="#fff" opacity=".85"><circle cx="31" cy="72" r="2"/><circle cx="88" cy="68" r="2"/><circle cx="36" cy="100" r="2"/><circle cx="84" cy="98" r="2"/><circle cx="44" cy="86" r="1.4"/><circle cx="77" cy="84" r="1.4"/></g>' +
+    '<rect x="53" y="52" width="14" height="64" fill="#2fa36b"/><rect x="56" y="52" width="2.4" height="64" fill="#fff" opacity=".25"/></g>' +
+  '<g class="xg-lid"><rect x="12" y="38" width="96" height="18" rx="3" fill="#f0595e"/><rect x="53" y="38" width="14" height="18" fill="#36b37e"/><rect x="56" y="38" width="2.4" height="18" fill="#fff" opacity=".25"/>' +
+    '<path d="M60 38C47 16 30 23 41 34C45 38 54 39 60 38Z" fill="#2fa36b"/><path d="M60 38C73 16 90 23 79 34C75 38 66 39 60 38Z" fill="#36b37e"/>' +
+    '<path d="M47 27Q52 29 56 35M73 27Q68 29 64 35" stroke="#1f7a4d" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="60" cy="37" r="4.6" fill="#1f8f57"/>' +
+    '<path d="M64 40Q72 48 70 58" fill="none" stroke="#c9a227" stroke-width="1"/><g transform="rotate(14 72 63)"><path d="M64 58H80V70H64L60 64Z" fill="#fff8e1" stroke="#d9c38a" stroke-width=".8"/><circle cx="63.4" cy="64" r="1.2" fill="#d9c38a"/></g></g></svg>';
+function lbGiftName() { var b = birdCfg(); return lbIsDefault(b.name) ? lbMyCute() : b.name; }
+function lbGift() {
+  var ses = lbLS(LB_SES), b = birdCfg();
+  if (!ses || ses.id !== LB_GIFT.id || (b.gifts && b.gifts[LB_GIFT.key]) || document.querySelector('.xg, .ttp')) return;
+  var snd = !!b.q, look = { col: 'poop', hat: 'poophat', acc: 'tp' }, ov = h('div', 'xg');
+  var flakes = ''; for (var i = 0; i < 26; i++) flakes += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;--s:' + (0.5 + Math.random()).toFixed(2) + ';--t:' + (5 + Math.random() * 6).toFixed(1) + 's;--d:-' + (Math.random() * 10).toFixed(1) + 's"></i>';
+  ov.innerHTML = '<div class="xg-snow" aria-hidden="true">' + flakes + '</div>' +
+    '<button type="button" class="xg-box" aria-label="Open your present">' + XG_BOX + '</button>' +
+    '<p class="xg-hint"><b>A present for ' + esc(lbGiftName()) + '</b><small>From Santa 🎅 Tap to open</small></p>';
+  document.body.appendChild(ov);
+  if (snd) { try { Snd.init(); [1318.5, 1568, 1975.5].forEach(function (f, k) { Snd.tone(f, k * 0.12, 0.5, 'sine', 0.05); }); } catch (e) { /* no sound */ } }
+  var box = ov.querySelector('.xg-box'), opened = false;
+  box.addEventListener('click', function () {
+    if (opened) return; opened = true;
+    b.gifts = b.gifts || {}; b.gifts[LB_GIFT.key] = dayKey(); save();   /* opened = his, even if he closes the tab right now */
+    box.classList.add('shake'); buzz([20, 40, 20, 40, 20]);
+    setTimeout(function () {   /* the lid flies off and it all comes out */
+      box.classList.remove('shake'); box.classList.add('open');
+      var sm = h('div', 'xg-poo'); sm.innerHTML = lbSmear([[50, 50, 1.7, 0], [16, 18, 1.2, -14], [80, 16, 1.05, 22], [30, 64, 1, 30], [84, 58, 1.3, -20], [10, 46, .8, 40], [62, 84, 1.1, 8],
+        [40, 24, .75, -36], [92, 86, .9, 16], [20, 90, 1.05, -6], [68, 34, .7, 54], [6, 8, .7, 12], [94, 36, .65, -42]], 55);
+      ov.insertBefore(sm, box);
+      if (snd) { try { if (typeof fxTootSound === 'function') fxTootSound(0, 0.75); if (typeof songNoise === 'function') { songNoise(0.15, 0.5, 'lowpass', 1100, 140, 0.55, 2); songNoise(0.5, 0.4, 'lowpass', 900, 120, 0.4, 2); } } catch (e) { /* no sound */ } }
+      buzz([60, 40, 120, 40, 60]);
+    }, 520);
+    setTimeout(function () { lbGiftCard(ov, look, snd); }, 2100);
+  });
+}
+function lbGiftCard(ov, look, snd) {
+  var items = [birdFind(BIRD_COLS, look.col), birdFind(BIRD_HATS, look.hat), birdFind(BIRD_EXTRAS, look.acc)];
+  var card = h('div', 'xg-card');
+  card.innerHTML = '<button type="button" class="xg-duck" aria-label="Tap your duck">' + birdSVG(look) + '</button>' +
+    '<b class="xg-h">Merry Christmas! 🎄</b><p class="xg-p">Hope this helps. You\'re the only one who will ever get these.</p>' +
+    '<ul class="xg-list">' + items.map(function (it, k) { return '<li><b>✦ ' + esc(k ? it.name : it.name + ' feathers') + '</b><span>' + esc(it.fx) + '.</span></li>'; }).join('') + '</ul>' +
+    '<div class="xg-btns"><button type="button" class="btn" id="xg-on">Put them on</button><button type="button" class="btn ghost" id="xg-no">Maybe later</button></div>' +
+    '<small class="xg-s">They\'re yours in Dress up, whenever you want them.</small>';
+  ov.appendChild(card); ov.classList.add('card');
+  if (snd) { try { Snd.init(); [[659.25, 0, .16], [659.25, .18, .16], [659.25, .36, .34], [659.25, .72, .16], [659.25, .9, .16], [659.25, 1.08, .34], [659.25, 1.44, .16], [783.99, 1.62, .16], [523.25, 1.8, .24], [587.33, 2.04, .1], [659.25, 2.16, .5]]
+    .forEach(function (n) { Snd.tone(n[0], n[1] + 0.1, n[2] + 0.1, 'triangle', 0.09); }); } catch (e) { /* no sound */ } }
+  var duck = card.querySelector('.xg-duck');
+  duck.addEventListener('click', function () { if (typeof fxToot === 'function') fxToot(duck); });
+  var done = function (wear) {
+    var b = birdCfg();
+    if (wear) { b.col = look.col; b.hat = look.hat; b.acc = look.acc; save(); birdDraw(); lbSoon(); }
+    ov.classList.add('off'); setTimeout(function () { ov.remove(); }, 650);
+    var w = document.getElementById('bird');
+    if (wear && w && !w.hidden) setTimeout(function () { birdSay(w, 'Merry Christmas! Smell ya later.', 2600); }, 700);
+  };
+  card.querySelector('#xg-on').addEventListener('click', function () { Snd.tap(); done(true); });
+  card.querySelector('#xg-no').addEventListener('click', function () { Snd.tap(); done(false); });
+  setTimeout(function () { var on = card.querySelector('#xg-on'); if (on) on.focus(); }, 400);
 }
 function lbBoot() {
-  lbPenalty();
+  if (!lbPenalty()) setTimeout(lbGift, 2400);   /* after the take-that, the present comes once that's wiped off */
   if (!LB.url) return;
   setTimeout(function () { lbPush().then(function () { return lbLoad(true); }).then(function () { var c = document.getElementById('lb-open'); if (c) { c.outerHTML = lbCardHTML(); lbCardBind(); } }); }, 2500);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && lbPushT) { clearTimeout(lbPushT); lbPushT = 0; lbPush(true); } });
