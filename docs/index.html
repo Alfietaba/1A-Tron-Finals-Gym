@@ -1317,7 +1317,9 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .lb-k { display: inline-flex; align-items: center; gap: .35rem; color: var(--gold); }
 .lt-k.lb-k { background: var(--gold-soft); }
 .lb-k svg { width: 1.05rem; height: 1.05rem; }
-.lb-seg { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface-2); border-radius: .7rem; padding: .2rem; gap: .2rem; margin-bottom: .9rem; max-width: 32rem; }
+.lb-seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface-2); border-radius: .7rem; padding: .2rem; gap: .2rem; margin-bottom: .6rem; max-width: 22rem; }
+.lb-rngw { margin-bottom: .8rem; }
+.lb-rngw .lb-rng { display: inline-grid; grid-auto-columns: 1fr; }
 .lb-per { margin: -.2rem 0 .7rem; font-size: .85rem; color: var(--muted); }
 .lb-per b { color: var(--ink); margin-right: .25rem; }
 .lb-none, .lb-rest { margin: .9rem 0 0; font-size: .88rem; color: var(--muted); text-align: center; }
@@ -1419,7 +1421,7 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .bs-lbn { font-size: .78rem; color: var(--muted); margin: .3rem 0 .2rem; }
 .bs-lbn.bad { color: var(--bad); }
 @media (max-width: 44rem) {
-  .lb-seg button { font-size: .84rem; padding-inline: .2rem; }
+  .lb-rngw .lb-rng { display: grid; width: 100%; }
   .lb-row { grid-template-columns: 2rem minmax(0, 1fr) auto; cursor: pointer; }
   .lb-hd, .lb-tot, .lb-c, .lb-m { display: none; }
   .lb-big { display: block; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -15056,13 +15058,13 @@ function fxPhoenix(w, side) {
 /* ============================================================
    Leaderboard: every duck in the gym on one board.
    Your duck is your name and picture: the name you gave it in Dress up and the look you put on it.
-   All time: total XP, XP in each course and questions mastered, sortable by any of them.
-   This week and Today: the XP each duck earned since Monday / since midnight, from its day-by-day history.
+   Two views, Standings (who's ahead) and Tracker (the graph), over one shared time range:
+   All time, This term, This week (since Monday) or Today (since midnight), the last three from each duck's day-by-day history.
    Progress: everyone's total XP day by day, your line bold in your duck's colour, everyone else faint.
    Everyone is on it unless they switch "Show my duck on the leaderboard" off in Settings.
    The rows will live in a shared table; until that is connected, sample ducks fill the board.
    ============================================================ */
-var LB = { rows: null, tab: 'rank', sort: 'total', range: 'term', course: 'all', sample: true,
+var LB = { rows: null, tab: 'rank', sort: 'total', range: 'all', course: 'all', sample: true,
   url: 'https://sllvrtmfmbjehdxvdwdh.supabase.co', key: 'sb_publishable_IdWLkrsF3FmiH7Pe7xS66g_lGqBj2nd',   /* the public key: anyone may read the board, and each device may only write its own duck */
   at: 0, busy: null, err: '' };
 var LB_TERM0 = '2026-09-08';
@@ -15379,20 +15381,22 @@ function showLeaderboard(tab) {
     '<div class="lb">' +
       '<div class="mhead"><div><p class="lt-k lb-k">' + trophyIcon() + 'Leaderboard</p><h3>Every duck in the gym</h3></div><button class="hl-link" type="button" id="lb-x">Done</button></div>' +
       '<div class="lb-seg" role="tablist" aria-label="Leaderboard view">' +
-        '<button type="button" role="tab" data-tab="rank" aria-selected="' + (LB.tab === 'rank') + '">All time</button>' +
-        '<button type="button" role="tab" data-tab="week" aria-selected="' + (LB.tab === 'week') + '">This week</button>' +
-        '<button type="button" role="tab" data-tab="day" aria-selected="' + (LB.tab === 'day') + '">Today</button>' +
-        '<button type="button" role="tab" data-tab="prog" aria-selected="' + (LB.tab === 'prog') + '">Progress</button></div>' +
+        '<button type="button" role="tab" data-tab="rank" aria-selected="' + (LB.tab === 'rank') + '">Standings</button>' +
+        '<button type="button" role="tab" data-tab="prog" aria-selected="' + (LB.tab === 'prog') + '">Tracker</button></div>' +
+      '<div class="lb-rngw"></div>' +
       '<div class="lb-body"></div>' +
       '<p class="lb-foot"><span id="lb-cnt">' + rows.length + ' ducks · ' + lbAgo() + '</span>' +
         ' · Your duck shows as <b>' + esc(lbName(lbMine())) + '</b> · <button class="hl-link" type="button" id="lb-name">Change name or look</button>' +
         (lbOn() ? '' : ' · You are hidden (Settings)') + '</p>' +
     '</div>', 'lb-modal');
-  var body = m.m.querySelector('.lb-body');
+  var body = m.m.querySelector('.lb-body'), rng = m.m.querySelector('.lb-rngw');
   var draw = function () {
+    if (['all', 'term', 'week', 'day'].indexOf(LB.range) < 0) LB.range = 'all';
     m.m.querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === LB.tab); });
+    rng.innerHTML = lbRngHTML();
+    rng.querySelectorAll('[data-range]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); LB.range = b.getAttribute('data-range'); draw(); }); });
     if (LB.tab === 'prog') { body.innerHTML = lbProgHTML(rows, body.clientWidth || 600); lbProgBind(body, rows, draw); }
-    else { body.innerHTML = lbRankHTML(rows, LB.tab === 'rank' ? null : lbPeriod(LB.tab)); lbRankBind(body, draw); }
+    else { body.innerHTML = lbRankHTML(rows, LB.range === 'all' ? null : lbPeriod(LB.range)); lbRankBind(body, draw); }
   };
   m.m.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); LB.tab = b.getAttribute('data-tab'); draw(); }); });
   m.m.querySelector('#lb-x').addEventListener('click', m.close);
@@ -15404,6 +15408,7 @@ function showLeaderboard(tab) {
 /* ---------- this week and today ---------- */
 function lbPeriod(tab) {   /* where the Today or This week board starts, and how to say it */
   var now = new Date(), f = function (d) { return d.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' }); };
+  if (tab === 'term') return { from: LB_TERM0, word: 'this term', name: 'This term', term: true, note: 'Since ' + f(new Date(LB_TERM0 + 'T12:00:00')) + ', when the term started.' };
   if (tab === 'day') {
     var mid = new Date(now); mid.setHours(24, 0, 0, 0);
     var left = mid - now, hh = Math.floor(left / 3600000), mm = Math.floor(left % 3600000 / 60000);
@@ -15416,14 +15421,14 @@ function lbPeriod(tab) {   /* where the Today or This week board starts, and how
 /* XP a duck earned from day `from` on: what it has now, less what it had the last day before `from`.
    Its history only says what it had at the end of each day it studied, so with nothing from before `from` it counts as 0
    rather than crediting XP that may be older. */
-function lbGains(r, from) {
-  var ks = Object.keys(r.days || {}).filter(function (d) { return d < from; }).sort(), g = { total: 0 }, base = ks.length ? r.days[ks[ks.length - 1]] : null;
+function lbGains(r, from, term) {   /* term: nobody had XP before the term, so there the start is 0 */
+  var ks = Object.keys(r.days || {}).filter(function (d) { return d < from; }).sort(), g = { total: 0 }, base = ks.length ? r.days[ks[ks.length - 1]] : term ? {} : null;
   LB_CI.forEach(function (c) { g[c] = base ? Math.max(0, (r.xp[c] || 0) - (base[c] || 0)) : 0; g.total += g[c]; });
   return g;
 }
 function lbRankHTML(rows, per) {
   var k = per && LB.sort === 'mastered' ? 'total' : LB.sort, cs = sortedCourses(), unit = k === 'mastered' ? ' mastered' : ' XP';
-  if (per) rows.forEach(function (r) { r._g = lbGains(r, per.from); });
+  if (per) rows.forEach(function (r) { r._g = lbGains(r, per.from, per.term); });
   var val = function (r, key) { return per ? r._g[key] || 0 : lbVal(r, key); };
   var S = rows.slice().sort(function (a, b) { return val(b, k) - val(a, k) || (lbName(a) < lbName(b) ? -1 : 1); }), rest = [];
   if (per) { rest = S.filter(function (r) { return !(val(r, k) > 0); }); S = S.filter(function (r) { return val(r, k) > 0; }); }
@@ -15482,7 +15487,8 @@ function lbK(v) { return v >= 1000 ? (v / 1000).toLocaleString('en-CA', { maximu
 /* everything the chart and its pointer handling share: days shown, each duck's line, scales */
 function lbGeo(rows, W) {
   var all = lbDays(LB_TERM0, dayKey()), ck = LB.course === 'all' ? 't' : LB.course, keys, ser, per = null;
-  if (LB.range === 'week' || LB.range === 'day') {   /* XP earned since Monday (or midnight): every line starts at 0 the night before */
+  if (LB.range === 'term') keys = all;   /* from the first day of term */
+  else if (LB.range === 'week' || LB.range === 'day') {   /* XP earned since Monday (or midnight): every line starts at 0 the night before */
     per = lbPeriod(LB.range); var i0 = all.indexOf(per.from) - 1;
     keys = all.slice(Math.max(0, i0));
     ser = rows.map(function (r) {   /* same rule as the tabs: no history from before the period, no line */
@@ -15490,7 +15496,6 @@ function lbGeo(rows, W) {
       return keys.map(function (k, j) { return b == null || f[i0 + j] == null ? null : Math.max(0, f[i0 + j] - b); });
     });
   }
-  else if (LB.range === '30') keys = all.slice(-30);
   else {   /* the whole term, but starting a few days before anyone had any XP, so the left isn't empty */
     var first = all.length - 1;
     rows.forEach(function (r) { var s = lbSeries(r, all, ck); for (var i = 0; i < s.length; i++) if (s[i] > 0) { if (i < first) first = i; break; } });
@@ -15567,14 +15572,14 @@ function lbProgHTML(rows, W) {
   }
   var chips = '<div class="lb-chips lb-pc"><div class="lb-cs" role="group" aria-label="Course">' + [['all', 'All courses', '']].concat(cs.map(function (c) { return [c.id, c.code, (RINGC[c.hue] || RINGC.c1)[0]]; })).map(function (x) {
     return '<button type="button" class="chip" data-lbc="' + x[0] + '" aria-pressed="' + (LB.course === x[0]) + '">' + (x[2] ? '<i style="background:' + x[2] + '"></i>' : '') + x[1] + '</button>';
-  }).join('') + '</div>' + lbRngHTML() + '</div>';
+  }).join('') + '</div></div>';
   /* where you stand, and how that changed in a week (or, on the week view, since yesterday) */
   var rankAt = function (j) { if (me < 0) return 0; var mine = ser[me][j] || 0, above = 0; ser.forEach(function (sr, i) { if (i !== me && (sr[j] || 0) > mine) above++; }); return above + 1; };
   var wkI = Math.max(0, n - (g.per ? 2 : 8)), now = rankAt(n - 1), wk = rankAt(wkI), mv = wk - now, gain = me < 0 ? 0 : (ser[me][n - 1] || 0) - (ser[me][wkI] || 0);
   var stats = me < 0 ? '<p class="lb-sum">Your duck is hidden, so it isn\'t on the graph.</p>' :
     '<div class="lb-stats"><div><small>' + (g.per ? 'Your XP this week' : 'Your XP') + '</small><b>' + lbFmt(ser[me][n - 1]) + '</b><span>' + (g.ck === 't' ? 'all courses' : esc(CBY[g.ck].code)) + '</span></div>' +
     '<div><small>' + (g.per ? 'Rank this week' : 'Rank') + '</small><b>#' + now + '</b><span>of ' + rows.length + ' ducks</span></div>' +
-    '<div><small>' + (g.per ? 'Today' : 'This week') + '</small><b>' + (gain > 0 ? '+' + lbFmt(gain) : '0') + '</b><span class="' + (mv > 0 ? 'up' : mv < 0 ? 'down' : '') + '">' + (mv > 0 ? '↑ ' + mv + ' place' + (mv === 1 ? '' : 's') : mv < 0 ? '↓ ' + (-mv) + ' place' + (mv === -1 ? '' : 's') : 'same place') + '</span></div></div>';
+    '<div><small>' + (g.per ? 'Today' : 'This week') + '</small><b>' + (gain > 0 ? '+' + lbFmt(gain) : '0') + '</b><span class="' + (g.per && !wkI ? '' : mv > 0 ? 'up' : mv < 0 ? 'down' : '') + '">' + (g.per && !wkI ? 'since midnight' : mv > 0 ? '↑ ' + mv + ' place' + (mv === 1 ? '' : 's') : mv < 0 ? '↓ ' + (-mv) + ' place' + (mv === -1 ? '' : 's') : 'same place') + '</span></div></div>';
   if (g.per) stats = '<p class="lb-per"><b>XP earned this week</b> ' + g.per.note + '</p>' + stats;
   return chips + stats + '<div class="lb-chart"><svg viewBox="0 0 ' + W2 + ' ' + H + '" width="' + W2 + '" height="' + H + '" role="img" aria-label="' + (g.ck === 't' ? 'Total XP' : esc(CBY[g.ck].code) + ' XP') + ' over time for every duck">' + grid + lines + tags +
     '<line class="lb-guide" x1="0" x2="0" y1="' + g.pt + '" y2="' + yb + '"/><circle class="lb-hdot" r="4.5" cx="-9" cy="-9"/><circle class="lb-hdot" r="4.5" cx="-9" cy="-9"/><rect class="lb-hit" x="' + x0 + '" y="0" width="' + (x1 - x0) + '" height="' + H + '"/></svg>' +
@@ -15582,7 +15587,7 @@ function lbProgHTML(rows, W) {
     '<p class="lb-note">Each line is one duck\'s XP ' + (g.per ? 'earned since Monday, ' : '') + 'day by day. ' + (window.matchMedia && matchMedia('(hover: none)').matches ? 'Tap' : 'Hover over') + ' the graph to see whose line is whose.</p>';
 }
 function lbRngHTML() {
-  return '<div class="lb-rng" role="group" aria-label="Time range">' + [['day', 'Today'], ['week', 'This week'], ['30', '30 days'], ['term', 'Term']].map(function (x) {
+  return '<div class="lb-rng" role="group" aria-label="Time range">' + [['all', 'All time'], ['term', 'This term'], ['week', 'This week'], ['day', 'Today']].map(function (x) {
     return '<button type="button" data-range="' + x[0] + '" aria-pressed="' + (LB.range === x[0]) + '">' + x[1] + '</button>';
   }).join('') + '</div>';
 }
@@ -15591,7 +15596,7 @@ function lbDayHTML(rows) {
   var cs = sortedCourses(), ck = LB.course === 'all' ? 'total' : LB.course, per = lbPeriod('day'), yest = new Date(); yest.setDate(yest.getDate() - 1);
   var chips = '<div class="lb-chips lb-pc"><div class="lb-cs" role="group" aria-label="Course">' + [['all', 'All courses', '']].concat(cs.map(function (c) { return [c.id, c.code, (RINGC[c.hue] || RINGC.c1)[0]]; })).map(function (x) {
     return '<button type="button" class="chip" data-lbc="' + x[0] + '" aria-pressed="' + (LB.course === x[0]) + '">' + (x[2] ? '<i style="background:' + x[2] + '"></i>' : '') + x[1] + '</button>';
-  }).join('') + '</div>' + lbRngHTML() + '</div>';
+  }).join('') + '</div></div>';
   var G2 = rows.map(function (r) { return { r: r, v: lbGains(r, per.from)[ck] || 0, y: (function () { var a = lbGains(r, dayKey(yest)), b = lbGains(r, per.from); return Math.max(0, (a[ck] || 0) - (b[ck] || 0)); })() }; });
   var act = G2.filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v || (lbName(a.r) < lbName(b.r) ? -1 : 1); });
   var mine = G2.filter(function (x) { return x.r.me; })[0], top = act.length ? act[0].v : 1, rank = 0;
@@ -15612,7 +15617,6 @@ function lbDayHTML(rows) {
 }
 function lbProgBind(body, rows, draw) {
   body.querySelectorAll('[data-lbc]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); LB.course = b.getAttribute('data-lbc'); draw(); }); });
-  body.querySelectorAll('[data-range]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); LB.range = b.getAttribute('data-range'); draw(); }); });
   var svg = body.querySelector('.lb-chart > svg'), tip = body.querySelector('.lb-tip'), guide = body.querySelector('.lb-guide'), box = body.querySelector('.lb-chart');
   if (!svg) return;
   var g = lbGeo(rows, svg.viewBox.baseVal.width), ser = g.ser, lines = [].slice.call(svg.querySelectorAll('.lb-ln')), dots = svg.querySelectorAll(".lb-hdot"), hi = null;
