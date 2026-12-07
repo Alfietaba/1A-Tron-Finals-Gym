@@ -1371,6 +1371,19 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .lb-tag { font: 600 12px var(--font-ui); fill: var(--muted); }
 .lb-tag.me { fill: var(--ink); font-weight: 700; font-size: 13px; } .lb-tag.v { font-weight: 500; font-size: 11px; font-variant-numeric: tabular-nums; }
 .lb-lead { stroke: var(--rule); fill: none; }
+.lb-bars { display: grid; gap: .35rem; }
+.lb-bar { display: grid; grid-template-columns: 1.6rem 2rem minmax(5rem, 11rem) minmax(0, 1fr) 4.4rem; align-items: center; gap: .5rem; padding: .3rem .5rem; border-radius: .7rem; }
+.lb-bar.me { background: var(--brand-soft); }
+.lb-bar .lb-av { width: 2rem; }
+.lb-brk { text-align: center; font-weight: 700; color: var(--muted); font-size: .85rem; }
+.lb-bnm { font-weight: 600; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-bnm em { font-style: normal; font-size: .7rem; font-weight: 700; color: var(--brand); background: var(--brand-soft); border-radius: 99px; padding: .05rem .4rem; margin-left: .3rem; }
+.lb-btr { height: .8rem; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.lb-btr i { display: block; height: 100%; border-radius: 99px; animation: lb-grow .7s cubic-bezier(.2, .8, .3, 1) both; transform-origin: left; }
+@keyframes lb-grow { from { transform: scaleX(0); } }
+.lb-bar b { text-align: right; font-variant-numeric: tabular-nums; font-size: .92rem; }
+@media (max-width: 44rem) { .lb-bar { grid-template-columns: 1.3rem 1.8rem minmax(0, 1fr) 3.8rem; row-gap: .2rem; } .lb-btr { grid-column: 3 / -1; grid-row: 2; } .lb-bar b { grid-row: 1; grid-column: 4; } }
+@media (prefers-reduced-motion: reduce) { .lb-btr i { animation: none; } }
 .lb-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: 0 0 .9rem; }
 .lb-stats > div { background: var(--surface-2); border-radius: .8rem; padding: .55rem .8rem .6rem; display: grid; gap: .05rem; min-width: 0; }
 .lb-stats small { color: var(--muted); font-size: .74rem; font-weight: 600; }
@@ -1382,7 +1395,7 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .lb-cs::-webkit-scrollbar { display: none; }
 .lb-cs .chip { flex: none; }
 .lb-rng { display: inline-grid; grid-auto-flow: column; background: var(--surface-2); border-radius: .65rem; padding: .18rem; gap: .15rem; flex: none; }
-.lb-rng button { all: unset; padding: .28rem .7rem; border-radius: .48rem; font-size: .82rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+.lb-rng button { all: unset; padding: .28rem .6rem; white-space: nowrap; border-radius: .48rem; font-size: .82rem; font-weight: 600; color: var(--muted); cursor: pointer; }
 .lb-rng button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
 .lb-rng button:focus-visible { outline: 2px solid var(--brand); }
 @media (max-width: 560px) { .lb-pc { flex-wrap: wrap; } .lb-cs { flex-basis: 100%; mask-image: linear-gradient(90deg, #000 80%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); } .lb-stats b { font-size: 1.2rem; } .lb-stats > div { padding: .5rem .6rem; } }
