@@ -103,7 +103,7 @@ GitHub Actions runs the non-browser checks on every push.
 | MATH 115 Linear Algebra | vectors to diagonalization (sections 1.1 to 8.5) | 328 (97 of them from the tutorials and practice, until the final) | 15 |
 | MTE 121 Digital Computation (C++) | fundamentals, loops and files, functions, VEX IQ robots, arrays, structs, classes, operator overloading, pointers and dynamic memory | 194, plus 13 full programs (8 of them from past exams, until the final) | 23 |
 | CHE 102 Chemistry for Engineers | stoichiometry and gases (Units 1 and 2), kinetics, phase changes and solutions, equilibrium, electrochemistry | 339 (79 of them from the tutorials and lecture examples, until the final) | 42 |
-| MATH 116 Calculus 1 | functions to derivatives, applications of derivatives, integrals, integration by parts, areas, volumes, average value and work | 402 (237 of them from the practice sets and tutorials, until the final) | 28 |
+| MATH 116 Calculus 1 | functions to derivatives, applications of derivatives, integrals, integration by parts, areas, volumes, average value and work | 405 (240 of them from the practice sets, tutorials and lecture examples, until the final) | 28 |
 | MTE 100 Mechatronics Concepts | design, ethics, drawings, tolerancing and GD&T, SolidWorks features and mates, design for X, machine elements, actuators, sensors, project management | 254 | 13 |
 
 ## Tech

@@ -14,16 +14,18 @@ function PAST(courseId, ou, groups) {
 }
 
 PAST('math115', 1288843, [
-  { title: 'Final exam', note: 'Write the sample finals under exam conditions first. Their solutions are posted on Thu Dec 3.', items: [
-    ['Sample Final 1', 6789930], ['Sample Final 2', 6789933], ['Multiple choice practice', 6789939], ['Final formula sheet', 6789928]] },
+  { title: 'Final exam', note: 'The final is Thu Dec 10 at 9 AM. Write a sample final under exam conditions before opening its solutions.', items: [
+    ['Sample Final 1', 6789930], ['Sample Final 1 solutions', 6789936], ['Sample Final 2', 6789933], ['Sample Final 2 solutions', 6789937],
+    ['Multiple choice practice', 6789939], ['Multiple choice practice solutions', 6801656], ['Final formula sheet', 6789928]] },
   { title: 'Midterm', items: [
     ['Fall 2026 midterm solutions', 6760827], ['Sample Midterm 1', 6736774], ['Sample Midterm 1 solutions', 6736775],
     ['Sample Midterm 2', 6736776], ['Sample Midterm 2 solutions', 6736781]] }
 ]);
 
 PAST('math116', 1288801, [
-  { title: 'Final exam', note: 'Try one in 2 h 30 min without the solutions, then mark it. Solutions are posted on Mon Dec 7.', items: [
-    ['Practice Final 1', 6611784], ['Practice Final 2', 6611786], ['Practice Final 3', 6778119],
+  { title: 'Final exam', note: 'Try one in 2 h 30 min without the solutions, then mark it.', items: [
+    ['Practice Final 1', 6611784], ['Practice Final 1 solutions', 6611785], ['Practice Final 2', 6611786], ['Practice Final 2 solutions', 6611787],
+    ['Practice Final 3', 6778119], ['Practice Final 3 solutions', 6778120],
     ['Extra multiple choice practice', 6611783], ['Final exam information', 6611649], ['Final formula sheet', 6611648]] },
   { title: 'Midterm', items: [
     ['Fall 2026 midterm', 6753591], ['Fall 2026 midterm solutions', 6753592],
@@ -34,7 +36,11 @@ PAST('math116', 1288801, [
 ]);
 
 PAST('che102', 1293016, [
-  { title: 'Old midterms', note: 'No final exams are posted yet. These cover Units 1 and 2.', items: [
+  { title: 'Old finals', note: 'Read the Fall 2026 exam format first.', items: [
+    ['Fall 2026 exam format', 6793587], ['Fall 2026 exam cover pages', 6793588],
+    ['Fall 2025 final', 6793595], ['Fall 2024 final', 6793594], ['Fall 2023 final', 6793593], ['Fall 2022 final', 6793592], ['Fall 2019 final', 6793591]] },
+  { title: 'Section 008 (Li): review', items: [['Overview of Units 3 to 6', 6807488]] },
+  { title: 'Old midterms', note: 'These cover Units 1 and 2.', items: [
     ['Fall 2025 midterm', 6733023], ['Fall 2024 midterm', 6733022], ['Fall 2023 midterm', 6733021], ['Fall 2022 midterm', 6733020]] },
   { title: 'Section 008 (Li): extra past midterms', items: [
     ['Fall 2019 midterm with solutions', 6740026], ['2018 midterm solutions', 6740027],
