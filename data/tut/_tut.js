@@ -30,3 +30,12 @@ function TUT_NEXT(courseId, n, topics, until) {
   if (!c || !tutOpen(c) || (until && Date.now() > new Date(until + 'T23:59:59').getTime())) return;
   c.nextTut = { n: n, topics: topics };
 }
+
+/* BANK(courseId, label, questions): real past finals from the EngSoc Exam Bank (exams.engsoc.uwaterloo.ca),
+   added for this class with EngSoc's OK. Each question gets q.bank = label (like 'W24 final') and keeps
+   its own q.bq (like 'Q14'). They sit in their unit topics like the tutorial problems, and the course
+   page's EngSoc button cycles through them in file order. They switch off after the final with the rest. */
+function BANK(courseId, label, questions) {
+  questions.forEach(function (q) { q.bank = label; });
+  TUT(courseId, null, questions);
+}

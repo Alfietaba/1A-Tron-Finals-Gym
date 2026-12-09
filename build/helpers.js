@@ -18,7 +18,7 @@ function ext(o, x) { if (x) for (var k in x) if (k !== 'test') o[k] = x[k]; retu
 function mc(id, t, q, opts, a, why, x) { return ext({ id: id, t: t, type: 'mc', q: q, opts: opts, a: a, why: why }, x); }
 function num(id, t, q, ans, hint, why, labels, lp, x) { return ext({ id: id, t: t, type: 'num', q: q, ans: ans, hint: hint, why: why, labels: labels, lp: lp }, x); }
 function multi(id, t, stem, parts, lp, x) { return ext({ id: id, t: t, type: 'multi', q: stem, parts: parts, lp: lp }, x); }
-function proof(id, t, q, steps, extra, why) { return { id: id, t: t, type: 'proof', q: q, steps: steps, extra: extra, why: why, lp: 'proof' }; }
+function proof(id, t, q, steps, extra, why, x) { return ext({ id: id, t: t, type: 'proof', q: q, steps: steps, extra: extra, why: why, lp: 'proof' }, x); }
 function order(id, t, q, steps, extra, why, x) { return ext({ id: id, t: t, type: 'order', q: q, steps: steps, extra: extra || [], why: why, lp: 'order' }, x); }
 function txt(id, t, q, ans, hint, why, x) { return ext({ id: id, t: t, type: 'txt', q: q, ans: ans, hint: hint, why: why, lp: 'txt' }, x); }
 /* interactive drawing questions (rendered and marked by build/draw.js): kind is 'grid', 'label', 'fcf' or 'spot' */

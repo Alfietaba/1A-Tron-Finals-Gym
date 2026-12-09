@@ -455,6 +455,38 @@ function spread(list) {
   }
   return out;
 }
+/* ---------- EngSoc exam bank (data/tut, BANK): real past finals. The button goes through them in exam order,
+   10 at a time, and picks up after the last one you answered, wrapping round to Q1 at the end ---------- */
+function bankQ(c) { c = c || CUR; return c.Q.filter(function (q) { return q.bank; }); }
+function bankAt(c) { c = c || CUR; var n = bankQ(c).length; return n ? ((G.bank || {})[c.id] || 0) % n : 0; }
+function bankName(q) { return q.bank + (q.bq ? ' · ' + q.bq : ''); }
+function startBank() {
+  var all = bankQ(), at = bankAt(), ids = [];
+  for (var k = 0; k < Math.min(10, all.length); k++) ids.push(all[(at + k) % all.length].id);
+  startRun(ids, 'bank');
+  run.bank = { at: at, n: all.length, ids: ids.slice() };
+}
+/* after each answer: move the bookmark past the picks answered so far, in order */
+function bankSync() {
+  if (!run || run.kind !== 'bank' || !run.bank) return;
+  var done = {}, k = 0;
+  run.res.forEach(function (r) { done[r.id] = 1; });
+  while (k < run.bank.ids.length && done[run.bank.ids[k]]) k++;
+  G.bank = G.bank || {};
+  G.bank[CUR.id] = (run.bank.at + k) % run.bank.n;
+  store(GKEY, G);
+}
+function warmBankHTML() {
+  var warm = CUR.TBY.tw ? '<button class="btn ghost big warm" type="button" data-act="warm"><span>Pre-exam warm-up</span><small class="muted">Easy basics, in your head · no XP</small></button>' : '';
+  var all = bankQ();
+  if (!all.length) return warm;
+  var nx = all[bankAt()], exams = [];
+  all.forEach(function (q) { if (exams.indexOf(q.bank) < 0) exams.push(q.bank); });
+  var bank = '<button class="btn ghost big bankb" type="button" data-act="bank"><span class="bl">' + bankIcon() + 'EngSoc exam bank</span>' +
+    '<small class="muted">' + all.length + ' real questions from the ' + exams.join(' and ') + ' · next up ' + esc(nx.bq || 'Q1') + (exams.length > 1 ? ' (' + esc(nx.bank) + ')' : '') + '</small></button>';
+  return warm ? '<div class="wb-pair">' + warm + bank + '</div>' : bank;
+}
+function bankIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5 12 5l8 4.5"/><path d="M6 10v7M10 10v7M14 10v7M18 10v7"/><path d="M4 19.5h16"/></svg>'; }
 function pickSmart(n, tid) {
   var pool = tid ? CUR.Q.filter(function (q) { return q.t === tid; }) : coreQ();
   var due = dueIds(pool).slice(0, tid ? n : Math.ceil(n * 0.6));
@@ -602,7 +634,7 @@ function qCard(q, o) {
   var T = CUR.TBY[q.t];
   var root = h('div', 'qcard');
   root._q = q; /* lets tests read the question behind a card */
-  root.appendChild(h('div', 'qmeta', '<span class="tag">' + T.sec + '</span><span>' + T.name + '</span>' + (mode === 'exam' ? '' : diffTag(q))));
+  root.appendChild(h('div', 'qmeta', '<span class="tag">' + T.sec + '</span><span>' + T.name + '</span>' + (mode === 'exam' ? '' : diffTag(q)) + (q.bank ? '<span class="tag bank" title="From the EngSoc Exam Bank">' + esc(bankName(q)) + '</span>' : '')));
   var body = h('div', 'qbody'); root.appendChild(body);
   var api = { el: root, locked: false, onChange: null, onEnter: null, hinted: false };
 
@@ -1461,7 +1493,7 @@ function showHome(c) {
     '<section class="cta"><button class="btn big" type="button" data-act="smart">Start smart run <small>10 questions</small></button>' +
       '<p class="due-note">' + (dueN ? '<b>' + dueN + ' due for review</b> go first, then new questions from your weakest topics.' : (newN ? 'Nothing due. You get new questions from your weakest topics.' : 'Everything is on a review schedule. Mixed practice from all topics.')) + '</p>' +
       '<button class="btn big inf" type="button" data-act="inf"><span class="bl">' + infIcon() + 'Infinite mode</span><small>' + (rec.st || rec.lv ? 'best streak ' + rec.st + (rec.lv ? ' · 3-lives best ' + rec.lv : '') : 'endless or 3 lives') + '</small></button>' +
-      (CUR.TBY.tw ? '<button class="btn ghost big warm" type="button" data-act="warm"><span>Pre-exam warm-up</span><small class="muted">Easy basics, in your head · no XP</small></button>' : '') +
+      warmBankHTML() +
       (missed.length ? '<button class="btn ghost big fix" type="button" data-act="fix"><span>Fix my mistakes</span><small class="muted">' + missed.length + ' missed last time</small></button>' : '') +
       (CUR.examDay && daysTo(CUR) >= 0 ? '<button class="btn ghost big edb" type="button" data-act="examday"><span class="bl">' + edIcon('bring') + 'Exam day</span><small class="muted">What\'s given, what you can bring, ' + esc(CUR.exam.label) + '</small></button>' : '') +
       '<div class="cta2' + (CUR.formula ? '' : ' one') + '"><button class="btn ghost" type="button" data-act="mock">Mock exam<small class="muted">' + mockSub + '</small></button>' +
@@ -1488,6 +1520,8 @@ function showHome(c) {
   app.querySelector('[data-act="mock"]').addEventListener('click', function () { Snd.tap(); showMockIntro(); });
   var wb = app.querySelector('[data-act="warm"]');
   if (wb) wb.addEventListener('click', function () { Snd.tap(); startRun(pickSmart(10, 'tw'), 'drill'); });
+  var bkb = app.querySelector('[data-act="bank"]');
+  if (bkb) bkb.addEventListener('click', function () { Snd.tap(); startBank(); });
   app.querySelector('[data-act="inf"]').addEventListener('click', function () { Snd.tap(); showInfIntro(false); });
   var fx = app.querySelector('[data-act="fix"]');
   if (fx) fx.addEventListener('click', function () { Snd.tap(); startRun(spread(shuffle(missed)).slice(0, 10).map(function (q) { return q.id; }), 'fix'); });
@@ -2046,6 +2080,7 @@ function openPrev(start) {
 }
 function bindFs() { var b = document.getElementById('fs'); if (b) b.addEventListener('click', toggleDock); syncDock(); }
 function runNext() {
+  bankSync();
   if (run.i >= run.ids.length) return finishRun();
   var orig = CUR.QBY[run.ids[run.i]], st = {}, answered = false;
   run.seenOnce = run.seenOnce || {};
@@ -2133,19 +2168,20 @@ function finishRun() {
   var tname = wk ? CUR.TBY[wk] : null;
   var items = firsts.map(function (r) {
     var q = CUR.QBY[r.id], T = CUR.TBY[q.t], cls = r.ok ? '' : (r.frac > 0 ? ' part' : ' no');
-    return '<div class="ritem"><button type="button" data-rv="' + r.id + '" aria-expanded="false"><span class="st' + cls + '">' + stIcon(r) + '</span><span class="nm"><b>' + T.name + '</b></span><span class="muted">Review</span></button><div class="rv" hidden></div></div>';
+    return '<div class="ritem"><button type="button" data-rv="' + r.id + '" aria-expanded="false"><span class="st' + cls + '">' + stIcon(r) + '</span><span class="nm"><b>' + T.name + '</b>' + (q.bank && q.bq ? ' <span class="muted">' + esc(q.bq) + '</span>' : '') + '</span><span class="muted">Review</span></button><div class="rv" hidden></div></div>';
   }).join('');
   app.removeAttribute('data-v');
   app.innerHTML =
-    '<div class="sum-top"><p class="eyebrow">' + CUR.code + ' · ' + (run.kind === 'fix' ? 'Mistakes run' : 'Run') + ' complete</p><div class="score" id="acc">0%</div><p class="muted">first-try accuracy' + (acc === 100 ? ' · perfect run, +50 bonus XP' : '') + '</p></div>' +
+    '<div class="sum-top"><p class="eyebrow">' + CUR.code + ' · ' + (run.kind === 'fix' ? 'Mistakes run' : run.kind === 'bank' ? 'Exam bank run' : 'Run') + ' complete</p><div class="score" id="acc">0%</div><p class="muted">first-try accuracy' + (acc === 100 ? ' · perfect run, +50 bonus XP' : '') + '</p></div>' +
     '<div class="kpis"><div class="stat"><span class="lab">XP earned</span><div class="big-n" id="kxp">0</div></div><div class="stat"><span class="lab">Best combo</span><div class="big-n">' + run.best + '</div></div><div class="stat"><span class="lab">Level</span><div class="big-n">' + lvlInfo(CUR.S.xp).L + '</div></div></div>' +
     (tname ? '<p class="due-note" style="margin-top:1rem">Weakest this run: <b>' + tname.name + '</b>. Missed questions are scheduled to come back.</p>' : '<p class="due-note" style="margin-top:1rem">No misses. Everything you answered moves up a review box.</p>') +
     '<div class="rlist">' + items + '</div>' +
-    '<div class="cta" style="margin-top:1.2rem"><button class="btn big" type="button" id="again">Another run <small>10 questions</small></button>' +
+    '<div class="cta" style="margin-top:1.2rem"><button class="btn big" type="button" id="again">' + (run.kind === 'bank' ? 'Keep going <small>next 10 from the exam bank</small>' : 'Another run <small>10 questions</small>') + '</button>' +
     (tname ? '<button class="btn ghost big" type="button" id="drill">Drill ' + tname.name + '</button>' : '') +
     '<button class="link" type="button" id="home">Back to ' + CUR.code + '</button></div>';
   countUp(document.getElementById('acc'), acc, 900, '%'); countUp(document.getElementById('kxp'), run.xp, 900);
-  document.getElementById('again').addEventListener('click', function () { Snd.tap(); startRun(pickSmart(10), 'smart'); });
+  var wasBank = run.kind === 'bank';
+  document.getElementById('again').addEventListener('click', function () { Snd.tap(); if (wasBank) startBank(); else startRun(pickSmart(10), 'smart'); });
   if (tname) document.getElementById('drill').addEventListener('click', function () { Snd.tap(); startRun(pickSmart(10, wk), 'drill'); });
   document.getElementById('home').addEventListener('click', function () { showHome(); });
   bindReviews(app, function (id) { var r = run.res.filter(function (x) { return x.id === id && !x.retry; })[0]; return { q: (r && r.q) || CUR.QBY[id], state: r && r.state }; });
