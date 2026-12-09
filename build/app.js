@@ -1386,7 +1386,7 @@ function showGym() {
     '</section>' +
     '<section class="hl-tiles">' +
       '<button type="button" class="hl-card hl-tile hl-tap" id="st-open" aria-label="Streak: ' + G.streak + ' days. Open your study calendar"><span class="hl-tag fl">' + flame() + 'Streak<span class="hl-chev" aria-hidden="true">›</span></span><div class="hl-n">' + G.streak + '<small> day' + (G.streak === 1 ? '' : 's') + '</small></div><p class="hl-s">Study streak. Perfect days in a row: ' + ps + '. Tap for your calendar.</p></button>' +
-      '<div class="hl-card hl-tile"><span class="hl-tag nx">' + calIcon() + 'Next exam</span>' + (next ? '<div class="hl-n">' + Math.max(0, daysTo(next)) + '<small> day' + (daysTo(next) === 1 ? '' : 's') + '</small></div><p class="hl-s">' + next.code + ' ' + (next.exam.name || 'exam').toLowerCase() + ', ' + next.exam.label + '.</p>' : '<div class="hl-n">–</div><p class="hl-s">No exams ahead.</p>') + '</div>' +
+      (next ? '<button type="button" class="hl-card hl-tile hl-tap" id="ed-open" aria-label="Next exam: ' + next.code + ' in ' + Math.max(0, daysTo(next)) + ' days. Open exam day: what is given and what to bring">' : '<div class="hl-card hl-tile">') + '<span class="hl-tag nx">' + calIcon() + 'Next exam' + (next ? '<span class="hl-chev" aria-hidden="true">›</span>' : '') + '</span>' + (next ? '<div class="hl-n">' + Math.max(0, daysTo(next)) + '<small> day' + (daysTo(next) === 1 ? '' : 's') + '</small></div><p class="hl-s">' + next.code + ' ' + (next.exam.name || 'exam').toLowerCase() + ', ' + next.exam.label + '. <span class="hl-more">What to bring</span></p></button>' : '<div class="hl-n">–</div><p class="hl-s">No exams ahead.</p></div>') +
       lbCardHTML() +
     '</section>' +
     birdCardHTML() +
@@ -1425,6 +1425,7 @@ function showGym() {
   ['lt-open', 'lt-foot'].forEach(function (id) { document.getElementById(id).addEventListener('click', function () { Snd.tap(); showLatent(); }); });
   songBind();
   var sto = document.getElementById('st-open'); if (sto) sto.addEventListener('click', function () { Snd.tap(); showCalendar(); });
+  var edo = document.getElementById('ed-open'); if (edo) edo.addEventListener('click', function () { Snd.tap(); showExamDay(); });
   latentMaybe();
   window.scrollTo(0, 0);
 }
@@ -1462,6 +1463,7 @@ function showHome(c) {
       '<button class="btn big inf" type="button" data-act="inf"><span class="bl">' + infIcon() + 'Infinite mode</span><small>' + (rec.st || rec.lv ? 'best streak ' + rec.st + (rec.lv ? ' · 3-lives best ' + rec.lv : '') : 'endless or 3 lives') + '</small></button>' +
       (CUR.TBY.tw ? '<button class="btn ghost big warm" type="button" data-act="warm"><span>Pre-exam warm-up</span><small class="muted">Easy basics, in your head · no XP</small></button>' : '') +
       (missed.length ? '<button class="btn ghost big fix" type="button" data-act="fix"><span>Fix my mistakes</span><small class="muted">' + missed.length + ' missed last time</small></button>' : '') +
+      (CUR.examDay && daysTo(CUR) >= 0 ? '<button class="btn ghost big edb" type="button" data-act="examday"><span class="bl">' + edIcon('bring') + 'Exam day</span><small class="muted">What\'s given, what you can bring, ' + esc(CUR.exam.label) + '</small></button>' : '') +
       '<div class="cta2' + (CUR.formula ? '' : ' one') + '"><button class="btn ghost" type="button" data-act="mock">Mock exam<small class="muted">' + mockSub + '</small></button>' +
       (CUR.formula ? '<button class="btn ghost" type="button" data-act="formula">Formula sheet<small class="muted">' + (CUR.formula.sub || (CUR.formula.kind === 'img' ? 'The real sheet, ' + CUR.formula.pages.length + ' page' + (CUR.formula.pages.length > 1 ? 's' : '') : 'What you get on the exam')) + '</small></button>' : '') +
       (CUR.progs ? '<button class="btn ghost aidb codeb" type="button" data-act="code"><span class="bl">' + codeIcon() + 'Write the code</span><small class="muted">' + CUR.progs.length + ' full programs like the real exam, ' + (codeHasClaude() ? 'marked by Claude' : 'with a rubric and model solution') + codeBestNote() + '</small></button>' : '') +
@@ -1490,6 +1492,7 @@ function showHome(c) {
   var fx = app.querySelector('[data-act="fix"]');
   if (fx) fx.addEventListener('click', function () { Snd.tap(); startRun(spread(shuffle(missed)).slice(0, 10).map(function (q) { return q.id; }), 'fix'); });
   var fb = app.querySelector('[data-act="formula"]'); if (fb) fb.addEventListener('click', showFormula);
+  var eb = app.querySelector('[data-act="examday"]'); if (eb) eb.addEventListener('click', function () { Snd.tap(); showExamDay(CUR.id); });
   var ab = app.querySelector('[data-act="aid"]'); if (ab) ab.addEventListener('click', function () { Snd.tap(); showAid(); });
   var cwb = app.querySelector('[data-act="code"]'); if (cwb) cwb.addEventListener('click', function () { Snd.tap(); showCodeList(); });
   var rs = app.querySelector('[data-act="reset"]');
@@ -1543,13 +1546,62 @@ function bindFormulaSearch(root) {
 }
 function bindZoom(root) { root.querySelectorAll('.sheet').forEach(function (s) { s.addEventListener('click', function () { s.classList.toggle('zoom'); }); }); bindFormulaSearch(root); }
 /* full-screen view, used from the course page */
-function showFormula() {
-  var F = CUR.formula;
+function showFormula() { showFormulaOf(CUR); }
+function showFormulaOf(c) {
+  var F = c.formula;
   var html = '<div class="mhead"><div><h3>' + F.title + '</h3>' + (F.note ? '<p class="sheet-note">' + F.note + '</p>' : '') + '</div><button class="btn ghost" id="f-x" type="button">Close</button></div>' + formulaBody(F);
   var m = overlay(html, 'wide fs-modal');
   m.m.querySelector('#f-x').addEventListener('click', m.close);
   bindZoom(m.m);
   m.m.querySelector('#f-x').focus();
+}
+/* ---------- EXAM DAY: what each final gives you and what you can bring (data/examday.js) ---------- */
+function edIcon(k) {
+  var p = { give: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5', bring: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2', no: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8',
+    format: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', tips: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.01' }[k];
+  return '<svg class="ed-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="' + p + '"/></svg>';
+}
+function edCourses() {   /* finals still ahead, soonest first */
+  return COURSES.filter(function (c) { return c.examDay && c.exam && daysTo(c) >= 0; }).sort(function (a, b) { return new Date(a.exam.at) - new Date(b.exam.at); });
+}
+function edWhen(c) {
+  var d = daysTo(c), day = new Date(c.exam.at).toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' });
+  return '<div class="ed-when"><div><b>' + day + '</b><span>' + c.examDay.when + (c.examDay.mins ? ' · ' + Math.floor(c.examDay.mins / 60) + ' h ' + (c.examDay.mins % 60 ? c.examDay.mins % 60 + ' min' : '') : '') + '</span></div>' +
+    '<span class="ed-cd' + (d <= 1 ? ' soon' : '') + '">' + (d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : 'In ' + d + ' days') + '</span></div>';
+}
+function edPanel(c) {
+  var E = c.examDay, packed = (G.pack || {})[c.id] || {};
+  var list = function (xs) { return '<ul>' + xs.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; };
+  var card = function (k, title, body, extra) { return '<section class="ed-card ed-' + k + '"><h4>' + edIcon(k) + title + '</h4>' + body + (extra || '') + '</section>'; };
+  var bring = '<ul class="ed-pack">' + E.bring.map(function (x, i) {
+    return '<li><label><input type="checkbox" data-pack="' + i + '"' + (packed[i] ? ' checked' : '') + '><span>' + x + '</span></label></li>'; }).join('') + '</ul>';
+  var extraGive = (E.formula && c.formula ? '<button type="button" class="ed-btn" data-edfs="' + c.id + '">Practise with the typed formula sheet</button>' : '') +
+    (E.aid && c.aid ? '<button type="button" class="ed-btn" data-edaid="' + c.id + '">Build your sheet from the gym\'s ' + esc(c.aid.title.toLowerCase()) + '</button>' : '');
+  return edWhen(c) +
+    '<div class="ed-grid">' + card('give', 'Given to you', list(E.give), extraGive) + card('bring', 'Bring', bring, '<p class="ed-hint">Tick things off as you pack.</p>') + card('no', 'Not allowed', list(E.no)) + '</div>' +
+    card('format', 'The exam', list(E.format)) + card('tips', 'Before you go', list(E.tips)) +
+    '<div class="ed-links"><h4>On LEARN</h4>' + E.links.map(function (l) { return '<a href="' + l.url + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }).join('') + '</div>' +
+    '<p class="ed-src">From the ' + esc(E.src) + '. Check LEARN for any later changes.</p>';
+}
+function showExamDay(cid) {
+  var cs = edCourses(); if (!cs.length) return;
+  var cur = cs.filter(function (c) { return c.id === cid; })[0] || cs[0];
+  var m = overlay('', 'wide ed-modal');
+  function paint() {
+    m.m.innerHTML = '<div class="mhead"><div><p class="eyebrow">Exam day</p><h3>What\'s given and what you can bring</h3></div><button class="btn ghost" id="ed-x" type="button">Close</button></div>' +
+      '<div class="ed-tabs" role="tablist" aria-label="Exam">' + cs.map(function (c) {
+        var col = (RINGC[c.hue] || RINGC.c1)[0], d = new Date(c.exam.at).toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' });
+        return '<button type="button" role="tab" data-ed="' + c.id + '" aria-selected="' + (c === cur) + '"><i style="background:' + col + '"></i><b>' + c.code + '</b><small>' + d + '</small></button>'; }).join('') + '</div>' +
+      '<div class="ed-body" role="tabpanel">' + edPanel(cur) + '</div>';
+    m.m.querySelector('#ed-x').addEventListener('click', m.close);
+    m.m.querySelectorAll('[data-ed]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); cur = CBY[b.getAttribute('data-ed')]; paint(); var t = m.m.querySelector('[data-ed="' + cur.id + '"]'); if (t) t.focus(); }); });
+    m.m.querySelectorAll('[data-pack]').forEach(function (x) { x.addEventListener('change', function () {
+      G.pack = G.pack || {}; var p = G.pack[cur.id] = G.pack[cur.id] || {}; p[x.getAttribute('data-pack')] = x.checked; save(); if (x.checked) { Snd.tap(); buzz(8); } }); });
+    var fs = m.m.querySelector('[data-edfs]'); if (fs) fs.addEventListener('click', function () { Snd.tap(); showFormulaOf(cur); });
+    var ad = m.m.querySelector('[data-edaid]'); if (ad) ad.addEventListener('click', function () { Snd.tap(); m.close(); showHome(cur); setTimeout(function () { var b = document.querySelector('[data-act="aid"]'); if (b) b.click(); }, 60); });
+  }
+  paint();
+  m.m.querySelector('#ed-x').focus();
 }
 /* your own aid sheet: the same content as the printable page, reflowed for the screen */
 function aidActs(A) {

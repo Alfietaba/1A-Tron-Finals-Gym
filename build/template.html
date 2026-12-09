@@ -1047,6 +1047,44 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 @keyframes tt-drip { to { stroke-dashoffset: 0; } }
 @keyframes tt-pop { from { transform: translate(-50%, -50%) scale(.3) rotate(-8deg); opacity: 0; } }
 @keyframes tt-out { to { opacity: 0; transform: translateY(40px); } }
+/* Exam day: what's given and what to bring */
+.hl-more { display: block; margin-top: .25rem; font-weight: 600; color: var(--brand); }
+.ed-modal { max-width: 46rem; }
+.ed-tabs { display: flex; gap: .4rem; overflow-x: auto; padding: .15rem .1rem .5rem; margin: .2rem 0 .6rem; scrollbar-width: none; }
+.ed-tabs button { all: unset; cursor: pointer; display: grid; grid-template-columns: auto 1fr; column-gap: .45rem; align-items: center; padding: .5rem .8rem; border-radius: .8rem;
+  background: var(--surface-2); min-width: 7.2rem; flex: 0 0 auto; }
+.ed-tabs button i { grid-row: span 2; width: .65rem; height: .65rem; border-radius: 50%; }
+.ed-tabs button b { font-size: .92rem; }
+.ed-tabs button small { color: var(--muted); font-size: .76rem; }
+.ed-tabs button[aria-selected="true"] { background: var(--ink); color: var(--surface); }
+.ed-tabs button[aria-selected="true"] small { color: inherit; opacity: .75; }
+.ed-tabs button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.ed-when { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .8rem 1rem; border-radius: 1rem; background: var(--surface-2); margin-bottom: .7rem; }
+.ed-when b { display: block; font-family: var(--font-display); font-size: 1.25rem; }
+.ed-when span { color: var(--muted); font-size: .9rem; }
+.ed-cd { flex: 0 0 auto; font-weight: 700; font-size: .85rem !important; color: var(--brand) !important; background: var(--brand-soft); border-radius: 99px; padding: .25rem .7rem; }
+.ed-cd.soon { color: #fff !important; background: #e5484d; }
+.ed-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-bottom: .6rem; }
+.ed-card { border-radius: 1rem; padding: .8rem .9rem; background: var(--surface-2); margin-bottom: .6rem; }
+.ed-grid .ed-card { margin-bottom: 0; }
+.ed-card h4 { display: flex; align-items: center; gap: .4rem; margin: 0 0 .45rem; font-size: .95rem; }
+.ed-ic { width: 1.05rem; height: 1.05rem; flex: 0 0 auto; }
+.ed-give h4 { color: #13a06c; } .ed-bring h4 { color: var(--brand); } .ed-no h4 { color: #e5484d; }
+.ed-card ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .3rem; font-size: .88rem; line-height: 1.4; }
+.ed-pack { list-style: none; padding-left: 0 !important; }
+.ed-pack label { display: grid; grid-template-columns: 1.1rem 1fr; gap: .45rem; align-items: start; cursor: pointer; }
+.ed-pack input { width: 1.05rem; height: 1.05rem; margin: .1rem 0 0; accent-color: var(--brand); }
+.ed-pack input:checked + span { text-decoration: line-through; color: var(--muted); }
+.ed-hint { margin: .5rem 0 0; font-size: .75rem; color: var(--muted); }
+.ed-btn { all: unset; cursor: pointer; display: inline-block; margin-top: .55rem; font-size: .82rem; font-weight: 600; color: var(--brand); }
+.ed-btn:hover, .ed-btn:focus-visible { text-decoration: underline; }
+.ed-links { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .2rem 0 .4rem; }
+.ed-links h4 { width: 100%; margin: 0 0 .1rem; font-size: .85rem; color: var(--muted); }
+.ed-links a { font-size: .82rem; padding: .3rem .65rem; border-radius: 99px; background: var(--surface-2); color: var(--ink); text-decoration: none; }
+.ed-links a:hover { background: var(--brand-soft); }
+.ed-src { margin: .5rem 0 0; font-size: .75rem; color: var(--muted); }
+.btn.edb .bl { display: inline-flex; align-items: center; gap: .4rem; }
+@media (max-width: 44rem) { .ed-grid { grid-template-columns: 1fr; } .ed-when b { font-size: 1.1rem; } }
 /* the Christmas gift items: flies round the poop hat, a toot, stink lines, a swaying sheet of toilet paper */
 .bs-x.gift { color: #c2410c; font-weight: 700; }
 .bd .bd-fly { animation: bd-buzz 2.2s linear infinite; }

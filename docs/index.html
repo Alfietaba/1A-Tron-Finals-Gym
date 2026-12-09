@@ -1056,6 +1056,44 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 @keyframes tt-drip { to { stroke-dashoffset: 0; } }
 @keyframes tt-pop { from { transform: translate(-50%, -50%) scale(.3) rotate(-8deg); opacity: 0; } }
 @keyframes tt-out { to { opacity: 0; transform: translateY(40px); } }
+/* Exam day: what's given and what to bring */
+.hl-more { display: block; margin-top: .25rem; font-weight: 600; color: var(--brand); }
+.ed-modal { max-width: 46rem; }
+.ed-tabs { display: flex; gap: .4rem; overflow-x: auto; padding: .15rem .1rem .5rem; margin: .2rem 0 .6rem; scrollbar-width: none; }
+.ed-tabs button { all: unset; cursor: pointer; display: grid; grid-template-columns: auto 1fr; column-gap: .45rem; align-items: center; padding: .5rem .8rem; border-radius: .8rem;
+  background: var(--surface-2); min-width: 7.2rem; flex: 0 0 auto; }
+.ed-tabs button i { grid-row: span 2; width: .65rem; height: .65rem; border-radius: 50%; }
+.ed-tabs button b { font-size: .92rem; }
+.ed-tabs button small { color: var(--muted); font-size: .76rem; }
+.ed-tabs button[aria-selected="true"] { background: var(--ink); color: var(--surface); }
+.ed-tabs button[aria-selected="true"] small { color: inherit; opacity: .75; }
+.ed-tabs button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.ed-when { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .8rem 1rem; border-radius: 1rem; background: var(--surface-2); margin-bottom: .7rem; }
+.ed-when b { display: block; font-family: var(--font-display); font-size: 1.25rem; }
+.ed-when span { color: var(--muted); font-size: .9rem; }
+.ed-cd { flex: 0 0 auto; font-weight: 700; font-size: .85rem !important; color: var(--brand) !important; background: var(--brand-soft); border-radius: 99px; padding: .25rem .7rem; }
+.ed-cd.soon { color: #fff !important; background: #e5484d; }
+.ed-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-bottom: .6rem; }
+.ed-card { border-radius: 1rem; padding: .8rem .9rem; background: var(--surface-2); margin-bottom: .6rem; }
+.ed-grid .ed-card { margin-bottom: 0; }
+.ed-card h4 { display: flex; align-items: center; gap: .4rem; margin: 0 0 .45rem; font-size: .95rem; }
+.ed-ic { width: 1.05rem; height: 1.05rem; flex: 0 0 auto; }
+.ed-give h4 { color: #13a06c; } .ed-bring h4 { color: var(--brand); } .ed-no h4 { color: #e5484d; }
+.ed-card ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .3rem; font-size: .88rem; line-height: 1.4; }
+.ed-pack { list-style: none; padding-left: 0 !important; }
+.ed-pack label { display: grid; grid-template-columns: 1.1rem 1fr; gap: .45rem; align-items: start; cursor: pointer; }
+.ed-pack input { width: 1.05rem; height: 1.05rem; margin: .1rem 0 0; accent-color: var(--brand); }
+.ed-pack input:checked + span { text-decoration: line-through; color: var(--muted); }
+.ed-hint { margin: .5rem 0 0; font-size: .75rem; color: var(--muted); }
+.ed-btn { all: unset; cursor: pointer; display: inline-block; margin-top: .55rem; font-size: .82rem; font-weight: 600; color: var(--brand); }
+.ed-btn:hover, .ed-btn:focus-visible { text-decoration: underline; }
+.ed-links { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .2rem 0 .4rem; }
+.ed-links h4 { width: 100%; margin: 0 0 .1rem; font-size: .85rem; color: var(--muted); }
+.ed-links a { font-size: .82rem; padding: .3rem .65rem; border-radius: 99px; background: var(--surface-2); color: var(--ink); text-decoration: none; }
+.ed-links a:hover { background: var(--brand-soft); }
+.ed-src { margin: .5rem 0 0; font-size: .75rem; color: var(--muted); }
+.btn.edb .bl { display: inline-flex; align-items: center; gap: .4rem; }
+@media (max-width: 44rem) { .ed-grid { grid-template-columns: 1fr; } .ed-when b { font-size: 1.1rem; } }
 /* the Christmas gift items: flies round the poop hat, a toot, stink lines, a swaying sheet of toilet paper */
 .bs-x.gift { color: #c2410c; font-weight: 700; }
 .bd .bd-fly { animation: bd-buzz 2.2s linear infinite; }
@@ -11501,6 +11539,39 @@ num('tu8-4b', 'k16', 'Evaluate #lim{x → ∞} (1 + e<sup>x</sup>)<sup>1/x</sup>
 TUT('math116', T, Q);
 })();
 
+/* MATH 116 Tutorial 10 (Dec 2 to 8): FTC part 2, substitution and integration by parts. Solutions posted Dec 9. */
+TUT('math116', null, [
+num('t10-1a', 'k19', 'Find #frac{d}{dx} ∫<sub>0</sub><sup>1 + 3x</sup> e<sup>t²</sup> dt.', '3*e^((1+3x)^2)',
+  'FTC part 1 with the chain rule: put the upper limit into the integrand, then multiply by its derivative.',
+  'If F(x) = ∫<sub>0</sub><sup>x</sup> e<sup>t²</sup> dt, then F′(x) = e<sup>x²</sup>, and the derivative is F′(1 + 3x)·3 = 3e<sup>(1 + 3x)²</sup>. You never need an antiderivative of e<sup>t²</sup> (it has none in elementary functions).', null, null, { kind: 'expr', pts: [-0.6, -0.2, 0, 0.2] }),
+num('t10-1b', 'k19', 'Find #frac{d}{dx} ∫<sub>x²</sub><sup>2x</sup> #frac{1}{1 + t³} dt.', '2/(1+8x^3) - 2x/(1+x^6)',
+  'Both limits move: f(upper)·(upper)′ − f(lower)·(lower)′.',
+  '#frac{1}{1 + (2x)³}·2 − #frac{1}{1 + (x²)³}·2x = #frac{2}{1 + 8x³} − #frac{2x}{1 + x⁶}.', null, null, { kind: 'expr', pts: [0.3, 0.8, 1.5, 2.2] }),
+num('t10-2a', 'k21', 'Find the antiderivative F(x) of x⁴ ln(x) with F(1) = 0.', 'x^5*ln(x)/5 - x^5/25 + 1/25',
+  'Integration by parts with u = ln x (it gets simpler when differentiated) and dv = x⁴ dx.',
+  'du = dx/x and v = x⁵/5, so ∫x⁴ ln x dx = (x⁵/5) ln x − ∫(x⁵/5)(1/x) dx = (x⁵/5) ln x − x⁵/25 + C. F(1) = 0 − 1/25 + C = 0 gives C = 1/25.', null, null, { kind: 'expr', pts: [0.5, 1.3, 2, 2.7] }),
+num('t10-2b', 'k20', 'Evaluate ∫<sub>0</sub><sup>1</sup> #frac{x³}{(1 + x⁴)²} dx.', '1/8',
+  'Let u = 1 + x⁴, and change the limits too.',
+  'du = 4x³ dx, and the limits become u = 1 to u = 2. The integral is (1/4)∫<sub>1</sub><sup>2</sup> u<sup>−2</sup> du = (1/4)[−1/u] from 1 to 2 = (1/4)(−1/2 + 1) = 1/8.'),
+num('t10-2c', 'k21', 'Find the antiderivative F(x) of arccos(x) with F(0) = 0.', 'x*arccos(x) - sqrt(1-x^2) + 1',
+  'Integration by parts with u = arccos x and dv = dx, then a substitution for what is left.',
+  'du = −dx/√(1 − x²) and v = x, so ∫arccos x dx = x arccos x + ∫x/√(1 − x²) dx. With w = 1 − x², that integral is −√(1 − x²). So F = x arccos x − √(1 − x²) + C, and F(0) = −1 + C = 0 gives C = 1.', null, null, { kind: 'expr', pts: [-0.8, -0.3, 0.2, 0.7] }),
+num('t10-2d', 'k20', 'Evaluate ∫<sub>e</sub><sup>e<sup>e</sup></sup> #frac{ln(ln x)}{x ln x} dx.', '1/2',
+  'Let u = ln(ln x). What is du?',
+  'du = #frac{1}{ln x}·#frac{1}{x} dx, exactly the rest of the integrand. The limits: x = e gives u = ln 1 = 0, and x = e<sup>e</sup> gives u = ln e = 1. So the integral is ∫<sub>0</sub><sup>1</sup> u du = 1/2.'),
+num('t10-2e', 'k21', 'Evaluate ∫<sub>0</sub><sup>π²</sup> cos(√x) dx.', '-4',
+  'Substitute w = √x (so x = w² and dx = 2w dw), then integrate by parts.',
+  'The limits become 0 to π, and the integral is ∫<sub>0</sub><sup>π</sup> 2w cos w dw = 2[w sin w + cos w] from 0 to π = 2[(0 − 1) − (0 + 1)] = −4.'),
+multi('t10-3', 'k21', 'Let f(x) = xe<sup>−x</sup> and let A(t) = ∫<sub>0</sub><sup>t</sup> xe<sup>−x</sup> dx be the area under it from 0 to t.', [
+  { ask: 'Evaluate A(2).', ans: '1 - 3e^(-2)',
+    hint: 'By parts: u = x, dv = e<sup>−x</sup> dx gives ∫xe<sup>−x</sup> dx = −xe<sup>−x</sup> − e<sup>−x</sup> + C.',
+    why: 'A(t) = [−xe<sup>−x</sup> − e<sup>−x</sup>] from 0 to t = 1 − te<sup>−t</sup> − e<sup>−t</sup>, so A(2) = 1 − 2e<sup>−2</sup> − e<sup>−2</sup> = 1 − 3e<sup>−2</sup> ≈ 0.594.' },
+  { ask: 'What is the limit of A(t) as t → ∞?', ans: '1',
+    hint: 'te<sup>−t</sup> → 0 and e<sup>−t</sup> → 0.',
+    why: 'A(t) → 1 − 0 − 0 = 1. The region under xe<sup>−x</sup> on [0, ∞) is infinitely long but has finite area 1: an improper integral, which MATH 118 picks up.' }
+])
+]);
+
 /* MTE 100 for the final:
    - every question from the Fall 2025 final quiz (Quiz 2), made markable (topic fq);
    - the Fall 2026 final review session, slide by slide: every content slide has questions on everything on it, tagged
@@ -12938,6 +13009,63 @@ PAST('mte121', 1303186, [
   { title: 'Old midterm', items: [
     ['Fall 2024 midterm', 6719179], ['Solution: question 2', 6748508], ['Solution: question 3', 6748509], ['Solution: question 4', 6748510]] }
 ]);
+
+/* What each final gives you and what you may bring, from the course's own LEARN announcements and exam files.
+   EXAMDAY(courseId, ou, info): info.when, give, bring, no, format, tips are lists of short lines (HTML allowed);
+   links are [label, topicId] pairs for LEARN files; src says where it came from. Exams that are over drop off. */
+function EXAMDAY(courseId, ou, d) {
+  var c = COURSES.filter(function (x) { return x.id === courseId; })[0];
+  if (!c) return;
+  d.links = (d.links || []).map(function (l) { return { label: l[0], url: l[1] ? 'https://learn.uwaterloo.ca/d2l/le/content/' + ou + '/viewContent/' + l[1] + '/View' : 'https://learn.uwaterloo.ca/d2l/home/' + ou }; });
+  c.examDay = d;
+}
+
+EXAMDAY('math115', 1288843, {
+  when: '9:00 to 11:30 AM', mins: 150,
+  give: ['The MATH 115 formula sheet, printed with the exam', 'The exam paper, with your name already on it'],
+  bring: ['Your WatCard', 'Pens or pencils, and an eraser'],
+  no: ['A calculator: the formula sheet is the only aid', 'Notes or your own sheet', 'Your phone or a smartwatch'],
+  format: ['About 15 multiple choice and about 9 long answer questions', 'Sections 1.1 to 8.5, but not the optional 1.8, 6.4 and 6.5', 'Heavily weighted to after the midterm: 4.1 onwards'],
+  tips: ['Assigned seating: look up your seat on Odyssey and sit exactly there, because the papers are printed with names', 'Write a sample final under exam conditions before opening its solutions'],
+  formula: true,
+  links: [['Formula sheet', 6789928], ['Sample Final 1', 6789930], ['Sample Final 2', 6789933], ['Announcement: MATH 115 Final Exam (Nov 27)', 0]],
+  src: 'MATH 115 Final Exam announcement, Nov 27'
+});
+
+EXAMDAY('mte121', 1303186, {
+  when: '9:00 AM',
+  give: ['A VEX reference sheet (the VEX functions), included with the exam'],
+  bring: ['Your own reference sheet: one 8.5 × 11" page, both sides', 'Your WatCard', 'Pens and pencils'],
+  no: ['The VEX functions on your sheet: they\'re already given, so use the space for C++', 'Any other notes or aids (only the sheet was announced)', 'Your phone or a smartwatch'],
+  format: ['Written code, like the past finals in Old Exams: short answers, output traces, then full programs (functions, files, arrays, classes, pointers, VEX)'],
+  tips: ['Look up your seat on Odyssey (linked in the Final Exam folder)', 'Final exam help session: Fri Dec 11, 1 to 4 PM, WEEF Lab'],
+  links: [['VEX functions (given on the exam)', 6782687], ['Your seat on Odyssey', 6800568], ['Fall 2018 final, worked in class', 6806722], ['Announcement: Final Exam Reference Sheet (Nov 20)', 0]],
+  src: 'MTE 121 Final Exam Reference Sheet announcement, Nov 20, and the Final Exam folder'
+});
+
+EXAMDAY('math116', 1288801, {
+  when: '9:00 to 11:30 AM', mins: 150,
+  give: ['The MATH 116 formula sheet (don\'t bring your own)'],
+  bring: ['Your WatCard', 'Something to write with, and an eraser'],
+  no: ['Calculators: the exam is built without one', 'Your own formula sheet', 'Writing on the formula sheet or exam before it starts (they\'ll take it away)', 'Your phone or a smartwatch'],
+  format: ['Multiple choice and long answer, like the practice finals', 'Any part of the course, but very heavily weighted to after the midterm', 'Includes average value, areas between curves, volumes of revolution and work, which have no tutorial: see Practice Set 11'],
+  tips: ['Check your room and seat on Odyssey', 'TA review session: Fri Dec 11, 11 AM to 1 PM, RCH 101', 'Write a practice final in 2 h 30 min before opening its solutions'],
+  formula: true,
+  links: [['Final exam formula sheet', 6611648], ['Final exam information', 6611649], ['Practice Final 1', 6611784], ['Announcement: MATH 116 Final Exam Information (Nov 24)', 0]],
+  src: 'MATH 116 Final Exam Information announcement, Nov 24, and the midterm checklist'
+});
+
+EXAMDAY('che102', 1293016, {
+  when: '9:00 to 11:30 AM', mins: 150,
+  give: ['Data pages: conversion factors, constants (R, F, Avogadro, Boltzmann) and an equation sheet covering gases, kinetics, vapour pressure, solutions and colligative properties, equilibrium, and electrochemistry (Nernst)', 'A periodic table', 'Three things at your seat: Parts A and B (multiple choice), the Part C answer booklet, and a multiple choice answer sheet'],
+  bring: ['Any calculator that can\'t communicate with other devices', 'One 8.5 × 11" sheet, handwritten or typed on both sides', 'Your WatCard', 'Pens or pencils: fill the answer sheet circles in completely'],
+  no: ['A calculator that can connect to anything, or your phone', 'More than one sheet of notes'],
+  format: ['Part A: 20 concept questions, 2 points each (40)', 'Part B: 7 numerical multiple choice, 5 points each (35)', 'Part C: 3 free response problems (25)', 'No penalty for wrong answers, so answer everything', 'Focused on after the midterm. Not tested: osmotic pressure and K<sub>sp</sub>'],
+  tips: ['Seats go up on Odyssey on Dec 9; most of you write in the PAC (seat numbers are on signs at the front)', 'On the answer sheet: fill in your exam version (A to D), name and student ID', 'Hand in only the answer sheet and Part C: put every Part A and B answer on the answer sheet'],
+  aid: true,
+  links: [['Fall 2026 exam format', 6793587], ['Fall 2026 exam cover pages (the data pages)', 6793588], ['Fall 2025 final', 6793595], ['Announcement: Final Exam Information (Nov 30)', 0]],
+  src: 'CHE 102 Final Exam Information announcement, Nov 30, and the Fall 2026 exam cover pages'
+});
 
 /* ============================================================
    QUESTION GENERATORS (infinite mode): fresh numbers every time
@@ -18723,7 +18851,7 @@ function showGym() {
     '</section>' +
     '<section class="hl-tiles">' +
       '<button type="button" class="hl-card hl-tile hl-tap" id="st-open" aria-label="Streak: ' + G.streak + ' days. Open your study calendar"><span class="hl-tag fl">' + flame() + 'Streak<span class="hl-chev" aria-hidden="true">›</span></span><div class="hl-n">' + G.streak + '<small> day' + (G.streak === 1 ? '' : 's') + '</small></div><p class="hl-s">Study streak. Perfect days in a row: ' + ps + '. Tap for your calendar.</p></button>' +
-      '<div class="hl-card hl-tile"><span class="hl-tag nx">' + calIcon() + 'Next exam</span>' + (next ? '<div class="hl-n">' + Math.max(0, daysTo(next)) + '<small> day' + (daysTo(next) === 1 ? '' : 's') + '</small></div><p class="hl-s">' + next.code + ' ' + (next.exam.name || 'exam').toLowerCase() + ', ' + next.exam.label + '.</p>' : '<div class="hl-n">–</div><p class="hl-s">No exams ahead.</p>') + '</div>' +
+      (next ? '<button type="button" class="hl-card hl-tile hl-tap" id="ed-open" aria-label="Next exam: ' + next.code + ' in ' + Math.max(0, daysTo(next)) + ' days. Open exam day: what is given and what to bring">' : '<div class="hl-card hl-tile">') + '<span class="hl-tag nx">' + calIcon() + 'Next exam' + (next ? '<span class="hl-chev" aria-hidden="true">›</span>' : '') + '</span>' + (next ? '<div class="hl-n">' + Math.max(0, daysTo(next)) + '<small> day' + (daysTo(next) === 1 ? '' : 's') + '</small></div><p class="hl-s">' + next.code + ' ' + (next.exam.name || 'exam').toLowerCase() + ', ' + next.exam.label + '. <span class="hl-more">What to bring</span></p></button>' : '<div class="hl-n">–</div><p class="hl-s">No exams ahead.</p></div>') +
       lbCardHTML() +
     '</section>' +
     birdCardHTML() +
@@ -18762,6 +18890,7 @@ function showGym() {
   ['lt-open', 'lt-foot'].forEach(function (id) { document.getElementById(id).addEventListener('click', function () { Snd.tap(); showLatent(); }); });
   songBind();
   var sto = document.getElementById('st-open'); if (sto) sto.addEventListener('click', function () { Snd.tap(); showCalendar(); });
+  var edo = document.getElementById('ed-open'); if (edo) edo.addEventListener('click', function () { Snd.tap(); showExamDay(); });
   latentMaybe();
   window.scrollTo(0, 0);
 }
@@ -18799,6 +18928,7 @@ function showHome(c) {
       '<button class="btn big inf" type="button" data-act="inf"><span class="bl">' + infIcon() + 'Infinite mode</span><small>' + (rec.st || rec.lv ? 'best streak ' + rec.st + (rec.lv ? ' · 3-lives best ' + rec.lv : '') : 'endless or 3 lives') + '</small></button>' +
       (CUR.TBY.tw ? '<button class="btn ghost big warm" type="button" data-act="warm"><span>Pre-exam warm-up</span><small class="muted">Easy basics, in your head · no XP</small></button>' : '') +
       (missed.length ? '<button class="btn ghost big fix" type="button" data-act="fix"><span>Fix my mistakes</span><small class="muted">' + missed.length + ' missed last time</small></button>' : '') +
+      (CUR.examDay && daysTo(CUR) >= 0 ? '<button class="btn ghost big edb" type="button" data-act="examday"><span class="bl">' + edIcon('bring') + 'Exam day</span><small class="muted">What\'s given, what you can bring, ' + esc(CUR.exam.label) + '</small></button>' : '') +
       '<div class="cta2' + (CUR.formula ? '' : ' one') + '"><button class="btn ghost" type="button" data-act="mock">Mock exam<small class="muted">' + mockSub + '</small></button>' +
       (CUR.formula ? '<button class="btn ghost" type="button" data-act="formula">Formula sheet<small class="muted">' + (CUR.formula.sub || (CUR.formula.kind === 'img' ? 'The real sheet, ' + CUR.formula.pages.length + ' page' + (CUR.formula.pages.length > 1 ? 's' : '') : 'What you get on the exam')) + '</small></button>' : '') +
       (CUR.progs ? '<button class="btn ghost aidb codeb" type="button" data-act="code"><span class="bl">' + codeIcon() + 'Write the code</span><small class="muted">' + CUR.progs.length + ' full programs like the real exam, ' + (codeHasClaude() ? 'marked by Claude' : 'with a rubric and model solution') + codeBestNote() + '</small></button>' : '') +
@@ -18827,6 +18957,7 @@ function showHome(c) {
   var fx = app.querySelector('[data-act="fix"]');
   if (fx) fx.addEventListener('click', function () { Snd.tap(); startRun(spread(shuffle(missed)).slice(0, 10).map(function (q) { return q.id; }), 'fix'); });
   var fb = app.querySelector('[data-act="formula"]'); if (fb) fb.addEventListener('click', showFormula);
+  var eb = app.querySelector('[data-act="examday"]'); if (eb) eb.addEventListener('click', function () { Snd.tap(); showExamDay(CUR.id); });
   var ab = app.querySelector('[data-act="aid"]'); if (ab) ab.addEventListener('click', function () { Snd.tap(); showAid(); });
   var cwb = app.querySelector('[data-act="code"]'); if (cwb) cwb.addEventListener('click', function () { Snd.tap(); showCodeList(); });
   var rs = app.querySelector('[data-act="reset"]');
@@ -18880,13 +19011,62 @@ function bindFormulaSearch(root) {
 }
 function bindZoom(root) { root.querySelectorAll('.sheet').forEach(function (s) { s.addEventListener('click', function () { s.classList.toggle('zoom'); }); }); bindFormulaSearch(root); }
 /* full-screen view, used from the course page */
-function showFormula() {
-  var F = CUR.formula;
+function showFormula() { showFormulaOf(CUR); }
+function showFormulaOf(c) {
+  var F = c.formula;
   var html = '<div class="mhead"><div><h3>' + F.title + '</h3>' + (F.note ? '<p class="sheet-note">' + F.note + '</p>' : '') + '</div><button class="btn ghost" id="f-x" type="button">Close</button></div>' + formulaBody(F);
   var m = overlay(html, 'wide fs-modal');
   m.m.querySelector('#f-x').addEventListener('click', m.close);
   bindZoom(m.m);
   m.m.querySelector('#f-x').focus();
+}
+/* ---------- EXAM DAY: what each final gives you and what you can bring (data/examday.js) ---------- */
+function edIcon(k) {
+  var p = { give: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5', bring: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2', no: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8',
+    format: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', tips: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.01' }[k];
+  return '<svg class="ed-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="' + p + '"/></svg>';
+}
+function edCourses() {   /* finals still ahead, soonest first */
+  return COURSES.filter(function (c) { return c.examDay && c.exam && daysTo(c) >= 0; }).sort(function (a, b) { return new Date(a.exam.at) - new Date(b.exam.at); });
+}
+function edWhen(c) {
+  var d = daysTo(c), day = new Date(c.exam.at).toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' });
+  return '<div class="ed-when"><div><b>' + day + '</b><span>' + c.examDay.when + (c.examDay.mins ? ' · ' + Math.floor(c.examDay.mins / 60) + ' h ' + (c.examDay.mins % 60 ? c.examDay.mins % 60 + ' min' : '') : '') + '</span></div>' +
+    '<span class="ed-cd' + (d <= 1 ? ' soon' : '') + '">' + (d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : 'In ' + d + ' days') + '</span></div>';
+}
+function edPanel(c) {
+  var E = c.examDay, packed = (G.pack || {})[c.id] || {};
+  var list = function (xs) { return '<ul>' + xs.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; };
+  var card = function (k, title, body, extra) { return '<section class="ed-card ed-' + k + '"><h4>' + edIcon(k) + title + '</h4>' + body + (extra || '') + '</section>'; };
+  var bring = '<ul class="ed-pack">' + E.bring.map(function (x, i) {
+    return '<li><label><input type="checkbox" data-pack="' + i + '"' + (packed[i] ? ' checked' : '') + '><span>' + x + '</span></label></li>'; }).join('') + '</ul>';
+  var extraGive = (E.formula && c.formula ? '<button type="button" class="ed-btn" data-edfs="' + c.id + '">Practise with the typed formula sheet</button>' : '') +
+    (E.aid && c.aid ? '<button type="button" class="ed-btn" data-edaid="' + c.id + '">Build your sheet from the gym\'s ' + esc(c.aid.title.toLowerCase()) + '</button>' : '');
+  return edWhen(c) +
+    '<div class="ed-grid">' + card('give', 'Given to you', list(E.give), extraGive) + card('bring', 'Bring', bring, '<p class="ed-hint">Tick things off as you pack.</p>') + card('no', 'Not allowed', list(E.no)) + '</div>' +
+    card('format', 'The exam', list(E.format)) + card('tips', 'Before you go', list(E.tips)) +
+    '<div class="ed-links"><h4>On LEARN</h4>' + E.links.map(function (l) { return '<a href="' + l.url + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }).join('') + '</div>' +
+    '<p class="ed-src">From the ' + esc(E.src) + '. Check LEARN for any later changes.</p>';
+}
+function showExamDay(cid) {
+  var cs = edCourses(); if (!cs.length) return;
+  var cur = cs.filter(function (c) { return c.id === cid; })[0] || cs[0];
+  var m = overlay('', 'wide ed-modal');
+  function paint() {
+    m.m.innerHTML = '<div class="mhead"><div><p class="eyebrow">Exam day</p><h3>What\'s given and what you can bring</h3></div><button class="btn ghost" id="ed-x" type="button">Close</button></div>' +
+      '<div class="ed-tabs" role="tablist" aria-label="Exam">' + cs.map(function (c) {
+        var col = (RINGC[c.hue] || RINGC.c1)[0], d = new Date(c.exam.at).toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' });
+        return '<button type="button" role="tab" data-ed="' + c.id + '" aria-selected="' + (c === cur) + '"><i style="background:' + col + '"></i><b>' + c.code + '</b><small>' + d + '</small></button>'; }).join('') + '</div>' +
+      '<div class="ed-body" role="tabpanel">' + edPanel(cur) + '</div>';
+    m.m.querySelector('#ed-x').addEventListener('click', m.close);
+    m.m.querySelectorAll('[data-ed]').forEach(function (b) { b.addEventListener('click', function () { Snd.tap(); cur = CBY[b.getAttribute('data-ed')]; paint(); var t = m.m.querySelector('[data-ed="' + cur.id + '"]'); if (t) t.focus(); }); });
+    m.m.querySelectorAll('[data-pack]').forEach(function (x) { x.addEventListener('change', function () {
+      G.pack = G.pack || {}; var p = G.pack[cur.id] = G.pack[cur.id] || {}; p[x.getAttribute('data-pack')] = x.checked; save(); if (x.checked) { Snd.tap(); buzz(8); } }); });
+    var fs = m.m.querySelector('[data-edfs]'); if (fs) fs.addEventListener('click', function () { Snd.tap(); showFormulaOf(cur); });
+    var ad = m.m.querySelector('[data-edaid]'); if (ad) ad.addEventListener('click', function () { Snd.tap(); m.close(); showHome(cur); setTimeout(function () { var b = document.querySelector('[data-act="aid"]'); if (b) b.click(); }, 60); });
+  }
+  paint();
+  m.m.querySelector('#ed-x').focus();
 }
 /* your own aid sheet: the same content as the printable page, reflowed for the screen */
 function aidActs(A) {
