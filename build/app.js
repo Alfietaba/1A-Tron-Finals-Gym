@@ -477,13 +477,13 @@ function bankSync() {
   store(GKEY, G);
 }
 function warmBankHTML() {
-  var warm = CUR.TBY.tw ? '<button class="btn ghost big warm" type="button" data-act="warm"><span>Pre-exam warm-up</span><small class="muted">Easy basics, in your head · no XP</small></button>' : '';
+  var warm = CUR.TBY.tw ? '<button class="btn ghost big warm" type="button" data-act="warm"><span><span class="nw">Pre-exam</span> <span class="nw">warm-up</span></span><small class="muted">Easy basics, in your head · no XP</small></button>' : '';
   var all = bankQ();
   if (!all.length) return warm;
   var nx = all[bankAt()], exams = [];
   all.forEach(function (q) { if (exams.indexOf(q.bank) < 0) exams.push(q.bank); });
   var bank = '<button class="btn ghost big bankb" type="button" data-act="bank"><span class="bl">' + bankIcon() + 'EngSoc exam bank</span>' +
-    '<small class="muted">' + all.length + ' real questions from the ' + exams.join(' and ') + ' · next up ' + esc(nx.bq || 'Q1') + (exams.length > 1 ? ' (' + esc(nx.bank) + ')' : '') + '</small></button>';
+    '<small class="muted">' + all.length + ' real questions' + (exams.length > 1 ? ', ' + exams.length + ' exams' : '') + ' · next up ' + esc(nx.bq || 'Q1') + '</small></button>';
   return warm ? '<div class="wb-pair">' + warm + bank + '</div>' : bank;
 }
 function bankIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5 12 5l8 4.5"/><path d="M6 10v7M10 10v7M14 10v7M18 10v7"/><path d="M4 19.5h16"/></svg>'; }

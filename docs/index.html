@@ -1522,14 +1522,16 @@ h2 { font-weight: 700; letter-spacing: -.01em; }
 .btn.warm span { white-space: nowrap; text-align: left; flex: none; }
 .btn.warm small { text-align: right; min-width: 0; }
 /* the EngSoc exam bank button sits beside the pre-exam warm-up */
-.wb-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
-.wb-pair .btn.big { flex-direction: column; align-items: flex-start; justify-content: center; gap: .15rem; text-align: left; }
+.cta { grid-template-columns: minmax(0, 1fr); }   /* no button may push the column wider than its grid track */
+.wb-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .7rem; }
+.wb-pair .btn.big { min-width: 0; flex-direction: column; align-items: flex-start; justify-content: center; gap: .15rem; text-align: left; font-size: 1rem; padding: .9rem 1rem; }
+.wb-pair .btn.warm span, .wb-pair .btn.bankb .bl { white-space: normal; min-width: 0; }
+.btn.warm .nw, .wb-pair .btn.warm .nw { white-space: nowrap; }
 .wb-pair .btn.big small { text-align: left; }
 .btn.bankb { border-color: var(--c4); box-shadow: 0 4px 0 color-mix(in srgb, var(--c4) 22%, transparent); }
 .btn.bankb .bl { display: inline-flex; align-items: center; gap: .4rem; color: var(--c4); white-space: nowrap; }
 .btn.bankb .bl svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; flex: none; }
 .tag.bank { background: color-mix(in srgb, var(--c4) 14%, var(--surface)); color: var(--c4); font-weight: 600; }
-@media (max-width: 26rem) { .wb-pair .btn.big { font-size: 1rem; padding: .9rem 1rem; } }
 .hl-li .tgl.sw { flex: none; }
 .hl-li > span { min-width: 0; }
 /* ---------- Song for a treat: envelope, cookie, backflip and splashdown ---------- */
@@ -18777,13 +18779,13 @@ function bankSync() {
   store(GKEY, G);
 }
 function warmBankHTML() {
-  var warm = CUR.TBY.tw ? '<button class="btn ghost big warm" type="button" data-act="warm"><span>Pre-exam warm-up</span><small class="muted">Easy basics, in your head · no XP</small></button>' : '';
+  var warm = CUR.TBY.tw ? '<button class="btn ghost big warm" type="button" data-act="warm"><span><span class="nw">Pre-exam</span> <span class="nw">warm-up</span></span><small class="muted">Easy basics, in your head · no XP</small></button>' : '';
   var all = bankQ();
   if (!all.length) return warm;
   var nx = all[bankAt()], exams = [];
   all.forEach(function (q) { if (exams.indexOf(q.bank) < 0) exams.push(q.bank); });
   var bank = '<button class="btn ghost big bankb" type="button" data-act="bank"><span class="bl">' + bankIcon() + 'EngSoc exam bank</span>' +
-    '<small class="muted">' + all.length + ' real questions from the ' + exams.join(' and ') + ' · next up ' + esc(nx.bq || 'Q1') + (exams.length > 1 ? ' (' + esc(nx.bank) + ')' : '') + '</small></button>';
+    '<small class="muted">' + all.length + ' real questions' + (exams.length > 1 ? ', ' + exams.length + ' exams' : '') + ' · next up ' + esc(nx.bq || 'Q1') + '</small></button>';
   return warm ? '<div class="wb-pair">' + warm + bank + '</div>' : bank;
 }
 function bankIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5 12 5l8 4.5"/><path d="M6 10v7M10 10v7M14 10v7M18 10v7"/><path d="M4 19.5h16"/></svg>'; }
