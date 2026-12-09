@@ -21,9 +21,10 @@ const course = COURSES[0];
 /* extra files (e.g. data/tut/mte121-vex.js) add problems to the course; check them as if still open */
 global.tutOpen = () => true;
 global.TUT = (id, topics, qs) => qs.forEach(q => { q.tut = true; course.Q.push(q); });   /* tutorial files add questions with TUT() */
+global.BANK = (id, label, qs) => { qs.forEach(q => { q.bank = label; }); TUT(id, null, qs); };   /* EngSoc exam bank files */
 process.argv.slice(3).forEach(f => eval(fs.readFileSync(f, 'utf8')));
 const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'mte-'));
-const HDR = '#include <iostream>\n#include <string>\n#include <fstream>\n#include <cmath>\nusing namespace std;\n';
+const HDR = '#include <iostream>\n#include <iomanip>\n#include <string>\n#include <fstream>\n#include <cmath>\nusing namespace std;\n';
 const norm = s => String(s).replace(/\s+/g, ' ').trim();
 const strip = s => s.replace(/[\u0003\u0004]/g, '');
 let pass = 0, fail = 0, skip = 0, vexPass = 0;
