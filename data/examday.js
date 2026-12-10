@@ -49,7 +49,7 @@ EXAMDAY('che102', 1293016, {
   bring: ['Any calculator that can\'t communicate with other devices', 'One 8.5 × 11" sheet, handwritten or typed on both sides', 'Your WatCard', 'Pens or pencils: fill the answer sheet circles in completely'],
   no: ['A calculator that can connect to anything, or your phone', 'More than one sheet of notes'],
   format: ['Part A: 20 concept questions, 2 points each (40)', 'Part B: 7 numerical multiple choice, 5 points each (35)', 'Part C: 3 free response problems (25)', 'No penalty for wrong answers, so answer everything', 'Focused on after the midterm. Not tested: osmotic pressure and K<sub>sp</sub>'],
-  tips: ['Seats go up on Odyssey on Dec 9; most of you write in the PAC (seat numbers are on signs at the front)', 'On the answer sheet: fill in your exam version (A to D), name and student ID', 'Hand in only the answer sheet and Part C: put every Part A and B answer on the answer sheet'],
+  tips: ['Seats go up on Odyssey on Dec 9; most of you write in the PAC (seat numbers are on signs at the front)', 'On the answer sheet: fill in your exam version (A to D), name and student ID', 'Hand in only the answer sheet and Part C: put every Part A and B answer on the answer sheet', 'Final exam review session with the first-year tutors: Mon Dec 14, 1:00 to 2:50 PM, RCH 101'],
   aid: true,
   links: [['Fall 2026 exam format', 6793587], ['Fall 2026 exam cover pages (the data pages)', 6793588], ['Fall 2025 final', 6793595], ['Announcement: Final Exam Information (Nov 30)', 0]],
   src: 'CHE 102 Final Exam Information announcement, Nov 30, and the Fall 2026 exam cover pages'

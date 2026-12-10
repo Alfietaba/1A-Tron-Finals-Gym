@@ -103,7 +103,7 @@ GitHub Actions runs the non-browser checks on every push.
 | Course | Topics | Questions (warm-up aside) | Generators |
 | --- | --- | --- | --- |
 | MATH 115 Linear Algebra | vectors to diagonalization (sections 1.1 to 8.5) | 357 (126 of them from the tutorials, practice and the W24 final, until the final) | 15 |
-| MTE 121 Digital Computation (C++) | fundamentals, loops and files, functions, VEX IQ robots, arrays, structs, classes, operator overloading, pointers and dynamic memory | 210, plus 18 full programs (13 of them from past exams, until the final) | 23 |
+| MTE 121 Digital Computation (C++) | fundamentals, loops and files, functions, VEX IQ robots, arrays, structs, classes, operator overloading, pointers and dynamic memory | 218, plus 23 full programs (18 of them from past exams, until the final) | 23 |
 | CHE 102 Chemistry for Engineers | stoichiometry and gases (Units 1 and 2), kinetics, phase changes and solutions, equilibrium, electrochemistry | 369 (109 of them from the tutorials, lecture examples and the F23 final, until the final) | 42 |
 | MATH 116 Calculus 1 | functions to derivatives, applications of derivatives, integrals, integration by parts, areas, volumes, average value and work | 432 (267 of them from the practice sets, tutorials, lecture examples and the F19 final, until the final) | 28 |
 | MTE 100 Mechatronics Concepts | design, ethics, drawings, tolerancing and GD&T, SolidWorks features and mates, design for X, machine elements, actuators, sensors, project management | 254 | 13 |

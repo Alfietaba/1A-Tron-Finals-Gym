@@ -13461,6 +13461,337 @@ cout << x << " " << y << " " << z << endl << *p << " " << *q << " " << *r;`,
   );
 })();
 
+/* ================= MTE 121 · 2019 final (Old Exams > Final Exam), worked through in lecture on Dec 8 =================
+   Short answers go into the units; the long questions go into "Write the code" with tests, a rubric and a model answer.
+   Q4 (the snowman graphics classes) and Q8 (the snow plow design) are left out. Every output and model was compiled.
+   Like tutorial problems, they disappear once the MTE 121 final is over. */
+(function () {
+var W = 'The code runs inside main(). Type the exact output.';
+TUT('mte121', null, [
+
+mc('f19-1', 'c1', 'What is E6₁₆ (hexadecimal) in binary?',
+  ['11100110', '11010110', '1110110', '01101110'], 0,
+  'Each hex digit is four bits: E = 14 = 1110 and 6 = 0110, so E6₁₆ = 1110 0110₂ (230 in decimal). Writing 6 as 110 without its leading 0 drops a bit, and 01101110 swaps the two digits.'),
+
+mc('f19-2', 'c1', 'What is 26₁₀ in binary?',
+  ['11010', '10110', '11100', '1101'], 0,
+  '26 = 16 + 8 + 2, so the 16, 8 and 2 bits are on: 11010₂. 1101 is 13, half of it, from forgetting the last 0.'),
+
+num('f19-3', 'c6', 'How many elements does ' + K`double values[24];` + ' declare?', '24',
+  'The number in the brackets of a declaration is the size.',
+  'It declares 24 doubles, values[0] to values[23]. Using the brackets later (values[24]) would be one past the end.'),
+
+mc('f19-4', 'c10', 'A class has a pointer to memory it allocates with new. Which functions should you write yourself instead of using the defaults?',
+  ['The destructor, the copy constructor and the assignment operator (=)', 'Only the default constructor', 'Only the accessor functions', 'None: the defaults copy and delete the memory for you'], 0,
+  'The defaults copy the pointer, not what it points to, so two objects end up sharing one block and both delete it. The destructor frees the memory, and the copy constructor and = make a real copy. This is the "rule of three".'),
+
+mc('f19-5', 'c4', 'How would you use a stub to test your code?',
+  ['Write a short placeholder version of a function (it returns a fixed value or prints that it was called) so you can test the code that calls it before the real function is written', 'Delete a function and see if the program still compiles', 'Run the program with no input file to see what breaks', 'Put every function in main so there is nothing to call'], 0,
+  'A stub stands in for a function you have not written yet. The rest of the program can be compiled and tested now, and you swap in the real function later.'),
+
+txt('f19-6', 'c10', W + C`
+int a = 5, b = 3;
+int* ptr1 = &a;
+b += *ptr1;
+int* ptr2 = ptr1;
+*ptr2 = b - *ptr1;
+ptr1 = &b;
+int c = *ptr1 - *ptr2;
+cout << a << " " << b << " " << c << endl;`,
+  '3 8 5',
+  'Track what each pointer points to after every line. ptr2 = ptr1 copies the address, so both point at a.',
+  'b += *ptr1 makes b = 8. ptr2 also points at a, so *ptr2 = 8 − 5 sets a = 3. Then ptr1 points at b, and c = *ptr1 − *ptr2 = 8 − 3 = 5. Output: 3 8 5.'),
+
+mc('f19-7', 'c9', 'Student is declared in student.h with a private string name and ' + K`string get_name() const;` + '. Which accessor goes in student.cpp?',
+  [K`string Student::get_name() const { return name; }`, K`string get_name() const { return name; }`, K`Student::string get_name() const { return name; }`, K`string Student::get_name() { return Student.name; }`], 0,
+  'Outside the class, the function name needs Student:: in front of it (after the return type), and it must keep const to match the declaration. Without Student:: it is a different, free function that cannot see name.'),
+
+mc('f19-8', 'c9', 'Inside the Rectangle class (private double length, width), which function overloads *= so that ' + K`r1 *= 2.5;` + ' scales the rectangle?',
+  [K`void operator*=(double factor) { length *= factor; width *= factor; }`, K`void operator*=(Rectangle factor) { length *= factor; width *= factor; }`, K`double operator*(double factor) { return length * width * factor; }`, K`void *=(double factor) { length *= factor; width *= factor; }`], 0,
+  'The function is named operator*=, the right-hand side (2.5) is its one parameter, and it changes the object it is called on. Scaling means multiplying both sides by the factor.')
+]);
+
+/* ---------- the long questions, in Write the code ---------- */
+var c = COURSES.filter(function (x) { return x.id === 'mte121'; })[0];
+if (!c || !c.progs || !tutOpen(c)) return;
+var L = function (a) { return a.join('\n'); };
+c.progs.push(
+  { id: 'xf6', title: 'Find a destination, recursively (2019 final)', mins: 10, tags: 'Past exam · recursion · files',
+    q: '<p><code>travel.txt</code> lists the year\'s top ten travel destinations (one word each), most popular first. This function reads them into an array:</p>' +
+      '<pre>void readData(ifstream & fin, string list[])\n{\n    for (int i = 0; i < 10; i++)\n        fin >> list[i];\n}</pre><ol type="a">' +
+      '<li>Write a <b>recursive</b> function that receives a destination, the array and any other useful parameters, and returns the index of the destination, or −1 if it is not there.</li>' +
+      '<li>Write a <code>main</code> that reads the list, prompts <code>Enter a destination </code>, and outputs <code>Lisbon is number 3</code> (its popularity from 1 to 10) or <code>Toronto is not in the top 10</code>.</li></ol>',
+    tests: [
+      { name: 'Lisbon (third)', show: true, files: [['travel.txt', "Paris\nTokyo\nLisbon\nRome\nBali\nCusco\nDubai\nLondon\nBangkok\nBarcelona"]], input: 'Lisbon', out: 'Enter a destination Lisbon is number 3' },
+      { name: 'The first one', files: [['travel.txt', "Paris\nTokyo\nLisbon\nRome\nBali\nCusco\nDubai\nLondon\nBangkok\nBarcelona"]], input: 'Paris', out: 'Enter a destination Paris is number 1' },
+      { name: 'The last one', files: [['travel.txt', "Paris\nTokyo\nLisbon\nRome\nBali\nCusco\nDubai\nLondon\nBangkok\nBarcelona"]], input: 'Barcelona', out: 'Enter a destination Barcelona is number 10' },
+      { name: 'Not in the list', files: [['travel.txt', "Paris\nTokyo\nLisbon\nRome\nBali\nCusco\nDubai\nLondon\nBangkok\nBarcelona"]], input: 'Toronto', out: 'Enter a destination Toronto is not in the top 10' }
+    ],
+    rubric: [[2, 'Base cases: return −1 once the index is past the end, and return the index when it matches'], [2, 'Recursive call with the next index (index + 1), and its result is returned'],
+      [1, 'Parameters: the destination, the array, and the index (or size) to search from'], [3, 'main calls readData, reads the destination, calls the search from index 0, and prints index + 1 or the not-found line']],
+    model: L([
+      "#include <iostream>",
+      "#include <fstream>",
+      "#include <string>",
+      "using namespace std;",
+      "",
+      "const int SIZE = 10;",
+      "",
+      "void readData(ifstream & fin, string list[])",
+      "{",
+      "    for (int i = 0; i < SIZE; i++)",
+      "        fin >> list[i];",
+      "}",
+      "",
+      "int findDest(string dest, const string list[], int index)",
+      "{",
+      "    if (index >= SIZE)",
+      "        return -1;",
+      "    if (list[index] == dest)",
+      "        return index;",
+      "    return findDest(dest, list, index + 1);",
+      "}",
+      "",
+      "int main()",
+      "{",
+      "    ifstream fin(\"travel.txt\");",
+      "    string travelList[SIZE];",
+      "    readData(fin, travelList);",
+      "    cout << \"Enter a destination \";",
+      "    string dest;",
+      "    cin >> dest;",
+      "    int at = findDest(dest, travelList, 0);",
+      "    if (at == -1)",
+      "        cout << dest << \" is not in the top 10\" << endl;",
+      "    else",
+      "        cout << dest << \" is number \" << at + 1 << endl;",
+      "    fin.close();",
+      "    return 0;",
+      "}"]) },
+  { id: 'xf7', title: 'December highs and lows (2019 final)', mins: 10, tags: 'Past exam · reference parameters · files',
+    q: '<p><code>Dec2018.txt</code> has the high and low temperature for each day of December 2018, one day per line, like <code>  6  -1</code>.</p><ol type="a">' +
+      '<li>Write a function that receives an already open file stream and the number of days in the month, and returns the highest high and the lowest low of the month (through reference parameters).</li>' +
+      '<li>Write a <code>main</code> that calls it for December (31 days) and outputs <code>December 2018 high: 10</code> and <code>December 2018 low: -23</code> on two lines.</li></ol>',
+    tests: [
+      { name: 'A month of mixed weather', show: true, files: [['Dec2018.txt', " -5  -3\n -6  -9\n  6  -5\n  2 -18\n 10  -2\n  6  -5\n -4  -3\n -5 -14\n  3  -5\n  0  -3\n -1  -8\n  2 -16\n -5 -16\n  5  -4\n -2 -20\n  2 -18\n -6 -19\n  4 -23\n  5 -12\n -1  -8\n  3  -7\n -2  -6\n  6 -16\n  6  -9\n -7 -19\n -6  -5\n -5 -12\n  2  -7\n  4 -11\n -2  -4\n  5  -8"]], out: 'December 2018 high: 10\nDecember 2018 low: -23' },
+      { name: 'Every day below freezing (so a high that starts at 0 is wrong)', files: [['Dec2018.txt', "-6 -25\n-7 -21\n-9 -21\n-12 -16\n-10 -20\n-15 -17\n-11 -21\n-5 -19\n-13 -19\n-2 -25\n-7 -16\n-6 -21\n-14 -19\n-5 -27\n-5 -17\n-6 -26\n-11 -29\n-14 -23\n-2 -20\n-8 -29\n-10 -18\n-14 -24\n-13 -30\n-11 -24\n-3 -24\n-2 -29\n-15 -21\n-6 -18\n-15 -24\n-4 -21\n-10 -22"]], out: 'December 2018 high: -2\nDecember 2018 low: -30' }
+    ],
+    rubric: [[2, 'Two reference parameters (double & high, double & low) carry the answers back'], [2, 'Starts high and low from the first day (not 0), so a month below freezing still works'],
+      [2, 'Loops over the days, reading a high and a low each time and updating both'], [2, 'main opens the file, calls the function with 31 and prints both lines']],
+    model: L([
+      "#include <iostream>",
+      "#include <fstream>",
+      "using namespace std;",
+      "",
+      "void highLow(ifstream & fin, int days, double & high, double & low)",
+      "{",
+      "    double dayHigh = 0, dayLow = 0;",
+      "    fin >> dayHigh >> dayLow;   // the first day sets both",
+      "    high = dayHigh;",
+      "    low = dayLow;",
+      "    for (int day = 1; day < days; day++)",
+      "    {",
+      "        fin >> dayHigh >> dayLow;",
+      "        if (dayHigh > high)",
+      "            high = dayHigh;",
+      "        if (dayLow < low)",
+      "            low = dayLow;",
+      "    }",
+      "}",
+      "",
+      "int main()",
+      "{",
+      "    ifstream fin(\"Dec2018.txt\");",
+      "    double high = 0, low = 0;",
+      "    highLow(fin, 31, high, low);",
+      "    cout << \"December 2018 high: \" << high << endl;",
+      "    cout << \"December 2018 low: \" << low << endl;",
+      "    fin.close();",
+      "    return 0;",
+      "}"]) },
+  { id: 'xf8', title: 'ION survey by age group (2019 final)', mins: 18, tags: 'Past exam · 2D arrays · files · functions',
+    q: '<p>Waterloo Region asked people aged 20 to 99 about extending the ION to Cambridge. <code>survey.txt</code> holds pairs of age and response (1 strongly disagree to 10 strongly agree), several pairs per line, like <code>21 8  30 7  22 9</code>. They want the most common response for each age group: 20s, 30s, … 90s.</p><ol type="a">' +
+      '<li>Choose small arrays to store the data, and declare useful global constants.</li>' +
+      '<li>Write a function that receives the open file stream and your array(s), reads and stores the survey, and returns the number of people.</li>' +
+      '<li>Write a function that receives the survey array(s) and an age group, and returns that group\'s most common response (assume no tie).</li>' +
+      '<li>Write a <code>main</code> that outputs one line per group, like <code>20s: 8</code>. (The exam writes these to <code>surveyResult.txt</code>; print them to the screen here so they can be checked.)</li></ol>',
+    tests: [
+      { name: 'Every age group, clear favourites', show: true, files: [['survey.txt', "52 6  30 7  83 9  36 7  61 7  83 9\n54 10  87 2  97 2  75 5  92 8  91 5\n41 2  36 9  56 3  38 2  33 7  94 5\n31 7  28 3  22 8  49 2  99 5  60 6\n79 8  95 10  40 2  25 8  31 8  85 5\n69 3  52 3  43 1  61 1  40 8  20 8\n77 7  69 1  43 2  20 10  91 5  69 1\n77 2  63 1  78 2  54 3  82 9  52 3\n48 10  73 2  79 2  87 8  29 2  84 9\n26 8  58 2"]], out: '20s: 8\n30s: 7\n40s: 2\n50s: 3\n60s: 1\n70s: 2\n80s: 9\n90s: 5' },
+      { name: 'A smaller survey', files: [['survey.txt', "23 1  31 10  50 6  32 1  59 7\n70 4  43 2  32 10  25 10  64 6\n57 6  43 1  99 7  88 4  42 1\n92 8  62 6  76 5  64 7  26 10\n89 5  85 4  72 4  95 7"]], out: '20s: 10\n30s: 10\n40s: 1\n50s: 6\n60s: 6\n70s: 4\n80s: 4\n90s: 7' }
+    ],
+    rubric: [[2, 'Counts in a small 2D array, 8 age groups × 10 responses, not all 1000 answers'], [1, 'Global constants for the two sizes'],
+      [3, 'Read loop: while (fin >> age >> response), adding 1 to counts[age / 10 − 2][response − 1]'], [3, 'Most common: loop over one row keeping the index of the largest count, return index + 1'],
+      [1, 'main prints each group with its decade label']],
+    model: L([
+      "#include <iostream>",
+      "#include <fstream>",
+      "using namespace std;",
+      "",
+      "const int NUM_AGES = 8;    // 20s, 30s, ... 90s",
+      "const int NUM_RESP = 10;   // responses 1 to 10",
+      "",
+      "int readSurvey(ifstream & fin, int counts[][NUM_RESP])",
+      "{",
+      "    int age = 0, response = 0, people = 0;",
+      "    while (fin >> age >> response)",
+      "    {",
+      "        counts[age / 10 - 2][response - 1]++;",
+      "        people++;",
+      "    }",
+      "    return people;",
+      "}",
+      "",
+      "int mostCommon(const int counts[][NUM_RESP], int ageGroup)",
+      "{",
+      "    int best = 0;",
+      "    for (int r = 1; r < NUM_RESP; r++)",
+      "        if (counts[ageGroup][r] > counts[ageGroup][best])",
+      "            best = r;",
+      "    return best + 1;",
+      "}",
+      "",
+      "int main()",
+      "{",
+      "    ifstream fin(\"survey.txt\");",
+      "    int counts[NUM_AGES][NUM_RESP] = {0};",
+      "    readSurvey(fin, counts);",
+      "    for (int g = 0; g < NUM_AGES; g++)",
+      "        cout << (g + 2) * 10 << \"s: \" << mostCommon(counts, g) << endl;",
+      "    fin.close();",
+      "    return 0;",
+      "}"]) },
+  { id: 'xf9', title: 'Books: print or audio (2019 final)', mins: 25, tags: 'Past exam · classes · arrays of objects · files',
+    q: '<p>Carol\'s reading list (under 50 books) is in <code>print.txt</code>, which has every book, and <code>audio.txt</code>, which has the ones also out as audiobooks. Each line has a one-word title, the number of pages and the format, like <code>Make_it_Stick  336 print</code>. The books are in no particular order. Call the class functions whenever you can.</p><ol type="a">' +
+      '<li>Declare useful global constants.</li>' +
+      '<li>Write a Book class with default and data constructors, an accessor and a mutator for the title, an input function that reads one book from an open file stream, an output function that prints title, pages and format to cout or an open file stream, and a function that says whether two Books are the same book (same title and pages).</li>' +
+      '<li>Write a function that receives an open file stream, reads the books into an array, and returns how many there are.</li>' +
+      '<li>Write a <code>main</code> that reads both files and outputs every book on the list, in the order of <code>print.txt</code>: the audio version if there is one, otherwise the print version.</li></ol>',
+    tests: [
+      { name: 'One book has an audio version', show: true, files: [['print.txt', 'Make_it_Stick 336 print\nThe_Art_of_Teaching 228 print\nAtomic_Habits 320 print\nDune 412 print'], ['audio.txt', 'Dune 896 audio\nMake_it_Stick 336 audio']],
+        out: 'Make_it_Stick 336 audio\nThe_Art_of_Teaching 228 print\nAtomic_Habits 320 print\nDune 412 print' },
+      { name: 'No audiobooks at all', files: [['print.txt', 'Educated 334 print'], ['audio.txt', '']], out: 'Educated 334 print' }
+    ],
+    rubric: [[3, 'Book class: private title, pages, format; default and data constructors; title accessor and mutator'], [2, 'input reads one book from an ifstream & and returns whether it worked'],
+      [1, 'output takes an ostream & (or ofstream &) so it works for cout and files'], [2, 'Same-book function compares the title and the pages (Dune with a different page count is a different book)'],
+      [2, 'Reading function loops while input succeeds, up to the array size, and returns the count'], [2, 'main searches the audio array for each print book and outputs the audio version when found']],
+    model: L([
+      "#include <iostream>",
+      "#include <fstream>",
+      "#include <string>",
+      "using namespace std;",
+      "",
+      "const int MAX_BOOKS = 50;",
+      "",
+      "class Book",
+      "{",
+      "    string title, format;",
+      "    int pages;",
+      "",
+      "public:",
+      "    Book() : title(\"\"), format(\"\"), pages(0) {}",
+      "    Book(string newTitle, int newPages, string newFormat)",
+      "        : title(newTitle), format(newFormat), pages(newPages) {}",
+      "",
+      "    string getTitle() const { return title; }",
+      "    void setTitle(string newTitle) { title = newTitle; }",
+      "",
+      "    bool input(ifstream & fin)",
+      "    {",
+      "        return bool(fin >> title >> pages >> format);",
+      "    }",
+      "",
+      "    void output(ostream & out) const",
+      "    {",
+      "        out << title << \" \" << pages << \" \" << format << endl;",
+      "    }",
+      "",
+      "    bool sameBook(const Book & other) const",
+      "    {",
+      "        return title == other.title && pages == other.pages;",
+      "    }",
+      "};",
+      "",
+      "int readBooks(ifstream & fin, Book books[])",
+      "{",
+      "    int count = 0;",
+      "    while (count < MAX_BOOKS && books[count].input(fin))",
+      "        count++;",
+      "    return count;",
+      "}",
+      "",
+      "int main()",
+      "{",
+      "    ifstream finP(\"print.txt\");",
+      "    ifstream finA(\"audio.txt\");",
+      "    Book print[MAX_BOOKS], audio[MAX_BOOKS];",
+      "    int numPrint = readBooks(finP, print);",
+      "    int numAudio = readBooks(finA, audio);",
+      "    for (int p = 0; p < numPrint; p++)",
+      "    {",
+      "        int match = -1;",
+      "        for (int a = 0; a < numAudio; a++)",
+      "            if (print[p].sameBook(audio[a]))",
+      "                match = a;",
+      "        if (match >= 0)",
+      "            audio[match].output(cout);",
+      "        else",
+      "            print[p].output(cout);",
+      "    }",
+      "    finP.close();",
+      "    finA.close();",
+      "    return 0;",
+      "}"]) },
+  { id: 'xf10', title: 'Spin-and-tap game (VEX IQ, 2019 final)', mins: 12, tags: 'VEX IQ · past exam · gyro · reference parameters', vex: true,
+    q: '<p>A robot in the standard configuration (<code>leftMotor</code>, <code>rightMotor</code>, <code>BrainInertial</code>, <code>TouchLED10</code>) spins in place, and a player taps the touch sensor as soon as it has turned once around. A tap after 350° to 370° scores 2 points; too early or too late scores 1.</p><ol type="a">' +
+      '<li>Write a function that resets the gyro and spins the robot until the touch sensor is tapped. It receives the motor speed and the current score, and updates the score.</li>' +
+      '<li>Complete <code>main</code>: for motor speeds from 20 to 100%, call the function, then show the total score on the screen.</li>' +
+      '<li>Define a struct that could store a motor speed and its score.</li></ol>',
+    tests: [{ name: 'Trace of the robot\'s actions', show: true, out: 'configureAllSensors(); totalScore = 0\nfor speed 20 to 100:\n  reset the rotation, spin in place at that speed\n  wait for the TouchLED tap, then stop both motors\n  |angle| 350 to 370: score += 2, otherwise score += 1\nshow the total score on the Brain screen' }],
+    rubric: [[1, 'Resets the rotation at the start of each round'], [2, 'Spins the two motors in opposite directions at the given speed'], [2, 'Waits in a loop until TouchLED10.pressing(), then stops both motors'],
+      [2, 'Score is an int & parameter: +2 when the angle is 350 to 370 (use fabs for either direction), otherwise +1'], [2, 'main loops the speeds and prints the total once at the end'], [1, 'A struct with int speed and int score']],
+    model: L([
+      "#include \"vex.h\"",
+      "using namespace vex;",
+      "",
+      "struct Round",
+      "{",
+      "    int speed;",
+      "    int score;",
+      "};",
+      "",
+      "// One round: spin in place until the TouchLED is tapped, then score the angle.",
+      "void playRound(int speed, int & score)",
+      "{",
+      "    BrainInertial.resetRotation();",
+      "    leftMotor.spin(forward, speed, percent);",
+      "    rightMotor.spin(reverse, speed, percent);",
+      "    while (!TouchLED10.pressing())",
+      "        wait(5, msec);",
+      "    leftMotor.stop();",
+      "    rightMotor.stop();",
+      "    double angle = fabs(BrainInertial.rotation(degrees));",
+      "    if (angle >= 350 && angle <= 370)",
+      "        score += 2;",
+      "    else",
+      "        score += 1;",
+      "}",
+      "",
+      "int main()",
+      "{",
+      "    configureAllSensors();",
+      "    int totalScore = 0;",
+      "    for (int motorSpeed = 20; motorSpeed <= 100; motorSpeed++)",
+      "    {",
+      "        playRound(motorSpeed, totalScore);",
+      "        wait(1, seconds);   // a moment to get ready for the next round",
+      "    }",
+      "    Brain.Screen.print(\"Total score: %d\", totalScore);",
+      "    wait(5, seconds);",
+      "    return 0;",
+      "}"]) }
+);
+})();
+
 /* ================= MTE 121 · past-exam VEX program design questions (Practice Questions > VEX, Fall 2026) =================
    Added to "Write the code" as whole-program problems with a rubric and a model answer.
    Like tutorial problems, they disappear once the MTE 121 final is over. */
@@ -13842,7 +14173,7 @@ PAST('mte100', 1293925, [
 
 PAST('mte121', 1303186, [
   { title: 'Old finals', note: 'You may bring your own 8.5 × 11 double-sided reference sheet; the VEX reference is provided.', items: [
-    ['2024 final', 6768820], ['2019 final', 6764277], ['Fall 2018 final', 6764280], ['Fall 2018 final, worked through in class (Dec 7)', 6806722], ['Fall 2017 final', 6764281], ['VEX functions (final reference)', 6782687]] },
+    ['2024 final', 6768820], ['2019 final', 6764277], ['Fall 2018 final', 6764280], ['Fall 2018 final, worked through in class (Dec 7)', 6806722], ['2019 final, worked through in class (Dec 8)', 6810140], ['Fall 2017 final', 6764281], ['VEX functions (final reference)', 6782687]] },
   { title: 'Old midterm', items: [
     ['Fall 2024 midterm', 6719179], ['Solution: question 2', 6748508], ['Solution: question 3', 6748509], ['Solution: question 4', 6748510]] }
 ]);
@@ -13898,7 +14229,7 @@ EXAMDAY('che102', 1293016, {
   bring: ['Any calculator that can\'t communicate with other devices', 'One 8.5 × 11" sheet, handwritten or typed on both sides', 'Your WatCard', 'Pens or pencils: fill the answer sheet circles in completely'],
   no: ['A calculator that can connect to anything, or your phone', 'More than one sheet of notes'],
   format: ['Part A: 20 concept questions, 2 points each (40)', 'Part B: 7 numerical multiple choice, 5 points each (35)', 'Part C: 3 free response problems (25)', 'No penalty for wrong answers, so answer everything', 'Focused on after the midterm. Not tested: osmotic pressure and K<sub>sp</sub>'],
-  tips: ['Seats go up on Odyssey on Dec 9; most of you write in the PAC (seat numbers are on signs at the front)', 'On the answer sheet: fill in your exam version (A to D), name and student ID', 'Hand in only the answer sheet and Part C: put every Part A and B answer on the answer sheet'],
+  tips: ['Seats go up on Odyssey on Dec 9; most of you write in the PAC (seat numbers are on signs at the front)', 'On the answer sheet: fill in your exam version (A to D), name and student ID', 'Hand in only the answer sheet and Part C: put every Part A and B answer on the answer sheet', 'Final exam review session with the first-year tutors: Mon Dec 14, 1:00 to 2:50 PM, RCH 101'],
   aid: true,
   links: [['Fall 2026 exam format', 6793587], ['Fall 2026 exam cover pages (the data pages)', 6793588], ['Fall 2025 final', 6793595], ['Announcement: Final Exam Information (Nov 30)', 0]],
   src: 'CHE 102 Final Exam Information announcement, Nov 30, and the Fall 2026 exam cover pages'

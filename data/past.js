@@ -58,7 +58,7 @@ PAST('mte100', 1293925, [
 
 PAST('mte121', 1303186, [
   { title: 'Old finals', note: 'You may bring your own 8.5 × 11 double-sided reference sheet; the VEX reference is provided.', items: [
-    ['2024 final', 6768820], ['2019 final', 6764277], ['Fall 2018 final', 6764280], ['Fall 2018 final, worked through in class (Dec 7)', 6806722], ['Fall 2017 final', 6764281], ['VEX functions (final reference)', 6782687]] },
+    ['2024 final', 6768820], ['2019 final', 6764277], ['Fall 2018 final', 6764280], ['Fall 2018 final, worked through in class (Dec 7)', 6806722], ['2019 final, worked through in class (Dec 8)', 6810140], ['Fall 2017 final', 6764281], ['VEX functions (final reference)', 6782687]] },
   { title: 'Old midterm', items: [
     ['Fall 2024 midterm', 6719179], ['Solution: question 2', 6748508], ['Solution: question 3', 6748509], ['Solution: question 4', 6748510]] }
 ]);
