@@ -353,6 +353,7 @@ function gradeQ(q, resp) {
     var acc = [].concat(q.ans), r = normOut(resp), hit = r !== '' && acc.some(function (x) { return normOut(x) === r; });
     return { ok: hit, frac: hit ? 1 : 0 };
   }
+  if (q.type === 'code') return gradeCode(q, resp);
   if (q.type === 'proof' || q.type === 'order') {
     var b = (resp && resp.built) || [], n = q.steps.length, best = 0, exact = false;
     orders(q).forEach(function (ord) {
@@ -367,6 +368,41 @@ function gradeQ(q, resp) {
   var sum = sc.reduce(function (s, v) { return s + v; }, 0);
   return { ok: sc.every(function (v) { return v === 1; }), frac: sum / parts.length, parts: sc };
 }
+/* typed code: matching helpers (the card itself, codeCard, is further down) */
+var CODE_TOK = /\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[A-Za-z_]\w*|\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+|::|->|<<=?|>>=?|<=|>=|==|!=|&&|\|\||\+\+|--|[-+*\/%&|^]=|\S)/g;
+function codeToks(src) {
+  var s = String(src || '').replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, ''), out = [], m;
+  CODE_TOK.lastIndex = 0;
+  while ((m = CODE_TOK.exec(s))) { if (!m[1]) break; out.push(m[1] === 'NULL' || m[1] === 'nullptr' ? 'nullptr' : m[1]); }
+  while (out.length && out[out.length - 1] === ';') out.pop();   /* a trailing ; never decides it */
+  return out;
+}
+function codeAnswers(q) { return [q.ans].concat(q.alts || []); }
+function codeMatch(q, text) {
+  var t = codeToks(text).join(' ');
+  return t !== '' && codeAnswers(q).some(function (a) { return codeToks(a).join(' ') === t; });
+}
+/* how much of the model answer is there, 0 to 1 (longest common run of tokens): partial credit in mock exams */
+function codeSim(q, text) {
+  var a = codeToks(text), best = 0;
+  codeAnswers(q).forEach(function (m) {
+    var b = codeToks(m), prev = new Array(b.length + 1).fill(0);
+    for (var i = 1; i <= a.length; i++) {
+      var cur = [0];
+      for (var j = 1; j <= b.length; j++) cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]);
+      prev = cur;
+    }
+    best = Math.max(best, b.length ? prev[b.length] / Math.max(a.length, b.length) : 0);
+  });
+  return best;
+}
+function gradeCode(q, resp) {
+  var r = resp || {}, text = r.text || '';
+  if (r.v === true || r.v === false) return { ok: r.v, frac: r.v ? 1 : 0 };
+  if (codeMatch(q, text)) return { ok: true, frac: 1 };
+  var sim = text.trim() ? codeSim(q, text) : 0;
+  return { ok: false, frac: sim >= 0.5 ? Math.round(sim * 6) / 10 : 0 };   /* unchecked (a mock exam): up to 60% for a near miss */
+}
 function bestOrder(q, b) {
   var best = orders(q)[0], bh = -1;
   orders(q).forEach(function (ord) { var h = 0; for (var k = 0; k < Math.min(b.length, ord.length); k++) if (b[k] === ord[k]) h++; if (h > bh) { bh = h; best = ord; } });
@@ -377,6 +413,7 @@ function xpBase(q) {
   if (q.type === 'mc') return 10;
   if (q.type === 'num' || q.type === 'txt') return 15;
   if (q.type === 'proof' || q.type === 'order') return 25;
+  if (q.type === 'code') return /\n/.test(q.ans) ? 25 : 15;
   if (q.type === 'draw') return drawXP(q);
   return 10 * q.parts.length;
 }
@@ -716,6 +753,8 @@ function qCard(q, o) {
       if (q.type === 'order' && q.why) html += '<div style="margin-top:.4rem">' + fmt(q.why) + '</div>';
       body.appendChild(fbBox(res.ok, head, html));
     };
+  } else if (q.type === 'code') {
+    codeCard(q, o, body, api, st, mode);
   } else if (q.type === 'txt') {
     body.appendChild(h('div', 'qtext', fmt(q.q)));
     st.resp = st.resp == null ? '' : st.resp;
@@ -1728,6 +1767,106 @@ function syncDock() {
 }
 
 /* ============================================================
+   TYPED CODE ('code' questions): the student types a line or a few lines.
+   An exact match (spacing ignored) counts right away. Otherwise Claude judges it where the
+   page can ask Claude (the sample capability), and anywhere else the student compares it
+   with the model answer and says whether theirs does the same thing. Mock exams only match.
+   ============================================================ */
+function plainQ(s) { var d = document.createElement('div'); d.innerHTML = fmt(s); return d.innerText.replace(/\n{3,}/g, '\n\n').trim(); }
+function codeJudgePrompt(q, text) {
+  return 'You are a TA marking one short answer on a first-year C++ exam (MTE 121 at Waterloo; VEX IQ robot questions use VEXcode C++). ' +
+    'Decide whether the student\'s code does what the question asks. Count it correct if a TA would give full or nearly full marks: it does the job for every valid input and would compile in the context the question gives. ' +
+    'Different variable names (where the question does not fix them), spacing, brace style, an equivalent loop or condition, or one small slip such as a missing semicolon still count as correct; say so in the note if there is a slip. ' +
+    'Wrong logic, a wrong type, an off-by-one, integer division where a double is needed, a missing step, or code that answers a different question count as incorrect.\n\n' +
+    'QUESTION:\n' + plainQ(q.q) + '\n\nMODEL ANSWER:\n' + q.ans + '\n\nSTUDENT ANSWER:\n' + text + '\n\n' +
+    'Reply with JSON only: {"correct": true or false, "note": "one or two short, plain sentences to the student: what is wrong, or why theirs also works"}';
+}
+function codeCard(q, o, body, api, st, mode) {
+  body.appendChild(h('div', 'qtext', fmt(q.q)));
+  if (!st.resp || typeof st.resp !== 'object') st.resp = { text: '', v: null };
+  var R = st.resp, blk = h('div', 'part'), lines = String(q.ans).split('\n').length;
+  var ed = document.createElement('textarea');
+  ed.className = 'code-ans'; ed.rows = Math.min(12, Math.max(2, lines + 1)); ed.spellcheck = false; ed.wrap = 'off';
+  ed.setAttribute('autocapitalize', 'off'); ed.setAttribute('autocomplete', 'off'); ed.setAttribute('autocorrect', 'off');
+  ed.setAttribute('aria-label', 'Your code'); ed.placeholder = lines > 1 ? 'Type your code here' : 'Type your answer here';
+  ed.value = R.text || '';
+  blk.appendChild(ed);
+  blk.appendChild(h('div', 'fmt-hint', 'Spacing does not matter.' + (('ontouchstart' in window) ? '' : ' Ctrl+Enter (⌘+Enter on a Mac) checks it.')));
+  var wait = h('div', 'code-wait'); wait.hidden = true; blk.appendChild(wait);
+  var slot = h('div', 'pfb'); blk.appendChild(slot);
+  if (mode === 'practice' && q.hint) {
+    var hb = h('button', 'link hint-btn', 'Need a hint?'); hb.type = 'button';
+    hb.addEventListener('click', function () { api.hinted = true; hb.replaceWith(h('div', 'hint-box', fmt(q.hint))); });
+    blk.appendChild(hb);
+  }
+  body.appendChild(blk);
+  ed.addEventListener('input', function () { R.text = ed.value; R.v = null; if (api.onChange) api.onChange(); });
+  ed.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (api.onEnter) api.onEnter(); return; }
+    if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); edInsert(ed, '    '); }
+    else if (e.key === 'Enter') {
+      e.preventDefault();
+      var before = ed.value.slice(0, ed.selectionStart), line = before.slice(before.lastIndexOf('\n') + 1), ind = line.match(/^ */)[0];
+      if (/[{]\s*$/.test(line)) ind += '    ';
+      edInsert(ed, '\n' + ind);
+    } else if (e.key === '}') {
+      var b2 = ed.value.slice(0, ed.selectionStart), ln = b2.slice(b2.lastIndexOf('\n') + 1);
+      if (/^ {4,}$/.test(ln)) { e.preventDefault(); ed.setRangeText('}', ed.selectionStart - 4, ed.selectionStart, 'end'); ed.dispatchEvent(new Event('input')); }
+    }
+  });
+  var busy = false;
+  api.canSubmit = function () { return ed.value.trim() !== '' && !busy; };   /* the Check button rests while a check is open */
+  api.nextEmpty = function () { if (api.locked || ed.value.trim() !== '') return false; ed.focus(); return true; };
+  api.focus = function () { ed.focus(); };
+  /* returns true while a verdict is still coming; calls done() once it has one */
+  api.preCheck = function (done) {
+    if (mode === 'exam' || R.v === true || R.v === false) return false;
+    if (busy) return true;
+    R.text = ed.value;
+    if (codeMatch(q, R.text)) { R.v = true; R.how = 'match'; return false; }
+    busy = true; ed.readOnly = true; if (api.onChange) api.onChange();
+    var finish = function () { busy = false; wait.hidden = true; wait.innerHTML = ''; done(); };
+    var self = function (why) {
+      wait.hidden = false;
+      wait.innerHTML = '<div class="code-self">' + (why ? '<p class="muted">' + esc(why) + '</p>' : '') + '<span class="ans-lab">Model answer</span><pre class="code-model">' + esc(q.ans) + '</pre>' +
+        '<p class="code-q">Does yours do the same thing?</p><div class="code-yn"><button class="btn" type="button" data-yn="1">Yes, it does</button><button class="btn ghost" type="button" data-yn="0">No</button></div></div>';
+      wait.querySelectorAll('[data-yn]').forEach(function (b) {
+        b.addEventListener('click', function () { Snd.tap(); R.v = b.getAttribute('data-yn') === '1'; R.how = 'self'; finish(); });
+      });
+      var y = wait.querySelector('[data-yn]'); if (y && y.scrollIntoView) setTimeout(function () { y.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); }, 60);
+    };
+    codeSample().then(function (smp) {
+      if (!smp || codeOff) return self();
+      var ctl = new AbortController();
+      wait.hidden = false;
+      wait.innerHTML = '<div class="cw-res cw-wait"><span class="cw-dot"></span><span>Claude is checking your code…</span><button class="link" type="button" data-own>Mark it myself</button></div>';
+      wait.querySelector('[data-own]').addEventListener('click', function () { ctl.abort(); self(); });
+      smp.json(codeJudgePrompt(q, R.text), { signal: ctl.signal, modelTier: 'quick' }).then(function (r) {
+        if (!busy) return;
+        if (!r || typeof r !== 'object' || typeof r.correct !== 'boolean') return self('Claude\'s check came back in a shape the page could not read, so compare it yourself.');
+        R.v = r.correct; R.note = typeof r.note === 'string' ? r.note.slice(0, 400) : ''; R.how = 'claude'; finish();
+      }, function (e) {
+        if (!busy || (e && e.code === 'cancelled')) return;
+        var c = e && e.code;
+        if (/not_granted|sampling_disabled|not_declared|capability_disabled|capability_removed/.test(c || '')) codeOff = true;
+        self(c === 'rate_limited' ? 'Claude is busy right now, so compare it yourself.' : 'Claude could not check it this time, so compare it yourself.');
+      });
+    });
+    return true;
+  };
+  api.reveal = function (res, giveUp) {
+    if (busy) { busy = false; wait.hidden = true; wait.innerHTML = ''; }   /* gave up while a check was open */
+    api.locked = true; ed.readOnly = true; ed.classList.add(res.ok ? 'ok' : 'no');
+    if (giveUp) { ed.value = ''; R.text = ''; }
+    var head = res.ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : (giveUp ? 'Answer revealed.' : res.frac > 0 ? 'Close, but not quite.' : 'Not quite.');
+    var by = R.how === 'claude' ? 'Checked by Claude' : R.how === 'self' ? 'You marked this yourself' : '';
+    var html = (R.note ? '<p class="code-note">' + esc(R.note) + '</p>' : '') + (by ? '<p class="muted code-by">' + by + '</p>' : '') +
+      '<span class="ans-lab">' + (res.ok ? 'Model answer' : 'One right answer') + '</span><pre class="code-model">' + esc(q.ans) + '</pre>' + (q.why ? fmt(q.why) : '');
+    slot.appendChild(fbBox(res.ok, head, html));
+  };
+}
+
+/* ============================================================
    WRITE THE CODE: whole programs typed in an editor and marked by Claude
    (sample capability). Without Claude, the viewer marks it against the rubric.
    ============================================================ */
@@ -2118,12 +2257,14 @@ function runNext() {
   function submit(giveUp) {
     if (answered) return;
     if (!giveUp && !card.canSubmit()) return;
+    if (!giveUp && card.preCheck && card.preCheck(function () { submit(false); })) return;   /* typed code: wait for the match, Claude or a self-check */
     answered = true; Snd.init();
     var res;
     if (giveUp && q.type !== 'mc') {
       if (q.type === 'proof' || q.type === 'order') { st.resp = { built: [] }; res = { ok: false, frac: 0 }; }
       else if (q.type === 'draw') { res = { ok: false, frac: 0 }; }
       else if (q.type === 'txt') { st.resp = ''; res = { ok: false, frac: 0 }; }
+      else if (q.type === 'code') { st.resp = { text: '', v: false }; res = { ok: false, frac: 0 }; }
       else { st.resp = partsOf(q).map(function () { return []; }); res = { ok: false, frac: 0, parts: partsOf(q).map(function () { return 0; }) }; }
     } else res = gradeQ(q, st.resp);
     card.reveal(res, giveUp);
@@ -2475,12 +2616,14 @@ function infNext() {
   function submit(giveUp) {
     if (answered) return;
     if (!giveUp && !card.canSubmit()) return;
+    if (!giveUp && card.preCheck && card.preCheck(function () { submit(false); })) return;   /* typed code: wait for the match, Claude or a self-check */
     answered = true; Snd.init();
     var res;
     if (giveUp && q.type !== 'mc') {
       if (q.type === 'proof' || q.type === 'order') { st.resp = { built: [] }; res = { ok: false, frac: 0 }; }
       else if (q.type === 'draw') { res = { ok: false, frac: 0 }; }
       else if (q.type === 'txt') { st.resp = ''; res = { ok: false, frac: 0 }; }
+      else if (q.type === 'code') { st.resp = { text: '', v: false }; res = { ok: false, frac: 0 }; }
       else { st.resp = partsOf(q).map(function () { return []; }); res = { ok: false, frac: 0, parts: partsOf(q).map(function () { return 0; }) }; }
     } else res = gradeQ(q, st.resp);
     card.reveal(res, giveUp);
@@ -2634,6 +2777,7 @@ function answeredMock(i) {
   if (q.type === 'proof' || q.type === 'order') return !!(st.resp && st.resp.built.length > 0);
   if (q.type === 'draw') return drawAnswered(q, st.resp);
   if (q.type === 'txt') return !!(st.resp && String(st.resp).trim());
+  if (q.type === 'code') return !!(st.resp && String(st.resp.text || '').trim());
   return !!(st.resp && st.resp.some(function (a) { return a && a.some(function (v) { return String(v).trim() !== ''; }); }));
 }
 function renderExam() {

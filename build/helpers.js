@@ -20,6 +20,28 @@ function num(id, t, q, ans, hint, why, labels, lp, x) { return ext({ id: id, t: 
 function multi(id, t, stem, parts, lp, x) { return ext({ id: id, t: t, type: 'multi', q: stem, parts: parts, lp: lp }, x); }
 function proof(id, t, q, steps, extra, why, x) { return ext({ id: id, t: t, type: 'proof', q: q, steps: steps, extra: extra, why: why, lp: 'proof' }, x); }
 function order(id, t, q, steps, extra, why, x) { return ext({ id: id, t: t, type: 'order', q: q, steps: steps, extra: extra || [], why: why, lp: 'order' }, x); }
+/* TYPED(courseId, stems): turn the course's tile ('order') and code-choice ('mc') questions into typed code.
+   stems[id] is the new question text; null rewords a tile question by itself. Runs after the tutorial files. */
+function TYPED(courseId, stems) {
+  var c = COURSES.filter(function (x) { return x.id === courseId; })[0];
+  if (!c) return;
+  c.Q.forEach(function (q, i) {
+    if (!(q.id in stems)) return;
+    var n = {}; for (var k in q) n[k] = q[k];
+    if (q.type === 'order') {
+      n.ans = q.steps.join('\n');
+      n.q = stems[q.id] || q.q.replace(/\bBuild\b/, 'Write').replace(/\s*Some tiles are decoys\.?/, '');
+      n.from = 'order';
+    } else if (q.type === 'mc') {
+      n.ans = String(q.opts[q.a]).replace(/[\u0003\u0004]/g, '');
+      n.q = stems[q.id];
+      n.from = 'mc';
+    } else return;
+    ['steps', 'extra', 'alt', 'opts', 'a', 'fixed'].forEach(function (k) { delete n[k]; });
+    n.type = 'code'; n.lp = 'code';
+    c.Q[i] = n;
+  });
+}
 function txt(id, t, q, ans, hint, why, x) { return ext({ id: id, t: t, type: 'txt', q: q, ans: ans, hint: hint, why: why, lp: 'txt' }, x); }
 /* interactive drawing questions (rendered and marked by build/draw.js): kind is 'grid', 'label', 'fcf' or 'spot' */
 function draw(id, t, kind, q, spec, why, x) { return ext(ext({ id: id, t: t, type: 'draw', kind: kind, q: q, why: why, lp: 'draw' }, spec), x); }

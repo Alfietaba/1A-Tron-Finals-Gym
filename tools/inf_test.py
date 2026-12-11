@@ -22,6 +22,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={'width': 390, 'height': 844})
+        await ctx.route('**/*.supabase.co/**', lambda r: r.abort())   # tests never reach the real leaderboard
         await ctx.add_init_script("if (!sessionStorage.getItem('seeded')) { localStorage.clear(); sessionStorage.setItem('seeded', '1'); }")
         pg = await ctx.new_page()
         errs = []

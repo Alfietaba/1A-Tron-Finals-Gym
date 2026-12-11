@@ -31,6 +31,12 @@ COURSES.forEach(c => {
         if (q.kind === 'fcf') { if (!GDT.some(g => g[0] === q.ans.sym) || isNaN(parseFloat(q.ans.tol)) || !['', 'M', 'L'].includes(q.ans.mod || '')) throw 'fcf answer'; }
         if (q.kind === 'spot') { if (!(q.a >= 0 && q.a < q.spots.length) || !q.spots.every(sp => sp.length === 5)) throw 'spot'; }
       }
+      else if (q.type === 'code') {   // typed code: the model answer (and every alternative) must match itself, and a blank must score 0
+        fmt(q.q); fmt(q.why || ''); if (!String(q.ans || '').trim()) throw 'code answer';
+        [q.ans].concat(q.alts || []).forEach(a => { if (!gradeQ(q, { text: a }).ok) throw 'code self-grade'; });
+        if (gradeQ(q, { text: '' }).frac !== 0) throw 'code blank scores';
+        if (/[\u0001-\u0004]/.test(q.ans)) throw 'code answer has markup';
+      }
       else if (q.type === 'proof' || q.type === 'order') { const r = gradeQ(q, { built: q.steps.map((_, i) => i) }); if (!r.ok) throw 'order self-grade'; (q.alt||[]).forEach(a => { if (!gradeQ(q, {built:a}).ok) throw 'alt'; if (a.length !== q.steps.length) throw 'alt len'; }); }
       else {
         const parts = partsOf(q);
@@ -45,7 +51,7 @@ COURSES.forEach(c => {
     } catch (e) { bad++; console.log('FAIL', c.code, q.id, e); }
   });
   // every question is marked by the app: no type it can't grade
-  c.Q.forEach(q => { if (!['mc', 'num', 'multi', 'txt', 'proof', 'order', 'draw'].includes(q.type)) { bad++; console.log('UNMARKABLE type', c.code, q.id, q.type); } if (/(src|href)=\\?"undefined/.test(String(q.q) + JSON.stringify(q.opts || '') + String(q.svg || '') + String(q.why || ''))) { bad++; console.log('MISSING FIGURE', c.code, q.id); } });
+  c.Q.forEach(q => { if (!['mc', 'num', 'multi', 'txt', 'proof', 'order', 'draw', 'code'].includes(q.type)) { bad++; console.log('UNMARKABLE type', c.code, q.id, q.type); } if (/(src|href)=\\?"undefined/.test(String(q.q) + JSON.stringify(q.opts || '') + String(q.svg || '') + String(q.why || ''))) { bad++; console.log('MISSING FIGURE', c.code, q.id); } });
   // a review deck the course follows: every listed slide needs at least one question tagged with it (sl)
   if (c.reviewSlides) { const have = new Set(); c.Q.forEach(q => (q.sl || []).forEach(v => have.add(v))); const miss = c.reviewSlides.filter(v => !have.has(v)); if (miss.length) { bad++; console.log('REVIEW SLIDES WITHOUT QUESTIONS', c.code, miss.join(', ')); } else console.log('  review slides covered:', c.reviewSlides.length); }
   // no duplicate questions: the same stem with the same answer, or nearly the same stem (4-character shingles, Jaccard >= 0.8) with the same answer

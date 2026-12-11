@@ -68,11 +68,13 @@ async def main():
         url = (ROOT / 'out' / 'test.html').as_uri()
 
         ctx = await br.new_context(viewport={'width': 1280, 'height': 860}, device_scale_factor=1.5)
+        await ctx.route('**/*.supabase.co/**', lambda r: r.abort())   # tests never reach the real leaderboard
         await ctx.add_init_script(INIT)
         pg = await ctx.new_page()
         await pg.goto(url); await pg.wait_for_timeout(700)
         await pg.screenshot(path=str(OUT / 'home.png'))
         ph = await br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
+        await ph.route('**/*.supabase.co/**', lambda r: r.abort())   # tests never reach the real leaderboard
         await ph.add_init_script(INIT); pp = await ph.new_page(); await pp.goto(url); await pp.wait_for_timeout(700)
         await pp.screenshot(path=str(OUT / 'home-phone.png')); await ph.close()
         await open_course(pg, 'math115')
@@ -81,6 +83,7 @@ async def main():
         await ctx.close()
 
         ctx = await br.new_context(viewport={'width': 1440, 'height': 900}, device_scale_factor=1.5)
+        await ctx.route('**/*.supabase.co/**', lambda r: r.abort())   # tests never reach the real leaderboard
         await ctx.add_init_script(INIT)
         pg = await ctx.new_page()
         await pg.goto(url); await pg.wait_for_timeout(500)
@@ -93,6 +96,7 @@ async def main():
         await ctx.close()
 
         ctx = await br.new_context(viewport={'width': 1280, 'height': 900}, device_scale_factor=1.5)
+        await ctx.route('**/*.supabase.co/**', lambda r: r.abort())   # tests never reach the real leaderboard
         await ctx.add_init_script(INIT)
         pg = await ctx.new_page()
         await pg.goto(url); await pg.wait_for_timeout(500)
@@ -106,6 +110,7 @@ async def main():
         await ctx.close()
 
         ctx = await br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        await ctx.route('**/*.supabase.co/**', lambda r: r.abort())   # tests never reach the real leaderboard
         await ctx.add_init_script(INIT)
         pg = await ctx.new_page()
         await pg.goto(url); await pg.wait_for_timeout(500)

@@ -71,7 +71,7 @@ Send Alfie a song or feedback: in Settings, flip the envelope to Song rec or Fee
   - vectors and matrices
   - proofs built from tiles, including some wrong tiles
   - tracing C++ output
-  - code puzzles with decoy lines
+  - typed C++ for MTE 121: write the code yourself, the way the exam asks. An exact match (spacing ignored) counts straight away. Otherwise, opened inside Claude, Claude checks it like a TA; on GitHub Pages you compare yours with the model answer and say whether it does the same thing. Mock exams match it against the model answer, with part marks for a near miss
   - drawing questions for EGAD, like the drawing parts of the term test: draw the missing orthographic view on a snap grid (visible and hidden lines, marked against the view worked out from a 3D model of the part, wherever you draw it on the grid); label a screw thread, control frame, hole types, section view or line types; build a feature control frame from its symbol, Ø, tolerance, modifier and datums; and tap where something belongs on a drawing. A generator makes endless draw-the-view parts
 - **Write the code.** Full C++ programs marked against a 10-mark rubric:
   - Opened inside Claude, the page has Claude mark your program like a TA would: does it compile, what does it print on each test, where does it lose marks, and what to fix first. It never writes the code for you.

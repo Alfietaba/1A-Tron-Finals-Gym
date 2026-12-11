@@ -16,6 +16,7 @@ async def main():
         for name, stub in [('claude', True), ('self', False)]:
             for vpn, vp in [('desk', {'width': 1300, 'height': 900}), ('phone', {'width': 390, 'height': 844})]:
                 ctx = await br.new_context(viewport=vp)
+                await ctx.route('**/*.supabase.co/**', lambda r: r.abort())   # tests never reach the real leaderboard
                 if stub: await ctx.add_init_script(STUB)
                 pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
                 await pg.goto((B/'out/test.html').as_uri()); await pg.wait_for_timeout(300)

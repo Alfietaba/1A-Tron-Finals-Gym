@@ -2925,14 +2925,14 @@ wait(20, msec);   wait(2, seconds);
 rotateRobot(angle, speed);            // given on the exams
 // 1 wheel turn = 200 mm:  degrees = mm / 200 * 360`]
     ] },
-  mock: { minutes: 120, blurb: 'Final length: 10 multiple choice (2 points each), 4 output traces (5 points each) and 3 build-the-code puzzles (10 points each). Traces now include arrays, structs, classes and pointers, so track every member of every object and what every pointer points to.',
+  mock: { minutes: 120, blurb: 'Final length: 10 multiple choice (2 points each), 4 output traces (5 points each) and 3 write-the-code questions (10 points each), where you type the code. Traces now include arrays, structs, classes and pointers, so track every member of every object and what every pointer points to.',
     sections: [
       { label: 'Multiple choice', short: 'multiple choice', n: 10, pts: 2, pick: function (q) { return q.type === 'mc'; } },
       { label: 'Output trace', short: 'output trace', n: 4, pts: 5, pick: function (q) { return q.type === 'txt'; } },
-      { label: 'Build the code', short: 'build the code', n: 3, pts: 10, pick: function (q) { return q.type === 'order'; } }
+      { label: 'Write the code', short: 'write the code', n: 3, pts: 10, pick: function (q) { return q.type === 'code' ? /\n/.test(q.ans) : q.type === 'order'; } }
     ] },
   how: ['Output questions accept any spacing at the ends of lines, and a line break counts as a space. Spaces between values still matter.',
-    'Writing questions turn into build-the-code puzzles: tap the lines in order, and leave the decoys out. On the real exam you write the whole program, so also write the past-exam programs out on paper.',
+    'Writing questions are typed, like the real exam: write the code in the box. An exact match (spacing ignored) counts right away; otherwise Claude checks it in the Claude copy, or you compare yours with the model answer. In a mock exam it is matched against the model answer, with part marks for a near miss.',
     'The VEX questions follow the robot questions on past exams: a VEX IQ robot in the standard configuration, configureAllSensors(), a given rotateRobot(angle, speed), and parts asking for an assumption, an issue and functions with parameters. Device names follow VEXcode IQ defaults. The logic carries over if your lab names them differently.']
 });
 })();

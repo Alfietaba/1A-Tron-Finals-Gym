@@ -16,6 +16,7 @@ ANSWER = """(right) => {
     document.querySelector('.bar .btn.wide').click(); return 'draw';
   }
   if (!right || q.type === 'proof' || q.type === 'order') { document.querySelector('.bar .link').click(); return 'giveup'; }
+  if (q.type === 'code') { const ta = card.querySelector('textarea.code-ans'); ta.value = q.ans; ta.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('.bar .btn.wide').click(); return 'code'; }
   const set = (inp, v) => { inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); };
   const inputs = [...card.querySelectorAll('input.cell')];
   if (q.type === 'txt') set(inputs[0], [].concat(q.ans)[0]);
@@ -32,6 +33,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={'width': 1440, 'height': 900})
+        await ctx.route('**/*.supabase.co/**', lambda r: r.abort())   # tests never reach the real leaderboard
         await ctx.add_init_script("if (!sessionStorage.getItem('s')) { localStorage.clear(); sessionStorage.setItem('s', '1'); }")
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
