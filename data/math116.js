@@ -1088,6 +1088,27 @@ var OFF_Q = {};
  'k18-2', 'k18-3', 'k18-5', 'k18-7', 'k18-11', 'k18-12', 'k18-17',
  'k19-4', 'k19-6', 'k19-8', 'k19-9', 'k19-11',
  'k20-6', 'k20-8'].forEach(function (id) { OFF_Q[id] = 1; });
+/* Dec 12: cut again to the 250 most important questions (the warm-up aside), as Alfie asked before the final.
+   Kept: every question from the real F19 final, the newest tutorial and practice set work (Tutorial 10, Practice
+   Set 11, the integration practice), then tutorial and practice set questions before the gym's own, long answers
+   before multiple choice, and no two that ask the same thing. About 190 of the 250 are from after the midterm,
+   since the final is very heavily weighted there. These ids are the ones that cut hides. */
+['ps1-2c', 'tu1-3c', 'k1-1', 'k1-4', 'k1-6', 'k1-8', 'ps1-1a', 'ps1-6', 'ps1-3a', 'ps1-4a', 'tu1-3a', 'tu1-3b',
+ 'tu1-4c', 'k2-2', 'k2-3', 'k2-10', 'ps2-3b', 'tu2-3a', 'tu2-1', 'ps2-1b', 'ps2-1c', 'ps2-2a', 'ps2-3a', 'ps2-3c',
+ 'tu2-3b', 'k3-4', 'k3-5', 'k3-12', 'ps2-8b', 'tu2-4b', 'tu2-4c', 'k4-3', 'k4-6', 'k4-7', 'k4-8', 'k4-9',
+ 'ps4-1e', 'tu4-1c', 'k5-2', 'k5-3', 'k5-10', 'k5-1', 'k5-8', 'tu3-4', 'ps3-3c', 'ps3-2a', 'ps3-6', 'tu3-3',
+ 'k6-3', 'k6-11', 'k6-1', 'k6-6', 'k6-14', 'tu4-2', 'ps3-1a', 'ps4-2', 'tu3-2a', 'k7-8', 'k7-3', 'k7-4',
+ 'k7-7', 'k7-10', 'k8-1', 'k8-4', 'k8-6', 'k8-10', 'k8-12', 'k8-13', 'k8-14', 'k8-15', 'k8-16', 'k8-18',
+ 'k8-21', 'k8-7', 'k8-25', 'tu4-4', 'ps4-6a', 'tu6-4c', 'k9-1', 'k9-10', 'k9-4', 'k9-7', 'ps5-4e', 'ps5-3b',
+ 'ps5-5', 'ps5-9a', 'ps5-9c', 'ps6-3', 'ps5-3d', 'ps6-1c', 'tu5-1b', 'ps5-6a', 'ps5-7', 'tu5-4', 'k10-11', 'k10-21',
+ 'k10-14', 'k10-16', 'k10-17', 'k10-18', 'k10-24', 'k10-1', 'k10-4', 'k10-12', 'k10-22', 'ps6-5', 'ps7-3b', 'ps7-4',
+ 'k11-7', 'k11-9', 'k11-3', 'k11-5', 'k12-9', 'k12-3', 'k12-5', 'k12-2', 'k13-10', 'k13-3', 'k13-5', 'k13-9',
+ 'k14-2', 'k14-7', 'k14-10', 'k16-6', 'k16-9', 'k16-10', 'k17-2', 'k18-1', 'k18-9', 'k18-13', 'k18-14', 'k18-16',
+ 'k18-18', 'ps9-7d', 'ps10-1a', 'ps10-2a', 'ps10-2b', 'k19-1', 'k19-2', 'k19-3', 'k19-7', 'k19-10', 'k19-5', 'ip2-d8',
+ 'ip2-c4', 'ip2-c6', 'ps10-3a', 'ps10-3d', 'ps10-3e', 'ps10-3f', 'ps10-3g', 'ps10-3h', 'k20-1', 'k20-2', 'k20-3', 'k20-4',
+ 'k20-7', 'k20-9', 'k20-10', 'k20-5', 'k20-11', 'ip2-c1', 'ip2-c2', 'ps10-5a', 'ps10-5b', 'ps10-5c', 'ps10-5d', 'k21-8',
+ 'k21-1', 'k21-2', 'k21-3', 'k21-4', 'k21-5', 'k21-7', 'k21-9', 'k21-10', 'k21-6', 'k22-10', 'k23-6', 'k23-7',
+ 'k24-1', 'k24-4'].forEach(function (id) { OFF_Q[id] = 1; });
 Q = Q.filter(function (q) { return !OFF_Q[q.id]; });
 COURSES.push({
   id: 'math116', code: 'MATH 116', offQ: OFF_Q, name: 'Calculus 1 for Engineering', key: 'math116-midterm-gym-v1', hue: 'c4',

@@ -1027,8 +1027,26 @@ Q.forEach(function (q) {
   if (q.parts) q.parts.forEach(function (p) { p.ask = chem(p.ask); p.why = chem(p.why); p.hint = chem(p.hint); });
 });
 
+/* Dec 12: cut to the 250 most important questions (the warm-up aside), as Alfie asked before the final. The final is
+   focused on after the midterm (Units 3 to 6), so those keep almost everything, and Units 1 and 2 keep 33 of their
+   most useful questions (moles and stoichiometry, solutions, ideal gas and partial pressures, which the later units
+   build on). Every question from the real F23 final stays. Removing an id brings it back; CHE_OFF also hides
+   tutorial ids (see TUT in data/tut/_tut.js). */
+var CHE_OFF = {};
+['h1-11', 'h1-12', 'h1-4', 'h1-10', 'h1-13', 'h1-1', 'h1-2', 'h1-3', 'h1-5', 'h1-6', 'h1-7', 'h1-8',
+ 'h1-9', 'tu1-1', 'h2-8', 'h2-2', 'h2-3', 'h2-5', 'h2-9', 'h2-1', 'h2-4', 'h2-6', 'h2-7', 'h3-9',
+ 'h3-10', 'h3-1', 'h3-2', 'h3-3', 'h3-5', 'h3-7', 'h4-10', 'h4-1', 'h4-2', 'h4-6', 'h4-7', 'h4-8',
+ 'h4-9', 'tu3-3', 'h5-5', 'h5-8', 'h5-1', 'h5-3', 'h5-7', 'h5-2', 'h5-4', 'h5-6', 'h6-4', 'h6-6',
+ 'h6-1', 'h6-5', 'tu1-5b', 'tu1-5a', 'tu1-5c', 'tu2-6', 'tu3-2b', 'h7-5', 'h7-8', 'h7-1', 'h7-2', 'h7-3',
+ 'h7-4', 'h7-6', 'h7-7', 'h8-3', 'h8-10', 'h8-12', 'h8-1', 'h8-2', 'h8-4', 'h8-5', 'h8-6', 'h8-7',
+ 'h8-8', 'h8-9', 'h9-4', 'h9-7', 'h9-8', 'h9-12', 'h9-13', 'h9-2', 'h9-6', 'h9-10', 'h9-1', 'h9-3',
+ 'h9-5', 'h9-11', 'h10-4', 'h10-9', 'h10-19', 'h10-23', 'h10-1', 'h10-2', 'h10-3', 'h10-5', 'h10-6', 'h10-7',
+ 'h10-8', 'h10-10', 'h10-11', 'h10-12', 'h10-13', 'h10-14', 'h10-15', 'h10-16', 'h10-17', 'h10-18', 'h10-20', 'h10-21',
+ 'h10-22', 'h11-11', 'h12-4', 'h14-11', 'h15-3', 'h16-6', 'h17-1', 'h18-13', 'h20-10', 'h21-1', 'h22-11'].forEach(function (id) { CHE_OFF[id] = 1; });
+Q = Q.filter(function (q) { return !CHE_OFF[q.id]; });
+
 COURSES.push({
-  id: 'che102', code: 'CHE 102', name: 'Chemistry for Engineers', key: 'che102-midterm-gym-v1', hue: 'c2', tol: 0.01,
+  id: 'che102', code: 'CHE 102', offQ: CHE_OFF, name: 'Chemistry for Engineers', key: 'che102-midterm-gym-v1', hue: 'c2', tol: 0.01,
   exam: { at: '2026-12-15T09:00:00-05:00', label: 'Tue Dec 15, 9:00 AM', name: 'Final' },
   scope: 'Units 1 to 6: stoichiometry, gases, rates, phase, chemical and electrochemical equilibrium',
   topics: T, Q: Q,

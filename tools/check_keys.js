@@ -66,6 +66,7 @@ COURSES.forEach(c => {
   if (c.id === 'che102') c.Q.forEach(q => { const all = [q.q, q.why, q.hint].concat(q.opts || [], ...(q.parts || []).map(p => [p.ask, p.why, p.hint])).join(' '); if (all.indexOf('$') >= 0) { bad++; console.log('stray $', q.id); } });
   // difficulty: every unit has very easy to hard among its questions
   c.topics.filter(t => !t.extra).forEach(t => {
+    if (c.Q.filter(q => q.t === t.id).length < 5) return;   // a unit cut down to a few questions (a 250-question focus) can't hold all four levels
     const lv = new Set(c.Q.filter(q => q.t === t.id).map(q => q.d));
     [1, 2, 3, 4].forEach(d => { if (!lv.has(d)) { bad++; console.log('DIFF missing level', d, c.code, t.id); } });
   });
