@@ -1046,7 +1046,7 @@ var CHE_OFF = {};
 Q = Q.filter(function (q) { return !CHE_OFF[q.id]; });
 
 COURSES.push({
-  id: 'che102', code: 'CHE 102', offQ: CHE_OFF, name: 'Chemistry for Engineers', key: 'che102-midterm-gym-v1', hue: 'c2', tol: 0.01,
+  id: 'che102', latex: 'chem', code: 'CHE 102', offQ: CHE_OFF, name: 'Chemistry for Engineers', key: 'che102-midterm-gym-v1', hue: 'c2', tol: 0.01,
   exam: { at: '2026-12-15T09:00:00-05:00', label: 'Tue Dec 15, 9:00 AM', name: 'Final' },
   scope: 'Units 1 to 6: stoichiometry, gases, rates, phase, chemical and electrochemical equilibrium',
   topics: T, Q: Q,

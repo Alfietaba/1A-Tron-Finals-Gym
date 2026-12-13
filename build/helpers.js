@@ -139,11 +139,30 @@ var TEX_SYM = { '−': '-', '–': '-', '-': '-', '+': '+', '=': '=', '<': '<', 
   '⇔': '\\Leftrightarrow ', '∘': '\\circ ', '±': '\\pm ', '∞': '\\infty ', '∪': '\\cup ', '∩': '\\cap ', '∈': '\\in ', '∉': '\\notin ', '⊆': '\\subseteq ',
   'π': '\\pi ', 'θ': '\\theta ', 'Δ': '\\Delta ', 'δ': '\\delta ', 'ε': '\\varepsilon ', 'λ': '\\lambda ', 'α': '\\alpha ', 'β': '\\beta ', 'γ': '\\gamma ',
   'μ': '\\mu ', 'σ': '\\sigma ', 'ρ': '\\rho ', 'ω': '\\omega ', 'φ': '\\varphi ', 'Σ': '\\sum ', '∑': '\\sum ', '∫': '\\int ', '∂': '\\partial ', '′': "'", '″': "''",
-  '°': '^{\\circ}', '…': '\\ldots ', '⋯': '\\cdots ', '≡': '\\equiv ', '∝': '\\propto ', '√': '\\sqrt', '%': '\\%' };
+  '⇌': '\\rightleftharpoons ', '°': '^{\\circ}', '…': '\\ldots ', '⋯': '\\cdots ', '≡': '\\equiv ', '∝': '\\propto ', '√': '\\sqrt', '%': '\\%' };
 var TEX_GREEK = 'πθΔδελαβγμσρωφ';
-var TEX_SUP = { '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁰': '0', '¹': '1', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', 'ⁿ': 'n' };
+var TEX_SUP = { '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁰': '0', '¹': '1', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+', 'ⁿ': 'n' };
+var TEX_SUBC = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9', 'ₐ': 'a', 'ₑ': 'e', 'ₒ': 'o', 'ₓ': 'x', 'ₙ': 'n', 'ₘ': 'm', 'ₖ': 'k', 'ₗ': 'l', 'ₚ': 'p', 'ₛ': 's', 'ₜ': 't', 'ᵢ': 'i', 'ⱼ': 'j' };
 var TEX_VARS = /^[xyztuvwabckmnhrspqfge]{2}$/, TEX_STOP = { as: 1, at: 1, an: 1, am: 1, by: 1, us: 1, up: 1, so: 1, ha: 1, ah: 1, pm: 1, be: 1, me: 1, he: 1, we: 1, ex: 1 };
 var TEX_UNIT = /^(m|s|cm|mm|km|kg|g|J|N|W|L|mL|h|min|rad|Pa|kPa)$/;
+/* chemistry (latex: 'chem'): more units, formulas set upright, reaction arrows */
+var TEX_UNIT_CHEM = /^(m|s|cm|mm|km|nm|kg|g|mg|J|kJ|N|W|kW|mW|Wh|L|mL|h|min|Pa|kPa|MPa|mol|mmol|atm|bar|torr|Torr|mmHg|psi|M|mM|K|V|mV|A|C|Hz|ft|mi|lb|lbm|lbf|Btu|gal|cal|kcal|day|days|year|years|yr)$/;
+var TEX_EL = '(?:He|Li|Be|Ne|Na|Mg|Al|Si|Cl|Ar|Ca|Sc|Ti|Cr|Mn|Fe|Co|Ni|Cu|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Zr|Nb|Mo|Tc|Ru|Rh|Pd|Ag|Cd|In|Sn|Sb|Te|Xe|Cs|Ba|La|Ce|Pt|Au|Hg|Tl|Pb|Bi|Po|At|Rn|Ra|Th|Pa|Pu|Am|U|W|Y|V|K|I|H|B|C|N|O|F|P|S)';
+var TEX_CNT = '(?:[₀-₉]+|<sub>\\d+</sub>)?';
+var TEX_SPECIES = new RegExp('(?:' + TEX_EL + TEX_CNT + '|\\((?:' + TEX_EL + TEX_CNT + ')+\\)(?:[₀-₉]+|<sub>\\d+</sub>))+([⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]|<sup>\\d*[+−-]</sup>)?(\\((?:aq|s|l|g)\\))?(?![A-Za-z])', 'y');
+var TEX_NOTCHEM = /^(In|As|At|Be|He|No|Am|Pa|Po|SI|OK|NB|US|CV|BS|PS|ON|[IVX]+)$/;   /* words and numerals that only look like formulas */
+var TEX_CHEMVAR = /(?:nRT|PVM|nFE|akt|RT|iK|PV|nF|nE|FE|VM|nR)(?![A-Za-z])/y;   /* products of quantities: nRT, nFE°, iK_f */
+function texChem() { return typeof CUR !== 'undefined' && CUR && CUR.latex === 'chem'; }
+function texUnit(v) { return (texChem() ? TEX_UNIT_CHEM : TEX_UNIT).test(v); }
+/* LaTeX for a formula as written: H₂O, SO₄²⁻, Fe(OH)₃, ClO<sub>2</sub>⁻, Fe³⁺(aq) */
+function texSpecies(src, charge) {
+  var body = charge ? src.slice(0, src.lastIndexOf(charge)) + src.slice(src.lastIndexOf(charge) + charge.length) : src;
+  body = body.replace(/<sub>(\d+)<\/sub>|[₀-₉]+/g, function (m, d) { return '_{' + (d || m.split('').map(function (c) { return TEX_SUBC[c]; }).join('')) + '}'; });
+  var st = /\((?:aq|s|l|g)\)$/.exec(body), state = st ? st[0] : '';
+  if (st) body = body.slice(0, -state.length);
+  var ch = /^<sup>/.test(charge) ? charge.slice(5, -6).replace('−', '-') : charge.split('').map(function (c) { return TEX_SUP[c]; }).join('');
+  return '\\mathrm{' + body + (charge ? '^{' + ch + '}' : '') + state + '}';
+}
 function texLatexOn() { return typeof katex !== 'undefined' && typeof CUR !== 'undefined' && CUR && CUR.latex; }
 /* split s into tokens; HTML tags (other than sub and sup), code and figures come in as placeholders */
 function texToks(s) {
@@ -170,17 +189,33 @@ function texToks(s) {
     if ((m = R(/\{\{([^}]*)\}\}/y))) { t.push({ k: 'cmd', c: 'vec', a: [m[1]] }); i += m[0].length; continue; }
     if ((m = R(/~([^~\s][^~]*)~/y))) { t.push({ k: 'cmd', c: 'arrow', a: [m[1]] }); i += m[0].length; continue; }
     if ((m = R(/(?:e\.g\.|i\.e\.|etc\.|vs\.)/y))) { t.push({ k: 'word', v: m[0] }); i += m[0].length; continue; }
+    if (texChem() && /[A-Za-z]/.test(ch) && !/[A-Za-z]/.test(s.charAt(i - 1))) {
+      var pc = t[t.length - 1];
+      if ((m = R(TEX_CHEMVAR))) { t.push({ k: 'wvar', v: m[0] }); i += m[0].length; continue; }
+      if ((m = R(/e⁻(?![A-Za-z])/y))) { t.push({ k: 'chem', v: m[0], tex: '\\mathrm{e^{-}}', strong: true }); i += m[0].length; continue; }
+      if ((m = R(TEX_SPECIES))) {
+        var sp0 = m[0], els = (sp0.match(new RegExp(TEX_EL, 'g')) || []).length, extra = /[₀-₉]|<sub>/.test(sp0) || !!m[1] || !!m[2];
+        if (/^[A-Z]\((?:aq|s|l|g)\)$/.test(sp0)) extra = false;
+        if (extra || (!TEX_NOTCHEM.test(sp0) && (els > 1 || sp0.length === 2))) {
+          t.push({ k: 'chem', v: sp0, tex: texSpecies(sp0, m[1] || ''), strong: extra }); i += sp0.length; continue;
+        }
+      }
+      if (pc && pc.k !== 'sp' && (m = R(/\((?:aq|s|l|g)\)/y))) { t.push({ k: 'state', v: m[0] }); i += m[0].length; continue; }
+    }
+    if (texChem() && ch === '(' && (m = R(/\((?:aq|s|l|g)\)/y)) && t.length && /wvar|var|close|chem|supch|subch/.test(t[t.length - 1].k)) { t.push({ k: 'state', v: m[0] }); i += m[0].length; continue; }
     if ((m = R(/[A-Za-z]+\d+[A-Za-z0-9]*/y))) { t.push({ k: 'word', v: m[0] }); i += m[0].length; continue; }   /* labels like Q14, PS11 */
     if ((m = R(/[A-Za-z]+(?:[-'’][A-Za-z]+)*/y))) {
       var w = m[0], k = 'word';
       if (TEX_FN[w] && !(/^(max|min|lim)$/.test(w) && !/^(\(|<sub>|_\{)/.test(s.slice(i + w.length)))) k = 'fn';
+      else if (w.length === 1 && t.length && t[t.length - 1].k === 'punct' && t[t.length - 1].v === "'") k = 'word';
       else if (w.length === 1) k = /[a-z]/.test(w) && w !== 'a' ? 'var' : 'wvar';
       else if (/^d[a-zA-Zθ]$/.test(w) || (TEX_VARS.test(w) && !TEX_STOP[w])) k = 'wvar';
       t.push({ k: k, v: w }); i += w.length; continue;
     }
     if ((m = R(/\d+(?:\.\d+)?|\.\d+/y))) { t.push({ k: 'num', v: m[0] }); i += m[0].length; continue; }
     if ((m = R(/[½¼¾⅓⅔]/y))) { t.push({ k: 'num', v: { '½': '\\tfrac{1}{2}', '¼': '\\tfrac{1}{4}', '¾': '\\tfrac{3}{4}', '⅓': '\\tfrac{1}{3}', '⅔': '\\tfrac{2}{3}' }[m[0]], src: m[0] }); i++; continue; }
-    if ((m = R(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ]+/y))) { t.push({ k: 'supch', v: m[0] }); i += m[0].length; continue; }
+    if ((m = R(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿ]+/y))) { t.push({ k: 'supch', v: m[0] }); i += m[0].length; continue; }
+    if ((m = R(/[₀₁₂₃₄₅₆₇₈₉ₐₑₒₓₙₘₖₗₚₛₜᵢⱼ]+/y))) { t.push({ k: 'subch', v: m[0] }); i += m[0].length; continue; }
     if ('([{'.indexOf(ch) >= 0) { t.push({ k: 'open', v: ch }); i++; continue; }
     if (')]}'.indexOf(ch) >= 0) { t.push({ k: 'close', v: ch }); i++; continue; }
     if (ch === "'" || ch === '’') { var pv = t[t.length - 1]; t.push({ k: pv && (pv.k === 'var' || pv.k === 'wvar' || pv.k === 'close') ? 'sym' : 'punct', v: "'" }); i++; continue; }
@@ -188,6 +223,8 @@ function texToks(s) {
       /* a hyphen or dash between words, or with spaces around it in prose, is punctuation */
       var prev = t[t.length - 1], nx = s.charAt(i + 1);
       if ((ch === '-' || ch === '–') && (!prev || prev.k === 'sp' || prev.k === 'word') && (nx === ' ' || /[A-Za-z]/.test(nx) && prev && prev.k === 'word')) { t.push({ k: 'punct', v: ch }); i++; continue; }
+      if (ch === '-' && prev && prev.k === 'word' && /\d/.test(nx)) { t.push({ k: 'punct', v: ch }); i++; continue; }
+      if ((ch === '-' || ch === '–') && prev && prev.k === 'chem' && /[A-Za-z]/.test(nx)) { t.push({ k: 'punct', v: ch }); i++; continue; }
       t.push({ k: 'sym', v: ch }); i++; continue;
     }
     t.push({ k: /[.,;:?!"“”]/.test(ch) ? 'punct' : 'other', v: ch }); i++;
@@ -204,7 +241,15 @@ function texOf(t, a, b, all) {
   for (var x = a; x < b; x++) if (t[x].v === '∫') hasInt = true;
   for (var i = a; i < b; i++) {
     var k = t[i], v = k.v;
-    if (k.k === 'sp') { out += ' '; continue; }
+    if (k.k === 'sp') {   /* between two upright words (mol HI, mol e⁻) the space is kept */
+      var lw = null, rw = null, rom = function (z) { return z && (z.k === 'chem' || z.unit || z.k === 'word'); };
+      for (var z1 = i - 1; z1 >= a; z1--) if (t[z1].k !== 'sp') { lw = t[z1]; break; }
+      for (var z2 = i + 1; z2 < b; z2++) if (t[z2].k !== 'sp') { rw = t[z2]; break; }
+      out += (rom(lw) && rom(rw) && !(rw.unit === 1)) || (lw && lw.k === 'chem' && rw && /num|var|wvar/.test(rw.k)) ? '\\ ' : ' '; continue;
+    }
+    if (k.k === 'chem') { out += k.tex; continue; }
+    if (k.k === 'state') { out += '\\mathrm{' + v + '}'; continue; }
+    if (k.k === 'subch') { out += '_{' + v.split('').map(function (c) { return TEX_SUBC[c]; }).join('') + '}'; continue; }
     if (k.k === 'num') { out += v; continue; }
     if (k.k === 'fn') { out += '\\' + v + ' '; continue; }
     if (k.unit) { out += (k.unit === 2 ? '' : '\\,') + '\\mathrm{' + v + '}'; continue; }
@@ -226,7 +271,7 @@ function texOf(t, a, b, all) {
     if (k.k === 'cmd') { out += texCmdL(k); continue; }
     if (k.k === 'punct') { out += v === ',' ? ',\\,' : v === ':' ? ':' : v === ';' ? ';\;' : v === '.' ? '.' : '\\text{' + v + '}'; continue; }
     if (k.k === 'word') {   /* only reached inside a fraction, root or power: short ones are variables, longer ones stay upright */
-      out += TEX_UNIT.test(v) ? '\\,\\mathrm{' + v + '}' : /^[a-zA-Z]{1,2}$/.test(v) ? v : '\\text{' + v.replace(/[\\{}$&#^_%~]/g, '') + '}';
+      out += texUnit(v) ? '\\,\\mathrm{' + v + '}' : /^[a-zA-Z]{1,2}$/.test(v) ? v : '\\text{' + v.replace(/[\\{}$&#^_%~]/g, '') + '}';
       continue;
     }
     if (k.k === 'ph') { throw new Error('figure inside math'); }
@@ -273,20 +318,30 @@ function texRunsOf(t) {
   /* units: a unit word after a number and a space (10 m, 3 cm/s, 250π cm³), upright */
   for (var u = 0; u < t.length; u++) {
     var tk = t[u];
-    if (!/word|var|wvar/.test(tk.k) || !TEX_UNIT.test(tk.v)) continue;
+    if (!/word|var|wvar/.test(tk.k)) continue;
+    if (/^[CFK]$/.test(tk.v) && t[u - 1] && t[u - 1].k === 'sym' && t[u - 1].v === '°') { tk.unit = 2; tk.k = 'wvar'; continue; }   /* °C */
+    if (!texUnit(tk.v)) continue;
     var b1 = t[u - 1], b2 = t[u - 2];
+    if (/^[AC]$/.test(tk.v) && !(b2 && (b2.k === 'supch' || (b2.k === 'num' && /\./.test(b2.v))))) continue;
     if (b1 && b1.k === 'sp' && b2 && (b2.k === 'num' || (b2.k === 'sym' && b2.v === 'π') || b2.k === 'supch')) tk.unit = 1;
     else if (b1 && b1.k === 'sp' && b2 && b2.k === 'word' && /^(in|of|per)$/.test(b2.v)) tk.unit = 2;   /* "in m", "in cm/s" */
-    else if (b1 && b1.k === 'sym' && b1.v === '/' && b2 && (b2.unit || (b2.k === 'supch' && t[u - 3] && t[u - 3].unit))) tk.unit = 2;   /* cm/s, cm²/s */
+    else {   /* cm/s, cm²/s, M⁻¹·s⁻¹, J/(mol·K) */
+      var w2 = u - 1, joined = false;
+      while (w2 >= 0 && ((t[w2].k === 'sym' && /[\/·]/.test(t[w2].v)) || t[w2].k === 'open' || t[w2].k === 'close' || t[w2].k === 'supch')) { if (t[w2].k === 'sym' || t[w2].k === 'open') joined = true; w2--; }
+      if (joined && w2 >= 0 && t[w2].unit) tk.unit = 2;
+    }
     if (tk.unit) { tk.k = 'wvar'; if (b1 && b1.k === 'sym' && b1.v === '/') b1.unitSlash = true; }
   }
   for (var i = 0; i < t.length; i++) {
     var k = t[i], prev = null, next = null, gapP = false, gapN = false;
     for (var p = i - 1; p >= 0; p--) { if (t[p].k !== 'sp') { prev = t[p]; break; } gapP = true; }
     for (var q = i + 1; q < t.length; q++) { if (t[q].k !== 'sp') { next = t[q]; break; } gapN = true; }
-    var nearMath = function (z, gap) { return z && (/sym|open|close|cmd|supch/.test(z.k) || (z.k === 'num' && !gap)) && !(z.k === 'sym' && z.v === '%'); };
+    var nearMath = function (z, gap) { return z && (/sym|open|close|cmd|supch|subch|chem|state/.test(z.k) || (z.k === 'num' && !gap)) && !(z.k === 'sym' && z.v === '%'); };
     var isMath = false, isStrong = false;
-    if (k.k === 'sym' || k.k === 'supch' || k.k === 'cmd' || k.k === 'fn') { isMath = true; isStrong = !(k.k === 'sym' && k.v === '%'); }
+    if (k.k === 'sym' || k.k === 'supch' || k.k === 'subch' || k.k === 'cmd' || k.k === 'fn') { isMath = true; isStrong = !(k.k === 'sym' && k.v === '%'); }
+    else if (k.k === 'chem' && k.strong) { isMath = true; isStrong = true; }
+    else if (k.k === 'chem') { isMath = st >= 0 || (next && ((next.k === 'sym' && /[+→⇌=]/.test(next.v)) || next.k === 'state')); }
+    else if (k.k === 'state') { isMath = st >= 0; }
     else if (k.k === 'var') { isMath = true; isStrong = true; }
     else if (k.k === 'wvar' && k.unit) { isMath = st >= 0 || (k.unit === 2 && !gapN && next && (next.k === 'supch' || (next.k === 'sym' && next.v === '/'))); }   /* "in cm²/s" */
     else if (k.k === 'wvar') { var nm = nearMath(prev, gapP) || nearMath(next, gapN); isMath = nm || (st >= 0 && strong && !/^[aA]$/.test(k.v)); isStrong = nm; }
@@ -304,7 +359,7 @@ function texRunsOf(t) {
     if (st < 0) st = i;
     if (k.k === 'open') depth++; else if (k.k === 'close') depth--;
     if (isStrong) strong = true;
-    if (/num|var|wvar|fn|cmd|supch/.test(k.k) || (k.k === 'sym' && TEX_GREEK.indexOf(k.v) >= 0) || k.v === '∞') body = true;
+    if (/num|var|wvar|fn|cmd|supch|subch|chem/.test(k.k) || (k.k === 'sym' && TEX_GREEK.indexOf(k.v) >= 0) || k.v === '∞') body = true;
   }
   close(t.length);
   var solo = t.filter(function (k) { return k.k !== 'sp'; });
