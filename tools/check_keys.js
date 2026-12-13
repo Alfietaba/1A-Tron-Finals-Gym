@@ -1,7 +1,10 @@
 // Self-consistency: every stored answer must grade as correct with the app's own grader.
 const fs = require('fs');
 const html = fs.readFileSync('docs/index.html', 'utf8');
-let js = html.match(/<script>([\s\S]*)<\/script>/)[1];
+let js = html.match(/<script>\n([\s\S]*)<\/script>/)[1];   // the app script (KaTeX has its own tag before it)
+global.self = global;   // KaTeX, so the courses that typeset their math are checked through it too
+new Function('exports', 'module', 'define', html.match(/<script>(!function[\s\S]*?)<\/script>/)[1])();   // no CommonJS names, so it lands on self.katex
+global.TEX_STRICT = true;   // a run KaTeX can't parse is a problem here, not a quiet fallback
 js = js.replace(/var reduced = window\.matchMedia[\s\S]*$/, '');      // cut before sound/DOM code
 js = js.replace("(function () {\n'use strict';", '');
 global.localStorage = { getItem: () => null, setItem: () => {} };
@@ -9,7 +12,7 @@ global.window = {}; global.document = {};
 eval(js + `
 let bad = 0, n = 0;
 COURSES.forEach(c => {
-  CUR = c;
+  CUR = c; if (c.latex && typeof katex === "undefined") { bad++; console.log("KaTeX missing for", c.id); }
   const ids = {};
   c.Q.forEach(q => {
     n++;

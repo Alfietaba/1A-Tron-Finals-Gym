@@ -127,12 +127,250 @@ function matHTML(body, aug) {
 function vecHTML(body) {
   return '<span class="mat" style="--cols:1">' + body.split(',').map(function (c) { return '<span>' + minus(c.trim()) + '</span>'; }).join('') + '</span>';
 }
+/* ============================================================
+   LATEX: courses with latex: true show their math typeset by KaTeX (inlined in the page).
+   The question files keep the gym's own notation (#frac{a}{b}, x<sup>2</sup>, √(…), ∫<sub>a</sub><sup>b</sup>, …);
+   texRuns finds the math in each sentence (the runs of variables, numbers, operators and math notation
+   between the words), writes each run as LaTeX, and fmt renders it. Anything KaTeX can't take stays as it was.
+   ============================================================ */
+var TEX_FN = { sin: 1, cos: 1, tan: 1, sec: 1, csc: 1, cot: 1, arcsin: 1, arccos: 1, arctan: 1, sinh: 1, cosh: 1, tanh: 1, ln: 1, log: 1, exp: 1, lim: 1, max: 1, min: 1, det: 1 };
+var TEX_SYM = { '−': '-', '–': '-', '-': '-', '+': '+', '=': '=', '<': '<', '>': '>', '/': '/', '*': '\\cdot ', '^': '^', '!': '!', '|': '|',
+  '×': '\\times ', '·': '\\cdot ', '÷': '\\div ', '≤': '\\le ', '≥': '\\ge ', '≠': '\\ne ', '≈': '\\approx ', '→': '\\to ', '←': '\\leftarrow ', '⇒': '\\Rightarrow ',
+  '⇔': '\\Leftrightarrow ', '∘': '\\circ ', '±': '\\pm ', '∞': '\\infty ', '∪': '\\cup ', '∩': '\\cap ', '∈': '\\in ', '∉': '\\notin ', '⊆': '\\subseteq ',
+  'π': '\\pi ', 'θ': '\\theta ', 'Δ': '\\Delta ', 'δ': '\\delta ', 'ε': '\\varepsilon ', 'λ': '\\lambda ', 'α': '\\alpha ', 'β': '\\beta ', 'γ': '\\gamma ',
+  'μ': '\\mu ', 'σ': '\\sigma ', 'ρ': '\\rho ', 'ω': '\\omega ', 'φ': '\\varphi ', 'Σ': '\\sum ', '∑': '\\sum ', '∫': '\\int ', '∂': '\\partial ', '′': "'", '″': "''",
+  '°': '^{\\circ}', '…': '\\ldots ', '⋯': '\\cdots ', '≡': '\\equiv ', '∝': '\\propto ', '√': '\\sqrt', '%': '\\%' };
+var TEX_GREEK = 'πθΔδελαβγμσρωφ';
+var TEX_SUP = { '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁰': '0', '¹': '1', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', 'ⁿ': 'n' };
+var TEX_VARS = /^[xyztuvwabckmnhrspqfge]{2}$/, TEX_STOP = { as: 1, at: 1, an: 1, am: 1, by: 1, us: 1, up: 1, so: 1, ha: 1, ah: 1, pm: 1, be: 1, me: 1, he: 1, we: 1, ex: 1 };
+var TEX_UNIT = /^(m|s|cm|mm|km|kg|g|J|N|W|L|mL|h|min|rad|Pa|kPa)$/;
+function texLatexOn() { return typeof katex !== 'undefined' && typeof CUR !== 'undefined' && CUR && CUR.latex; }
+/* split s into tokens; HTML tags (other than sub and sup), code and figures come in as placeholders */
+function texToks(s) {
+  var t = [], i = 0, m, R = function (re) { re.lastIndex = i; var r = re.exec(s); return r && r.index === i ? r : null; };
+  while (i < s.length) {
+    var ch = s.charAt(i);
+    if ((m = R(/\u0005\d+\u0006|\u000b\d+\u000c/y))) { t.push({ k: 'ph', v: m[0] }); i += m[0].length; continue; }
+    if ((m = R(/(?:\s|&nbsp;)+/y))) { t.push({ k: 'sp', v: m[0] }); i += m[0].length; continue; }
+    if ((m = R(/&(lt|gt|le|ge|amp);/y))) { t.push({ k: 'sym', v: { lt: '<', gt: '>', le: '≤', ge: '≥', amp: '&' }[m[1]] }); i += m[0].length; continue; }
+    if ((m = R(/<(sub|sup)>/y))) {
+      var depth = 1, j = i + m[0].length, re = new RegExp('<(/?)' + m[1] + '>', 'g'), e;
+      re.lastIndex = j;
+      while ((e = re.exec(s))) { depth += e[1] ? -1 : 1; if (!depth) break; }
+      if (!e) { t.push({ k: 'other', v: m[0] }); i += m[0].length; continue; }
+      t.push({ k: 'cmd', c: m[1], a: [s.slice(j, e.index)] }); i = e.index + e[0].length; continue;
+    }
+    if (ch === '#' && (m = R(/#(frac|sqrt|lim|cases)\{/y))) {
+      var n = { frac: 2, sqrt: 1, lim: 1, cases: 1 }[m[1]], j2 = i + m[0].length - 1, args = [];
+      for (var a = 0; a < n && s.charAt(j2) === '{'; a++) { var g = grab(s, j2); args.push(g.body); j2 = g.end; }
+      t.push({ k: 'cmd', c: m[1], a: args }); i = j2; continue;
+    }
+    if ((ch === '^' || ch === '_') && s.charAt(i + 1) === '{') { var g2 = grab(s, i + 1); t.push({ k: 'cmd', c: ch === '^' ? 'sup' : 'sub', a: [g2.body] }); i = g2.end; continue; }
+    if ((m = R(/\[\[(\|)?([^\]]+)\]\]/y))) { t.push({ k: 'cmd', c: 'mat', a: [m[2]], aug: !!m[1] }); i += m[0].length; continue; }
+    if ((m = R(/\{\{([^}]*)\}\}/y))) { t.push({ k: 'cmd', c: 'vec', a: [m[1]] }); i += m[0].length; continue; }
+    if ((m = R(/~([^~\s][^~]*)~/y))) { t.push({ k: 'cmd', c: 'arrow', a: [m[1]] }); i += m[0].length; continue; }
+    if ((m = R(/(?:e\.g\.|i\.e\.|etc\.|vs\.)/y))) { t.push({ k: 'word', v: m[0] }); i += m[0].length; continue; }
+    if ((m = R(/[A-Za-z]+\d+[A-Za-z0-9]*/y))) { t.push({ k: 'word', v: m[0] }); i += m[0].length; continue; }   /* labels like Q14, PS11 */
+    if ((m = R(/[A-Za-z]+(?:[-'’][A-Za-z]+)*/y))) {
+      var w = m[0], k = 'word';
+      if (TEX_FN[w] && !(/^(max|min|lim)$/.test(w) && !/^(\(|<sub>|_\{)/.test(s.slice(i + w.length)))) k = 'fn';
+      else if (w.length === 1) k = /[a-z]/.test(w) && w !== 'a' ? 'var' : 'wvar';
+      else if (/^d[a-zA-Zθ]$/.test(w) || (TEX_VARS.test(w) && !TEX_STOP[w])) k = 'wvar';
+      t.push({ k: k, v: w }); i += w.length; continue;
+    }
+    if ((m = R(/\d+(?:\.\d+)?|\.\d+/y))) { t.push({ k: 'num', v: m[0] }); i += m[0].length; continue; }
+    if ((m = R(/[½¼¾⅓⅔]/y))) { t.push({ k: 'num', v: { '½': '\\tfrac{1}{2}', '¼': '\\tfrac{1}{4}', '¾': '\\tfrac{3}{4}', '⅓': '\\tfrac{1}{3}', '⅔': '\\tfrac{2}{3}' }[m[0]], src: m[0] }); i++; continue; }
+    if ((m = R(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ]+/y))) { t.push({ k: 'supch', v: m[0] }); i += m[0].length; continue; }
+    if ('([{'.indexOf(ch) >= 0) { t.push({ k: 'open', v: ch }); i++; continue; }
+    if (')]}'.indexOf(ch) >= 0) { t.push({ k: 'close', v: ch }); i++; continue; }
+    if (ch === "'" || ch === '’') { var pv = t[t.length - 1]; t.push({ k: pv && (pv.k === 'var' || pv.k === 'wvar' || pv.k === 'close') ? 'sym' : 'punct', v: "'" }); i++; continue; }
+    if (TEX_SYM[ch] !== undefined) {
+      /* a hyphen or dash between words, or with spaces around it in prose, is punctuation */
+      var prev = t[t.length - 1], nx = s.charAt(i + 1);
+      if ((ch === '-' || ch === '–') && (!prev || prev.k === 'sp' || prev.k === 'word') && (nx === ' ' || /[A-Za-z]/.test(nx) && prev && prev.k === 'word')) { t.push({ k: 'punct', v: ch }); i++; continue; }
+      t.push({ k: 'sym', v: ch }); i++; continue;
+    }
+    t.push({ k: /[.,;:?!"“”]/.test(ch) ? 'punct' : 'other', v: ch }); i++;
+  }
+  return t;
+}
+/* LaTeX for a whole string that is all math (the inside of a fraction, a power, a root…) */
+function texAll(s) {
+  var toks = texToks(String(s));
+  return texOf(toks, 0, toks.length, true);
+}
+function texOf(t, a, b, all) {
+  var out = '', hasInt = false;
+  for (var x = a; x < b; x++) if (t[x].v === '∫') hasInt = true;
+  for (var i = a; i < b; i++) {
+    var k = t[i], v = k.v;
+    if (k.k === 'sp') { out += ' '; continue; }
+    if (k.k === 'num') { out += v; continue; }
+    if (k.k === 'fn') { out += '\\' + v + ' '; continue; }
+    if (k.unit) { out += (k.unit === 2 ? '' : '\\,') + '\\mathrm{' + v + '}'; continue; }
+    if (k.k === 'var' || k.k === 'wvar') { out += hasInt && /^d[a-zA-Zθ]$/.test(v) ? '\\,d' + v.slice(1) : v; continue; }
+    if (k.k === 'supch') { out += '^{' + v.split('').map(function (c) { return TEX_SUP[c]; }).join('') + '}'; continue; }
+    if (k.k === 'open' || k.k === 'close') { out += v === '{' ? '\\{' : v === '}' ? '\\}' : v; continue; }
+    if (k.k === 'sym' && v === '√') {
+      var n = i + 1; while (n < b && t[n].k === 'sp') n++;
+      if (n < b && t[n].k === 'open') {   /* √(…) */
+        var d = 0, e = n;
+        for (; e < b; e++) { if (t[e].k === 'open') d++; else if (t[e].k === 'close' && !--d) break; }
+        if (e < b) { out += '\\sqrt{' + texOf(t, n + 1, e, true) + '}'; i = e; continue; }
+      }
+      if (n < b && /num|var|wvar|fn/.test(t[n].k)) { out += '\\sqrt{' + texOf(t, n, n + 1, true) + '}'; i = n; continue; }
+      out += '\\sqrt{\\phantom{x}}'; continue;
+    }
+    if (k.k === 'sym' && /[−-]/.test(v)) { var pv2 = null; for (var z = i - 1; z >= a; z--) if (t[z].k !== 'sp') { pv2 = t[z]; break; } if (pv2 && pv2.k === 'sym' && /[\/×·*^]/.test(pv2.v)) { out += '{-}'; continue; } }
+    if (k.k === 'sym') { out += TEX_SYM[v] !== undefined ? TEX_SYM[v] : v; continue; }
+    if (k.k === 'cmd') { out += texCmdL(k); continue; }
+    if (k.k === 'punct') { out += v === ',' ? ',\\,' : v === ':' ? ':' : v === ';' ? ';\;' : v === '.' ? '.' : '\\text{' + v + '}'; continue; }
+    if (k.k === 'word') {   /* only reached inside a fraction, root or power: short ones are variables, longer ones stay upright */
+      out += TEX_UNIT.test(v) ? '\\,\\mathrm{' + v + '}' : /^[a-zA-Z]{1,2}$/.test(v) ? v : '\\text{' + v.replace(/[\\{}$&#^_%~]/g, '') + '}';
+      continue;
+    }
+    if (k.k === 'ph') { throw new Error('figure inside math'); }
+    if (v === '&') { out += '\\&'; continue; }
+    out += v.replace(/[\\{}$&#^_%~]/g, function (c) { return '\\' + c; });
+  }
+  return out;
+}
+var TEX_DEPTH = 0;
+function texCmdL(k) {
+  var A = k.a;
+  if (k.c === 'sub' || k.c === 'sup') { TEX_DEPTH += 2; var ss = (k.c === 'sub' ? '_{' : '^{') + texAll(A[0]) + '}'; TEX_DEPTH -= 2; return ss; }
+  if (k.c === 'frac') { TEX_DEPTH++; var fr = (TEX_DEPTH > 1 ? '\\frac{' : '\\dfrac{') + texAll(A[0]) + '}{' + texAll(A[1] || '') + '}'; TEX_DEPTH--; return fr; }
+  if (k.c === 'sqrt') return '\\sqrt{' + texAll(A[0]) + '}';
+  if (k.c === 'lim') return '\\lim\\limits_{' + texAll(A[0]) + '}';
+  if (k.c === 'arrow') return '\\vec{' + texAll(A[0]) + '}';
+  if (k.c === 'vec') return '\\begin{bmatrix}' + A[0].split(',').map(function (c) { return texAll(c.trim()); }).join('\\\\') + '\\end{bmatrix}';
+  if (k.c === 'mat') {
+    var rows = A[0].split(';').map(function (r) { return r.split(',').map(function (c) { return texAll(c.trim()); }); }), n = rows[0].length;
+    var spec = k.aug ? new Array(n).join('c') + '|c' : new Array(n + 1).join('c');
+    return '\\left[\\begin{array}{' + spec + '}' + rows.map(function (r) { return r.join('&'); }).join('\\\\') + '\\end{array}\\right]';
+  }
+  /* cases: "expr | cond;; expr | cond" */
+  return '\\begin{cases}' + A[0].split(';;').map(function (r) {
+    var p = r.lastIndexOf(' | '), e = p < 0 ? r : r.slice(0, p), c = p < 0 ? '' : r.slice(p + 3);
+    return texAll(e.trim()) + (c ? '&\\text{if } ' + texAll(c.trim()) : '');
+  }).join('\\\\') + '\\end{cases}';
+}
+/* the runs of math in a sentence: [start, end) token ranges worth typesetting */
+function texRunsOf(t) {
+  var runs = [], st = -1, depth = 0, strong = false, body = false;
+  var close = function (end) {
+    if (st >= 0) {
+      var e = end; while (e > st && (t[e - 1].k === 'sp' || (t[e - 1].k === 'punct' && t[e - 1].v !== ')'))) e--;
+      var s0 = st; while (s0 < e && t[s0].k === 'sp') s0++;
+      var d = 0, ok = true;
+      for (var x = s0; x < e; x++) { if (t[x].k === 'open') d++; else if (t[x].k === 'close' && --d < 0) ok = false; }
+      if (d > 0 && t[s0].k === 'open') { s0++; d--; }   /* "(the curves meet at x = 1)": leave the opening bracket as text */
+      if (d > 0 && t[e - 1].k === 'open') { e--; d--; while (e > s0 && t[e - 1].k === 'sp') e--; if (e > s0 && t[e - 1].k === 'sym') ok = false; }   /* "y = 0 (the x-axis)": leave the trailing bracket as text */
+      if (ok && d === 0 && strong && body && e > s0) runs.push([s0, e]);
+    }
+    st = -1; depth = 0; strong = false; body = false;
+  };
+  /* units: a unit word after a number and a space (10 m, 3 cm/s, 250π cm³), upright */
+  for (var u = 0; u < t.length; u++) {
+    var tk = t[u];
+    if (!/word|var|wvar/.test(tk.k) || !TEX_UNIT.test(tk.v)) continue;
+    var b1 = t[u - 1], b2 = t[u - 2];
+    if (b1 && b1.k === 'sp' && b2 && (b2.k === 'num' || (b2.k === 'sym' && b2.v === 'π') || b2.k === 'supch')) tk.unit = 1;
+    else if (b1 && b1.k === 'sp' && b2 && b2.k === 'word' && /^(in|of|per)$/.test(b2.v)) tk.unit = 2;   /* "in m", "in cm/s" */
+    else if (b1 && b1.k === 'sym' && b1.v === '/' && b2 && (b2.unit || (b2.k === 'supch' && t[u - 3] && t[u - 3].unit))) tk.unit = 2;   /* cm/s, cm²/s */
+    if (tk.unit) { tk.k = 'wvar'; if (b1 && b1.k === 'sym' && b1.v === '/') b1.unitSlash = true; }
+  }
+  for (var i = 0; i < t.length; i++) {
+    var k = t[i], prev = null, next = null, gapP = false, gapN = false;
+    for (var p = i - 1; p >= 0; p--) { if (t[p].k !== 'sp') { prev = t[p]; break; } gapP = true; }
+    for (var q = i + 1; q < t.length; q++) { if (t[q].k !== 'sp') { next = t[q]; break; } gapN = true; }
+    var nearMath = function (z, gap) { return z && (/sym|open|close|cmd|supch/.test(z.k) || (z.k === 'num' && !gap)) && !(z.k === 'sym' && z.v === '%'); };
+    var isMath = false, isStrong = false;
+    if (k.k === 'sym' || k.k === 'supch' || k.k === 'cmd' || k.k === 'fn') { isMath = true; isStrong = !(k.k === 'sym' && k.v === '%'); }
+    else if (k.k === 'var') { isMath = true; isStrong = true; }
+    else if (k.k === 'wvar' && k.unit) { isMath = st >= 0 || (k.unit === 2 && !gapN && next && (next.k === 'supch' || (next.k === 'sym' && next.v === '/'))); }   /* "in cm²/s" */
+    else if (k.k === 'wvar') { var nm = nearMath(prev, gapP) || nearMath(next, gapN); isMath = nm || (st >= 0 && strong && !/^[aA]$/.test(k.v)); isStrong = nm; }
+    else if (k.k === 'num' || k.k === 'open' || k.k === 'close') isMath = true;
+    else if (k.k === 'sp') { if (st >= 0) continue; else continue; }
+    else if (k.k === 'punct' && k.v === ',' && st >= 0 && depth > 0) {
+      /* an interval or point of plain numbers, [0, 2] or (0, 1), is maths like [0, π/4] is */
+      if (prev && prev.k === 'num' && next && next.k === 'num') { var z = q + 1; while (z < t.length && t[z].k === 'sp') z++; if (t[z] && t[z].k === 'close') strong = true; }
+      continue;
+    }
+    else if (k.k === 'punct' && k.v === '.' && st >= 0 && next && next.k === 'num' && t[i + 1] && t[i + 1].k === 'num') continue;
+    if (k.k === 'close' && st >= 0 && depth === 0) { close(i); continue; }
+    if (k.k === 'close' && st < 0) continue;
+    if (!isMath) { close(i); continue; }
+    if (st < 0) st = i;
+    if (k.k === 'open') depth++; else if (k.k === 'close') depth--;
+    if (isStrong) strong = true;
+    if (/num|var|wvar|fn|cmd|supch/.test(k.k) || (k.k === 'sym' && TEX_GREEK.indexOf(k.v) >= 0) || k.v === '∞') body = true;
+  }
+  close(t.length);
+  var solo = t.filter(function (k) { return k.k !== 'sp'; });
+  if (!runs.length && solo.length === 1 && solo[0].k === 'wvar' && /^[a-zA-Z]$/.test(solo[0].v)) { var at = t.indexOf(solo[0]); runs.push([at, at + 1]); }
+  return runs;
+}
+var TEX_CACHE = {};
+/* brackets around a fraction grow to fit it: (1/(2x)) → \left( \dfrac{1}{2x} \right) */
+function texGrow(tex) {
+  var st = [], br = 0, pairs = [];
+  for (var i = 0; i < tex.length; i++) {
+    var c = tex.charAt(i);
+    if (c === '\\') { i++; continue; }   /* \{ \( and commands: skip the next char */
+    if (c === '{') br++; else if (c === '}') br--;
+    else if (c === '(' || c === '[') st.push({ at: i, br: br, c: c });
+    else if (c === ')' || c === ']') {
+      var o = st.pop();
+      if (!o || o.br !== br || (o.c === '(') !== (c === ')')) return tex;
+      if (/\\d?frac/.test(tex.slice(o.at, i)) && !/\\left$|\\right$/.test(tex.slice(0, o.at))) pairs.push([o.at, i]);
+    }
+  }
+  if (st.length) return tex;
+  pairs.sort(function (a, b) { return b[0] - a[0]; });
+  var marks = [];
+  pairs.forEach(function (p) { marks.push([p[0], '\\left'], [p[1], '\\right']); });
+  marks.sort(function (a, b) { return b[0] - a[0]; });
+  marks.forEach(function (m) { tex = tex.slice(0, m[0]) + m[1] + tex.slice(m[0]); });
+  return tex;
+}
+/* fmt's LaTeX pass: every math run in s becomes KaTeX HTML (kept aside in keep[]), the rest is left as it was */
+function texPass(s, keep) {
+  var hold = [];
+  s = s.replace(/<svg[\s\S]*?<\/svg>|<pre[\s\S]*?<\/pre>|<code[\s\S]*?<\/code>|<(?!\/?(?:sub|sup)>)[^>]+>/g, function (m) { hold.push(m); return '\u000b' + (hold.length - 1) + '\u000c'; });
+  var t = texToks(s), runs = texRunsOf(t), out = '', at = 0;
+  var src = function (a, b) { return t.slice(a, b).map(texSrc).join(''); };
+  runs.forEach(function (r) {
+    out += src(at, r[0]);
+    var raw = src(r[0], r[1]), html = null;
+    try {
+      var tex = texOf(t, r[0], r[1], false);
+      tex = texGrow(tex);
+      html = TEX_CACHE[tex] || (TEX_CACHE[tex] = katex.renderToString(tex, { throwOnError: true, strict: 'ignore', output: 'html' }));
+    } catch (e) { if (typeof TEX_STRICT !== 'undefined' && TEX_STRICT) throw new Error('KaTeX: ' + e.message + ' in ' + raw); html = null; }
+    if (html) { keep.push(html); out += '\u0005' + (keep.length - 1) + '\u0006'; } else out += raw;
+    at = r[1];
+  });
+  out += src(at, t.length);
+  return out.replace(/\u000b(\d+)\u000c/g, function (m, i) { return hold[+i]; });
+}
+function texSrc(k) {   /* a token back as the text it came from */
+  if (k.src) return k.src;
+  if (k.k !== 'cmd') return k.v;
+  var A = k.a;
+  if (k.c === 'sub' || k.c === 'sup') return '<' + k.c + '>' + A[0] + '</' + k.c + '>';
+  if (k.c === 'mat') return '[[' + (k.aug ? '|' : '') + A[0] + ']]';
+  if (k.c === 'vec') return '{{' + A[0] + '}}';
+  if (k.c === 'arrow') return '~' + A[0] + '~';
+  return '#' + k.c + A.map(function (x) { return '{' + x + '}'; }).join('');
+}
 function fmt(s) {
   if (s == null) return '';
   var keep = [];
   s = String(s)
     .replace(/\u0001([\s\S]*?)\u0002/g, function (m, c) { keep.push('<pre class="code">' + hl(c) + '</pre>'); return '\u0005' + (keep.length - 1) + '\u0006'; })
     .replace(/\u0003([\s\S]*?)\u0004/g, function (m, c) { keep.push('<code class="ic">' + hl(c) + '</code>'); return '\u0005' + (keep.length - 1) + '\u0006'; });
+  if (texLatexOn()) s = texPass(s, keep);
   s = tex(s)
     .replace(/\[\[(\|)?([^\]]+)\]\]/g, function (m, aug, b) { return matHTML(b, !!aug); })
     .replace(/\{\{([^}]*)\}\}/g, function (m, b) { return vecHTML(b); })

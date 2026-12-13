@@ -1,6 +1,6 @@
 const fs = require('fs');
 const html = fs.readFileSync('docs/index.html', 'utf8');
-let js = html.match(/<script>([\s\S]*)<\/script>/)[1];
+let js = html.match(/<script>\n([\s\S]*)<\/script>/)[1];   // the app script (KaTeX has its own tag before it)
 js = js.replace(/var reduced = window\.matchMedia[\s\S]*$/, '').replace("(function () {\n'use strict';", '');
 global.localStorage = { getItem: () => null, setItem: () => {} }; global.window = {}; global.document = {};
 eval(js + `

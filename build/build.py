@@ -28,6 +28,8 @@ def main():
     tut = ['data/tut/_tut.js'] + sorted(str(f.relative_to(ROOT)) for f in (ROOT / 'data/tut').glob('*.js') if f.name != '_tut.js')
     data = '\n'.join(read(f'data/{c}.js') for c in COURSES) + '\n' + tut_images() + '\n' + '\n'.join(read(f) for f in tut) + '\n' + read('data/past.js') + '\n' + read('data/examday.js') + '\n' + read('build/gens.js')
     page = (read('build/template.html')
+            .replace('/*@KATEXCSS@*/', read('build/vendor/katex.min.css'))
+            .replace('/*@KATEX@*/', read('build/vendor/katex.min.js'))
             .replace('/*@HELPERS@*/', read('build/helpers.js'))
             .replace('/*@DATA@*/', data)
             .replace('/*@APP@*/', read('build/bird.js') + '\n' + read('build/duckfx.js') + '\n' + read('build/lb.js') + '\n' + read('build/latent.js') + '\n' + read('build/song.js') + '\n' + read('build/videos.js') + '\n' + read('build/cal.js') + '\n' + read('build/draw.js') + '\n' + read('build/app.js')))
@@ -43,7 +45,7 @@ def main():
     (ROOT / 'docs/index.html').write_text(head + page + '\n</body>\n</html>\n', encoding='utf-8')
 
     # test build: exposes a few internals on window.__gym so the browser tests can drive the app
-    hook = ("window.__gym = { COURSES: COURSES, lbMine: lbMine, lbGains: lbGains, lbPeriod: lbPeriod, xpGate: xpGate, coolOn: coolOn, showMockIntro: showMockIntro, birdSVG: birdSVG, birdDraw: birdDraw, birdCheck: birdCheck, BIRD_COLS: BIRD_COLS, BIRD_HATS: BIRD_HATS, BIRD_EXTRAS: BIRD_EXTRAS, totalXP: totalXP, infPick: infPick, showInfIntro: showInfIntro, getRun: function () { return run; }, showBirdShop: showBirdShop, showLeaderboard: showLeaderboard, lbRows: lbRows, lbClean: lbClean, LB: LB, lbName: lbName, lbCute: lbCute, lbMyCute: lbMyCute, LB_CUTE: LB_CUTE, lbMine: lbMine, qCard: qCard, setCur: function (c) { CUR = c; }, showHome: showHome, "
+    hook = ("window.__gym = { COURSES: COURSES, texToks: texToks, texRunsOf: texRunsOf, texOf: texOf, texSrc: texSrc, texPass: texPass, lbMine: lbMine, lbGains: lbGains, lbPeriod: lbPeriod, xpGate: xpGate, coolOn: coolOn, showMockIntro: showMockIntro, birdSVG: birdSVG, birdDraw: birdDraw, birdCheck: birdCheck, BIRD_COLS: BIRD_COLS, BIRD_HATS: BIRD_HATS, BIRD_EXTRAS: BIRD_EXTRAS, totalXP: totalXP, infPick: infPick, showInfIntro: showInfIntro, getRun: function () { return run; }, showBirdShop: showBirdShop, showLeaderboard: showLeaderboard, lbRows: lbRows, lbClean: lbClean, LB: LB, lbName: lbName, lbCute: lbCute, lbMyCute: lbMyCute, LB_CUTE: LB_CUTE, lbMine: lbMine, qCard: qCard, setCur: function (c) { CUR = c; }, showHome: showHome, "
             "showFormula: showFormula, gradeQ: gradeQ, curRun: function () { return run; }, gradeDraw: gradeDraw, drawAnswer: drawAnswer, viewSegs: viewSegs, voxModel: voxModel, partsOf: partsOf, structOf: structOf, G: function () { return G; }, "
             "candleTick: candleTick, birdSVG: birdSVG, Snd: Snd, quack: quackSound, SONG: SONG, showSong: showSong, songCookie: songCookie, infPick: infPick, infTier: infTier, startInf: startInf, Rand: Rand, genFor: genFor, repeatVariant: repeatVariant, longAns: longAns, choicesOf: choicesOf, exprHTML: exprHTML, gradePart: gradePart, choiceResp: choiceResp, choiceStem: choiceStem, tidyExpr: tidyExpr, pickMock: pickMock, birdReadyLine: birdReadyLine, showGym: showGym, startRun: startRun, fitCard: fitCard, fitSplit: fitSplit, fitUnsplit: fitUnsplit, fitLays: fitLays, FIT: FIT, birdFoodAdd: birdFoodAdd, birdFood: birdFood };\nshowGym();")
     test = page.replace('\nshowGym();\n', '\n' + hook + '\n')

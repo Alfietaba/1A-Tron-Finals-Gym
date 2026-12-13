@@ -3,6 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>/*@KATEXCSS@*/</style>
 <style>
 /* Layout: one column. The Health theme at the end of this block restyles it like Apple Health.
    Gym = streak, today, next exam, course cards. Course = stats + topic map. Run = HUD, card, fixed action bar. */
@@ -172,6 +173,8 @@ details.how ul { margin: .6rem 0 0; padding-left: 1.2rem; display: grid; gap: .3
 .qmeta { display: flex; align-items: center; gap: .55rem; font-size: .82rem; color: var(--muted); margin-bottom: .7rem; flex-wrap: wrap; }
 .tag { font-family: var(--font-mono); background: var(--brand-soft); color: var(--brand); border-radius: .35rem; padding: .05rem .45rem; font-size: .75rem; }
 .qtext { font-family: var(--font-math); font-size: 1.18rem; line-height: 1.9; min-width: 0; }
+.katex { font-size: 1.04em; }   /* typeset math sits at the size of the text around it */
+.qtext .katex .mfrac, .fb .katex .mfrac { margin: 0 .05em; }
 .opts { display: grid; gap: .55rem; margin-top: .9rem; }
 .opts.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .opt { display: flex; gap: .7rem; align-items: flex-start; text-align: left; width: 100%; min-width: 0; background: var(--surface); border: 2px solid var(--rule); border-radius: .75rem; padding: .6rem .8rem; cursor: pointer; font-family: var(--font-math); font-size: 1.1rem; line-height: 1.8; box-shadow: 0 3px 0 var(--rule); transition: transform .06s, border-color .12s; }
@@ -2063,6 +2066,7 @@ img.qfig { cursor: zoom-in; }
 <div class="app" id="app"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
+<script>/*@KATEX@*/</script>
 <script>
 (function () {
 'use strict';

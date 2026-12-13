@@ -299,8 +299,41 @@ function choiceStem(t) {
 /* what a chosen option puts in the response, exactly as typing it would */
 function choiceResp(p, opt) { return p.kind === 'expr' ? [opt] : [].concat.apply([], structOf(opt).rows); }
 function sameResp(u, w) { return !!u && !!w && u.length === w.length && u.every(function (x, i) { return String(x) === String(w[i]); }); }
+/* the same in LaTeX, for courses that typeset their math (c.latex) */
+function exprTex(src) {
+  var s = String(src).replace(/\s+/g, ''), i = 0;
+  function word(t) {
+    if (TEX_FN[t]) return '\\' + t + ' ';
+    return t.replace(/pi/g, '\\pi ');
+  }
+  function run(close) {
+    var out = '';
+    while (i < s.length) {
+      var c = s.charAt(i), rest = s.slice(i), m;
+      if (c === ')') { i++; if (close) return out; out += ')'; continue; }
+      if (c === '(') { i++; out += '(' + run(true) + ')'; continue; }
+      if (c === '^') {
+        i++;
+        if (s.charAt(i) === '(') { i++; out += '^{' + run(true) + '}'; }
+        else { m = /^-?(\d+(\.\d+)?|pi|[A-Za-z])/.exec(s.slice(i)); var t = m ? m[0] : ''; i += t.length; out += '^{' + word(t) + '}'; }
+        continue;
+      }
+      if ((m = /^(sqrt|abs)\(/.exec(rest))) { i += m[0].length; var inner = run(true); out += m[1] === 'sqrt' ? '\\sqrt{' + inner + '}' : '\\left|' + inner + '\\right|'; continue; }
+      if ((m = /^[A-Za-z]+/.exec(rest))) { i += m[0].length; out += word(m[0]); continue; }
+      if (c === '*') { i++; out += '\\cdot '; continue; }
+      if (c === '-' && /[\/*^]$/.test(s.slice(0, i))) { i++; out += '{-}'; continue; }
+      i++; out += c;
+    }
+    return out;
+  }
+  return run(false);
+}
+function texHTML(tex) {
+  try { return TEX_CACHE[tex] || (TEX_CACHE[tex] = katex.renderToString(tex, { throwOnError: true, strict: 'ignore' })); } catch (e) { return null; }
+}
 /* readable maths for an option: x^2 → x², sqrt(...) → √(...), abs(...) → |...|, * → ·, pi → π */
 function exprHTML(src) {
+  if (texLatexOn()) { var kt = texHTML(exprTex(src)); if (kt) return '<span class="xm">' + kt + '</span>'; }
   var s = String(src).replace(/\s+/g, ''), i = 0;
   function word(t) { return t.replace(/pi/g, 'π'); }
   function run(close) {
@@ -341,6 +374,7 @@ function ansHTML(p) {
   if (LIMV[normLim(a)] !== undefined) return '<span class="nowrap">' + ({ inf: '∞', '-inf': '−∞', dne: 'does not exist' })[normLim(a)] + '</span>';
   if (p.kind === 'expr') return '<code class="ic">' + esc(ansOf(p)) + '</code>';
   var S = structOf(a);
+  if (S.kind === 's' && texLatexOn() && /[a-z^*\/]/i.test(S.rows[0][0])) { var kt = texHTML(exprTex(S.rows[0][0]) + (p.unit ? '\\,\\mathrm{' + p.unit.replace(/[^A-Za-z\/²³]/g, '') + '}' : '')); if (kt) return '<span class="nowrap">' + kt + '</span>'; }
   if (S.kind === 's') return '<span class="nowrap">' + minus(S.rows[0][0]).replace(/pi/g, 'π').replace(/sqrt\(([^)]*)\)/g, '√$1') + (p.unit ? ' ' + p.unit : '') + '</span>';
   if (S.kind === 'v') return vecHTML(S.rows.map(function (r) { return r[0]; }).join(','));
   return matHTML(S.rows.map(function (r) { return r.join(','); }).join(';'), false);

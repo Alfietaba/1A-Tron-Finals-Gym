@@ -111,7 +111,8 @@ GitHub Actions runs the non-browser checks on every push.
 
 ## Tech
 
-- **One self-contained HTML file:** vanilla JavaScript, CSS and inline SVG diagrams. No framework, no server and no dependencies at run time. Progress is stored in the browser's localStorage.
+- **One self-contained HTML file:** vanilla JavaScript, CSS and inline SVG diagrams. No framework and no server. Progress is stored in the browser's localStorage.
+- **Typeset math:** MATH 116 renders its math with [KaTeX](https://katex.org), inlined into the page with its fonts, so it still works offline. The question text stays in plain readable notation (`x²`, `∫₀¹`, `<sub>`), and a small converter in `helpers.js` finds the math runs and writes them as LaTeX when the page draws them.
 - **Leaderboard storage:** a single Supabase table, reached with plain `fetch` (still no libraries). Each device signs in anonymously once, and row-level security lets anyone read the board but lets each device write only its own duck. Day-by-day history is stored sparsely, only on days the numbers moved.
 - `build/build.py` stitches `template.html`, the helpers, the course data and the app together into `docs/index.html`, which GitHub Pages serves.
 
@@ -143,4 +144,4 @@ python3 tools/screenshots.py                   # regenerates docs/screenshots
 
 It isn't affiliated with or endorsed by the University of Waterloo.
 
-MIT licensed.
+MIT licensed. KaTeX (in `build/vendor/`) is MIT licensed too; its licence is in `build/vendor/LICENSE-katex.txt`.

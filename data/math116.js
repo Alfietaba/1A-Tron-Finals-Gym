@@ -1111,7 +1111,7 @@ var OFF_Q = {};
  'k24-1', 'k24-4'].forEach(function (id) { OFF_Q[id] = 1; });
 Q = Q.filter(function (q) { return !OFF_Q[q.id]; });
 COURSES.push({
-  id: 'math116', code: 'MATH 116', offQ: OFF_Q, name: 'Calculus 1 for Engineering', key: 'math116-midterm-gym-v1', hue: 'c4',
+  id: 'math116', latex: true, code: 'MATH 116', offQ: OFF_Q, name: 'Calculus 1 for Engineering', key: 'math116-midterm-gym-v1', hue: 'c4',
   exam: { at: '2026-12-14T09:00:00-05:00', label: 'Mon Dec 14, 9:00 AM', name: 'Final' },
   scope: 'Functions to applications of integrals',
   topics: T, Q: Q, limHint: L,
