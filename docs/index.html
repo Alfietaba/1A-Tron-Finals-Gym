@@ -17082,7 +17082,18 @@ function lbMine() {
   if (i >= 0) {   /* and the day before it starts, so "earned this week / today" has a starting point even for a brand-new duck */
     var pre = { t: 0 }; COURSES.forEach(function (c) { pre[c.id] = Math.max(0, run[c.id]); pre.t += pre[c.id]; }); days[keys[i]] = pre;
   }
+  if (G.lbOld) days = lbMaxDays(lbUnpack(G.lbOld), days);   /* a merged old duck's history (see LB_MERGE) */
   return { id: 'me', me: true, name: b.name, look: { col: b.col, hat: b.hat, acc: b.acc }, xp: xp, mastered: m, days: days };
+}
+function lbMaxDays(a, b) {   /* two day-by-day histories of running totals, course by course: the larger each day */
+  var o = {};
+  Object.keys(a || {}).concat(Object.keys(b || {})).forEach(function (k) {
+    if (o[k]) return;
+    var x = (a || {})[k], y = (b || {})[k];
+    if (!x || !y) { o[k] = x || y; return; }
+    var d = { t: 0 }; LB_CI.forEach(function (c) { d[c] = Math.max(x[c] || 0, y[c] || 0); d.t += d[c]; }); o[k] = d;
+  });
+  return o;
 }
 /* sample ducks for the mockup: looks only from what their XP would have unlocked */
 var LB_SAMPLE = ['Quackers', 'Sir Waddles', 'duckzilla', 'Professor Quack', 'Bread Bandit', 'Puddles', 'Waffles', 'Captain Quack', 'Nugget', 'Quackintosh', 'Webby', 'Breadcrumb',
@@ -17163,7 +17174,7 @@ function lbLoad(force) {   /* fetch the board (at most once a minute unless forc
   var ses = lbLS(LB_SES);
   return lbFetch('/rest/v1/ducks?select=id,name,look,xp,total,mastered,days&order=total.desc&limit=1000', {}, ses && ses.t && ses.exp > Date.now() / 1000 ? ses.t : null)
     .then(function (list) {
-      var me = ses && ses.id; LB.rows = (list || []).map(function (x) { return lbFromRow(x, me); }); LB.at = Date.now(); LB.sample = false; LB.err = '';
+      var me = ses && ses.id; LB.rows = (list || []).filter(function (x) { return x.id !== LB_MERGE.from; }).map(function (x) { return lbFromRow(x, me); }); LB.at = Date.now(); LB.sample = false; LB.err = '';
       lbLS(LB_CACHE, { at: LB.at, rows: LB.rows }); return lbRows();
     }).catch(function (e) { LB.err = String(e.message || e); return lbRows(); });
 }
@@ -17200,6 +17211,36 @@ function lbPenalty() {
   G.pen = G.pen || {}; G.pen[LB_PENALTY.day] = took || 1; save();
   setTimeout(function () { lbTakeThat(took); }, 1600);
   return true;
+}
+/* ---------- two ducks put back together ----------
+   On 2026-12-13 cookies were cleared in Alfie's browser. It lost its duck's sign-in and most courses' XP and started a
+   second duck (8c9c3332…), while his old duck (49da60e3…) kept the XP. The table only lets a device write its own row,
+   so the merge runs on the new duck's device: it reads the old row once and takes back each course's XP where the old
+   duck had more (both ducks came from the same browser, so the larger number already counts everything), and keeps
+   the old day-by-day history for the graph. The old row then leaves everyone's board. The questions that were
+   mastered can't come back: the table only ever kept the count. */
+var LB_MERGE = { from: '49da60e3-62b7-40b5-96d6-5180051344c2', to: '8c9c3332-a8e7-433a-95bb-cf1b4a518c1e' };
+function lbMerge() {
+  var ses = lbLS(LB_SES);
+  if (!LB.url || !ses || ses.id !== LB_MERGE.to || (G.merged && G.merged[LB_MERGE.from])) return Promise.resolve(0);
+  return lbFetch('/rest/v1/ducks?select=id,name,look,xp,total,mastered,days&id=eq.' + LB_MERGE.from, {}).then(function (list) {
+    var x = list && list[0]; if (!x) return 0;
+    var old = lbFromRow(x), got = 0, b = birdCfg();
+    COURSES.forEach(function (c) {
+      var n = old.xp[c.id] || 0, had = c.S.xp || 0; if (n <= had) return;
+      got += n - had; c.S.xp = n;
+      var o = load(c.key) || {}; o.xp = c.S.xp; store(c.key, o);
+    });
+    G.lbOld = lbPack(old.days);
+    b.keep = Math.max(b.keep || 0, totalXP());
+    G.merged = G.merged || {}; G.merged[LB_MERGE.from] = dayKey(); save();
+    return got || 1;
+  }).catch(function () { return 0; });   /* offline or refused: try again next time */
+}
+function lbMerged(got) {
+  var v = app.getAttribute('data-v');
+  if (v === 'home') showGym(); else if (v === 'course' && CUR) showHome(CUR);
+  toast('Your two ducks are one again: +' + lbFmt(got) + ' XP back');
 }
 /* poop splats for the screen: [x%, y%, size, turn] each, staggered */
 function lbSmear(blobs, gap) {
@@ -17287,7 +17328,7 @@ function lbGiftCard(ov, look, snd) {
 function lbBoot() {
   if (!lbPenalty()) setTimeout(lbGift, 2400);   /* after the take-that, the present comes once that's wiped off */
   if (!LB.url) return;
-  setTimeout(function () { lbPush().then(function () { return lbLoad(true); }).then(function () { var c = document.getElementById('lb-open'); if (c) { c.outerHTML = lbCardHTML(); lbCardBind(); } }); }, 2500);
+  setTimeout(function () { lbMerge().then(function (got) { if (got) lbMerged(got); return lbPush(); }).then(function () { return lbLoad(true); }).then(function () { var c = document.getElementById('lb-open'); if (c) { c.outerHTML = lbCardHTML(); lbCardBind(); } }); }, 2500);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && lbPushT) { clearTimeout(lbPushT); lbPushT = 0; lbPush(true); } });
 }
 function lbVal(r, k) { return k === 'total' ? r.xp.total : k === 'mastered' ? r.mastered : (r.xp[k] || 0); }
