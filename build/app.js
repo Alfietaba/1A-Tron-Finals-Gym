@@ -299,34 +299,54 @@ function choiceStem(t) {
 /* what a chosen option puts in the response, exactly as typing it would */
 function choiceResp(p, opt) { return p.kind === 'expr' ? [opt] : [].concat.apply([], structOf(opt).rows); }
 function sameResp(u, w) { return !!u && !!w && u.length === w.length && u.every(function (x, i) { return String(x) === String(w[i]); }); }
-/* the same in LaTeX, for courses that typeset their math (c.latex) */
+/* the same in LaTeX, for courses that typeset their math (c.latex); a/b becomes a fraction outside exponents */
 function exprTex(src) {
-  var s = String(src).replace(/\s+/g, ''), i = 0;
-  function word(t) {
-    if (TEX_FN[t]) return '\\' + t + ' ';
-    return t.replace(/pi/g, '\\pi ');
+  var s = String(src).replace(/\s+/g, ''), i = 0, anyFrac = false;
+  function word(t) { return TEX_FN[t] ? '\\' + t + ' ' : t.replace(/pi/g, '\\pi '); }
+  function join(it) { return it.map(function (x) { return x.t; }).join(''); }
+  function fracs(it) {   /* the operands joined to the left of the slash over the one on its right */
+    for (var k = 0; k < it.length; k++) {
+      if (!it[k].div) continue;
+      var l = k; while (l > 0 && it[l - 1].a) l--;
+      var r = it[k + 1];
+      if (l === k || !r || !r.a) { it[k] = { t: '/' }; continue; }
+      var L = it.slice(l, k), num = L.length === 1 && L[0].g != null ? L[0].g : join(L), den = r.g != null ? r.g : r.t;
+      anyFrac = true;
+      it.splice(l, k - l + 2, { t: '\\frac{' + num + '}{' + den + '}', a: true });
+      k = l;
+    }
+    return join(it);
   }
-  function run(close) {
-    var out = '';
+  function run(close, exp) {
+    var it = [];
     while (i < s.length) {
-      var c = s.charAt(i), rest = s.slice(i), m;
-      if (c === ')') { i++; if (close) return out; out += ')'; continue; }
-      if (c === '(') { i++; out += '(' + run(true) + ')'; continue; }
-      if (c === '^') {
-        i++;
-        if (s.charAt(i) === '(') { i++; out += '^{' + run(true) + '}'; }
-        else { m = /^-?(\d+(\.\d+)?|pi|[A-Za-z])/.exec(s.slice(i)); var t = m ? m[0] : ''; i += t.length; out += '^{' + word(t) + '}'; }
+      var c = s.charAt(i), rest = s.slice(i), m, last = it[it.length - 1];
+      if (c === ')') { i++; if (close) break; it.push({ t: ')' }); continue; }
+      if (c === '(') {
+        i++; var inner = run(true, exp);
+        if (last && last.fn) { last.t += '(' + inner + ')'; last.fn = false; last.a = true; }
+        else it.push({ t: '(' + inner + ')', a: true, g: inner });
         continue;
       }
-      if ((m = /^(sqrt|abs)\(/.exec(rest))) { i += m[0].length; var inner = run(true); out += m[1] === 'sqrt' ? '\\sqrt{' + inner + '}' : '\\left|' + inner + '\\right|'; continue; }
-      if ((m = /^[A-Za-z]+/.exec(rest))) { i += m[0].length; out += word(m[0]); continue; }
-      if (c === '*') { i++; out += '\\cdot '; continue; }
-      if (c === '-' && /[\/*^]$/.test(s.slice(0, i))) { i++; out += '{-}'; continue; }
-      i++; out += c;
+      if (c === '^') {
+        i++; var e;
+        if (s.charAt(i) === '(') { i++; e = run(true, true); }
+        else { m = /^-?(\d+(\.\d+)?|pi|[A-Za-z])/.exec(s.slice(i)); e = m ? m[0] : ''; i += e.length; e = word(e); }
+        if (last && last.a) { last.t += '^{' + e + '}'; last.g = null; } else it.push({ t: '^{' + e + '}' });
+        continue;
+      }
+      if ((m = /^(sqrt|abs)\(/.exec(rest))) { i += m[0].length; var inn = run(true, exp); it.push({ t: m[1] === 'sqrt' ? '\\sqrt{' + inn + '}' : '\\left|' + inn + '\\right|', a: true }); continue; }
+      if ((m = /^[A-Za-z]+/.exec(rest))) { i += m[0].length; it.push({ t: word(m[0]), a: !TEX_FN[m[0]], fn: !!TEX_FN[m[0]] }); continue; }
+      if ((m = /^(\d+(\.\d*)?|\.\d+)/.exec(rest))) { i += m[0].length; it.push({ t: m[0], a: true }); continue; }
+      if (c === '*') { i++; it.push({ t: '\\cdot ' }); continue; }
+      if (c === '/') { i++; it.push(exp ? { t: '/' } : { t: '/', div: true }); continue; }
+      if (c === '-' && last && (last.div || last.t === '\\cdot ' || last.t === '/')) { i++; it.push({ t: '{-}' }); continue; }
+      i++; it.push({ t: c });
     }
-    return out;
+    return fracs(it);
   }
-  return run(false);
+  var out = run(false, false);
+  return (anyFrac ? '\\displaystyle ' : '') + out;
 }
 function texHTML(tex) {
   try { return TEX_CACHE[tex] || (TEX_CACHE[tex] = katex.renderToString(tex, { throwOnError: true, strict: 'ignore' })); } catch (e) { return null; }

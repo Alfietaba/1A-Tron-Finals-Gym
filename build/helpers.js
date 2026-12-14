@@ -151,7 +151,7 @@ var TEX_EL = '(?:He|Li|Be|Ne|Na|Mg|Al|Si|Cl|Ar|Ca|Sc|Ti|Cr|Mn|Fe|Co|Ni|Cu|Zn|Ga|
 var TEX_CNT = '(?:[₀-₉]+|<sub>\\d+</sub>)?';
 var TEX_SPECIES = new RegExp('(?:' + TEX_EL + TEX_CNT + '|\\((?:' + TEX_EL + TEX_CNT + ')+\\)(?:[₀-₉]+|<sub>\\d+</sub>))+([⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]|<sup>\\d*[+−-]</sup>)?(\\((?:aq|s|l|g)\\))?(?![A-Za-z])', 'y');
 var TEX_NOTCHEM = /^(In|As|At|Be|He|No|Am|Pa|Po|SI|OK|NB|US|CV|BS|PS|ON|[IVX]+)$/;   /* words and numerals that only look like formulas */
-var TEX_CHEMVAR = /(?:nRT|PVM|nFE|akt|RT|iK|PV|nF|nE|FE|VM|nR)(?![A-Za-z])/y;   /* products of quantities: nRT, nFE°, iK_f */
+var TEX_CHEMVAR = /(?:nRT|mRT|PVM|nFE|akt|RT|iK|PV|nF|nE|FE|VM|nR|yP|xP)(?![A-Za-z])/y;   /* products of quantities: nRT, nFE°, iK_f */
 function texChem() { return typeof CUR !== 'undefined' && CUR && CUR.latex === 'chem'; }
 function texUnit(v) { return (texChem() ? TEX_UNIT_CHEM : TEX_UNIT).test(v); }
 /* LaTeX for a formula as written: H₂O, SO₄²⁻, Fe(OH)₃, ClO<sub>2</sub>⁻, Fe³⁺(aq) */
@@ -196,7 +196,9 @@ function texToks(s) {
       if ((m = R(TEX_SPECIES))) {
         var sp0 = m[0], els = (sp0.match(new RegExp(TEX_EL, 'g')) || []).length, extra = /[₀-₉]|<sub>/.test(sp0) || !!m[1] || !!m[2];
         if (/^[A-Z]\((?:aq|s|l|g)\)$/.test(sp0)) extra = false;
-        if (extra || (!TEX_NOTCHEM.test(sp0) && (els > 1 || sp0.length === 2))) {
+        var one = /^([A-Z])(?:([₀-₉]+)|<sub>(\d+)<\/sub>)$/.exec(sp0);
+        if (one) { var cnt = one[3] || one[2].split('').map(function (c) { return TEX_SUBC[c]; }).join(''); if (!({ H2: 1, O2: 1, N2: 1, F2: 1, I2: 1, O3: 1, P4: 1, S8: 1 })[one[1] + cnt]) extra = false; }
+        if (extra || (!TEX_NOTCHEM.test(sp0) && !one && (els > 1 || /^[A-Z][a-z]$/.test(sp0)))) {
           t.push({ k: 'chem', v: sp0, tex: texSpecies(sp0, m[1] || ''), strong: extra }); i += sp0.length; continue;
         }
       }
@@ -212,7 +214,9 @@ function texToks(s) {
       else if (/^d[a-zA-Zθ]$/.test(w) || (TEX_VARS.test(w) && !TEX_STOP[w])) k = 'wvar';
       t.push({ k: k, v: w }); i += w.length; continue;
     }
-    if ((m = R(/\d+(?:\.\d+)?|\.\d+/y))) { t.push({ k: 'num', v: m[0] }); i += m[0].length; continue; }
+    if (texChem() && (m = R(/\d{1,3}(?: \d{3})+(?![\d.,]\d)/y))) { t.push({ k: 'num', v: m[0].replace(/ /g, '\\,'), src: m[0] }); i += m[0].length; continue; }   /* 30 800 */
+    if ((m = R(/\d+\.(?=\s*[\/×·*+−=)]|\s+-\s)|\d+(?:\.\d+)?|\.\d+/y))) { t.push({ k: 'num', v: m[0] }); i += m[0].length; continue; }
+    if (ch === '½' && t.length && t[t.length - 1].k === 'var' && t[t.length - 1].v === 't') { t.push({ k: 'subch', v: '½', tex: '1/2' }); i++; continue; }   /* t½, the half-life */
     if ((m = R(/[½¼¾⅓⅔]/y))) { t.push({ k: 'num', v: { '½': '\\tfrac{1}{2}', '¼': '\\tfrac{1}{4}', '¾': '\\tfrac{3}{4}', '⅓': '\\tfrac{1}{3}', '⅔': '\\tfrac{2}{3}' }[m[0]], src: m[0] }); i++; continue; }
     if ((m = R(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿ]+/y))) { t.push({ k: 'supch', v: m[0] }); i += m[0].length; continue; }
     if ((m = R(/[₀₁₂₃₄₅₆₇₈₉ₐₑₒₓₙₘₖₗₚₛₜᵢⱼ]+/y))) { t.push({ k: 'subch', v: m[0] }); i += m[0].length; continue; }
@@ -236,8 +240,106 @@ function texAll(s) {
   var toks = texToks(String(s));
   return texOf(toks, 0, toks.length, true);
 }
+/* slashes become fractions: the numerator is everything joined to the slash on the left (2πr, (x − 1)², sin x),
+   the denominator the one thing on its right (3, RT, (1 + x²)). Units (g/mol, M/s) and exponents (u^{3/2}) keep the slash. */
+var TEX_SCR = 0, TEX_INT = false;
+function texAtomTok(k) { return /num|var|wvar|chem|cmd/.test(k.k) || (k.k === 'sym' && (TEX_GREEK.indexOf(k.v) >= 0 || k.v === '∞')); }
+function texAttach(k) { return k.k === 'supch' || k.k === 'subch' || k.k === 'state' || (k.k === 'cmd' && (k.c === 'sub' || k.c === 'sup')) || (k.k === 'sym' && /^['′″°]$/.test(k.v)); }
+function texMatch(t, x, dir, lo, hi) {   /* the bracket that pairs with t[x] */
+  var d = 0;
+  for (var y = x; y >= lo && y < hi; y += dir) { if (t[y].k === 'open') d += dir; else if (t[y].k === 'close') d -= dir; if (!d) return y; }
+  return -1;
+}
+function texLeft(t, a, s) {
+  var x = s - 1; while (x >= a && t[x].k === 'sp') x--;
+  var end = x, got = false;
+  while (x >= a) {
+    var k = t[x];
+    if (texAttach(k)) { x--; continue; }
+    if (k.k === 'sym' && k.v === '|') { var pb = x - 1; while (pb >= a && !(t[pb].k === 'sym' && t[pb].v === '|')) pb--; if (pb < a) break; x = pb - 1; got = true; continue; }
+    if (k.k === 'close') {
+      var o = texMatch(t, x, -1, a, s); if (o < 0) return -1;
+      x = o - 1; got = true;
+      if (x >= a && (t[x].k === 'fn' || (t[x].k === 'sym' && t[x].v === '√'))) x--;
+      continue;
+    }
+    if (texAtomTok(k)) { x--; got = true; continue; }
+    if (k.k === 'sp' && x - 1 >= a && t[x - 1].k === 'fn' && x + 1 <= end && texAtomTok(t[x + 1])) { x -= 2; continue; }   /* sin x/2 */
+    break;
+  }
+  return got ? x + 1 : -1;
+}
+function texRight(t, s, b) {
+  var x = s + 1; while (x < b && t[x].k === 'sp') x++;
+  if (x >= b) return -1;
+  if (t[x].k === 'sym' && /[−-]/.test(t[x].v) && x + 1 < b && t[x + 1].k !== 'sp') x++;   /* −45/−3 */
+  if (t[x].k === 'fn' || (t[x].k === 'sym' && t[x].v === '√')) { x++; while (x < b && t[x].k === 'sp') x++; if (x >= b) return -1; }
+  if (t[x].k === 'sym' && t[x].v === '|') { var nb = x + 1; while (nb < b && !(t[nb].k === 'sym' && t[nb].v === '|')) nb++; if (nb >= b) return -1; x = nb + 1; }
+  else if (t[x].k === 'open') { var c = texMatch(t, x, 1, x, b); if (c < 0) return -1; x = c + 1; }
+  else if (texAtomTok(t[x])) {
+    var lt = /var|wvar/.test(t[x].k); x++;
+    while (x < b && texAttach(t[x])) x++;
+    if (lt && x < b && t[x].k === 'open' && t[x].v === '(') { var c2 = texMatch(t, x, 1, x, b); if (c2 > 0) x = c2 + 1; }   /* g'(x) */
+  }
+  else return -1;
+  while (x < b && texAttach(t[x])) x++;
+  return x;
+}
+function texUnitEnd(t, x, b) {   /* past "g", "g/mol", "kJ/(mol·K)", "m²" that start at x */
+  while (x < b && (t[x].unit || t[x].k === 'supch' || (t[x].unit === undefined && /open|close/.test(t[x].k) && ((t[x + 1] && t[x + 1].unit) || (t[x - 1] && (t[x - 1].unit || t[x - 1].k === 'supch')))) || (t[x].k === 'sym' && /[\/·]/.test(t[x].v) && t[x + 1] && (t[x + 1].unit || (t[x + 1].k === 'open' && t[x + 2] && t[x + 2].unit))))) x++;
+  return x;
+}
+function texFracs(t, a, b) {
+  var res = [];
+  for (var s = a; s < b; s++) {
+    if (!(t[s].k === 'sym' && t[s].v === '/') || t[s].unitSlash) continue;
+    var spL = s > a && t[s - 1].k === 'sp', spR = s + 1 < b && t[s + 1].k === 'sp';
+    var L = texLeft(t, a, s), R = texRight(t, s, b);
+    var ln = s - 1; while (ln > a && (t[ln].k === 'sp' || t[ln].k === 'supch')) ln--;
+    var rn = s + 1; while (rn < b - 1 && (t[rn].k === 'sp' || t[rn].k === 'open')) rn++;
+    if (L >= 0 && t[L].unit === 1) {   /* a quantity on the left: take its number too */
+      if (!spL) continue;
+      var q = L - 1; while (q >= a && t[q].k === 'sp') q--;
+      var Lq = q >= a ? texLeft(t, a, q + 1) : -1;
+      if (Lq < 0 || t[q].k === 'sym') continue;
+      L = Lq;
+    } else if (L >= 0 && t[ln].unit) continue;   /* g/mol, (M/s)/M */
+    if (R >= 0 && t[rn].unit) continue;   /* J/(mol·K) */
+    if (R >= 0 && R + 1 < b && t[R].k === 'sp' && t[R + 1].unit === 1) R = texUnitEnd(t, R + 1, b);   /* … / 137.32 g/mol */
+    if (L < 0 || R < 0) continue;
+    /* a slash whose numerator holds earlier fractions takes them in: (9/2)(n + 1)/n² */
+    var cut = false;
+    while (res.length && res[res.length - 1].r1 > L) { if (res[res.length - 1].l0 < L) { cut = true; break; } res.pop(); }
+    if (cut) continue;
+    var ne = s; while (ne > L && t[ne - 1].k === 'sp') ne--;
+    var ds = s + 1; while (ds < R && t[ds].k === 'sp') ds++;
+    var f = { l0: L, n0: L, n1: ne, d0: ds, d1: R, r1: R };
+    if (t[L].k === 'open' && t[L].v === '(' && texMatch(t, L, 1, L, ne) === ne - 1) { f.n0++; f.n1--; }
+    if (t[ds].k === 'open' && t[ds].v === '(' && texMatch(t, ds, 1, ds, R) === R - 1) { f.d0++; f.d1--; }
+    res.push(f);
+  }
+  return res;
+}
 function texOf(t, a, b, all) {
-  var out = '', hasInt = false;
+  var fr = TEX_SCR || TEX_DEPTH > 0 ? [] : texFracs(t, a, b);   /* inside a fraction or an exponent the slash stays: (1/T₂ − 1/T₁) reads better than a fraction of fractions */
+  if (!fr.length) return texOfCore(t, a, b, all);
+  var int0 = TEX_INT, out = '', at = a;
+  for (var x = a; x < b; x++) if (t[x].v === '∫') TEX_INT = true;
+  fr.forEach(function (f) {
+    if (f.l0 > at) out += texOfCore(t, at, f.l0, all);
+    var top = TEX_DEPTH === 0;
+    TEX_DEPTH++;
+    var num = texOf(t, f.n0, f.n1, all), den = texOf(t, f.d0, f.d1, all);
+    TEX_DEPTH--;
+    out += (top ? '\\dfrac{' : '\\frac{') + num + '}{' + den + '}';
+    at = f.r1;
+  });
+  if (at < b) out += texOfCore(t, at, b, all);
+  TEX_INT = int0;
+  return out;
+}
+function texOfCore(t, a, b, all) {
+  var out = '', hasInt = TEX_INT;
   for (var x = a; x < b; x++) if (t[x].v === '∫') hasInt = true;
   for (var i = a; i < b; i++) {
     var k = t[i], v = k.v;
@@ -249,6 +351,7 @@ function texOf(t, a, b, all) {
     }
     if (k.k === 'chem') { out += k.tex; continue; }
     if (k.k === 'state') { out += '\\mathrm{' + v + '}'; continue; }
+    if (k.k === 'subch' && k.tex) { out += '_{' + k.tex + '}'; continue; }
     if (k.k === 'subch') { out += '_{' + v.split('').map(function (c) { return TEX_SUBC[c]; }).join('') + '}'; continue; }
     if (k.k === 'num') { out += v; continue; }
     if (k.k === 'fn') { out += '\\' + v + ' '; continue; }
@@ -267,6 +370,7 @@ function texOf(t, a, b, all) {
       out += '\\sqrt{\\phantom{x}}'; continue;
     }
     if (k.k === 'sym' && /[−-]/.test(v)) { var pv2 = null; for (var z = i - 1; z >= a; z--) if (t[z].k !== 'sp') { pv2 = t[z]; break; } if (pv2 && pv2.k === 'sym' && /[\/×·*^]/.test(pv2.v)) { out += '{-}'; continue; } }
+    if (k.k === 'sym' && v === '|' && texChem()) { out += '|\\allowbreak '; continue; }   /* cell notation Zn(s)|Zn²⁺||Cu²⁺|Cu(s) may wrap */
     if (k.k === 'sym') { out += TEX_SYM[v] !== undefined ? TEX_SYM[v] : v; continue; }
     if (k.k === 'cmd') { out += texCmdL(k); continue; }
     if (k.k === 'punct') { out += v === ',' ? ',\\,' : v === ':' ? ':' : v === ';' ? ';\;' : v === '.' ? '.' : '\\text{' + v + '}'; continue; }
@@ -283,10 +387,10 @@ function texOf(t, a, b, all) {
 var TEX_DEPTH = 0;
 function texCmdL(k) {
   var A = k.a;
-  if (k.c === 'sub' || k.c === 'sup') { TEX_DEPTH += 2; var ss = (k.c === 'sub' ? '_{' : '^{') + texAll(A[0]) + '}'; TEX_DEPTH -= 2; return ss; }
+  if (k.c === 'sub' || k.c === 'sup') { TEX_DEPTH += 2; TEX_SCR++; var ss = (k.c === 'sub' ? '_{' : '^{') + texAll(A[0]) + '}'; TEX_DEPTH -= 2; TEX_SCR--; return ss; }
   if (k.c === 'frac') { TEX_DEPTH++; var fr = (TEX_DEPTH > 1 ? '\\frac{' : '\\dfrac{') + texAll(A[0]) + '}{' + texAll(A[1] || '') + '}'; TEX_DEPTH--; return fr; }
   if (k.c === 'sqrt') return '\\sqrt{' + texAll(A[0]) + '}';
-  if (k.c === 'lim') return '\\lim\\limits_{' + texAll(A[0]) + '}';
+  if (k.c === 'lim') { TEX_SCR++; var lm = '\\lim\\limits_{' + texAll(A[0]) + '}'; TEX_SCR--; return lm; }
   if (k.c === 'arrow') return '\\vec{' + texAll(A[0]) + '}';
   if (k.c === 'vec') return '\\begin{bmatrix}' + A[0].split(',').map(function (c) { return texAll(c.trim()); }).join('\\\\') + '\\end{bmatrix}';
   if (k.c === 'mat') {
@@ -309,8 +413,13 @@ function texRunsOf(t) {
       var s0 = st; while (s0 < e && t[s0].k === 'sp') s0++;
       var d = 0, ok = true;
       for (var x = s0; x < e; x++) { if (t[x].k === 'open') d++; else if (t[x].k === 'close' && --d < 0) ok = false; }
-      if (d > 0 && t[s0].k === 'open') { s0++; d--; }   /* "(the curves meet at x = 1)": leave the opening bracket as text */
       if (d > 0 && t[e - 1].k === 'open') { e--; d--; while (e > s0 && t[e - 1].k === 'sp') e--; if (e > s0 && t[e - 1].k === 'sym') ok = false; }   /* "y = 0 (the x-axis)": leave the trailing bracket as text */
+      if (d > 0 && t[s0].k === 'open') { s0++; d--; }   /* "(the curves meet at x = 1)": leave the opening bracket as text */
+      if (t[s0] && t[s0].k === 'sym' && t[s0].v === '/') {
+        s0++; while (s0 < e && t[s0].k === 'sp') s0++;
+        var st2 = false; for (var y = s0; y < e; y++) if ((/sym|supch|subch|cmd|fn|var/.test(t[y].k) && t[y].v !== '%') || (t[y].k === 'chem' && t[y].strong)) st2 = true;
+        if (!st2) ok = false;
+      }
       if (ok && d === 0 && strong && body && e > s0) runs.push([s0, e]);
     }
     st = -1; depth = 0; strong = false; body = false;
@@ -322,7 +431,7 @@ function texRunsOf(t) {
     if (/^[CFK]$/.test(tk.v) && t[u - 1] && t[u - 1].k === 'sym' && t[u - 1].v === '°') { tk.unit = 2; tk.k = 'wvar'; continue; }   /* °C */
     if (!texUnit(tk.v)) continue;
     var b1 = t[u - 1], b2 = t[u - 2];
-    if (/^[AC]$/.test(tk.v) && !(b2 && (b2.k === 'supch' || (b2.k === 'num' && /\./.test(b2.v))))) continue;
+    if (/^[AC]$/.test(tk.v) && !(b2 && (b2.k === 'supch' || (b2.k === 'num' && /\./.test(b2.v)))) && !(t[u + 1] && t[u + 1].k === 'sym' && /[\/·]/.test(t[u + 1].v))) continue;
     if (b1 && b1.k === 'sp' && b2 && (b2.k === 'num' || (b2.k === 'sym' && b2.v === 'π') || b2.k === 'supch')) tk.unit = 1;
     else if (b1 && b1.k === 'sp' && b2 && b2.k === 'word' && /^(in|of|per)$/.test(b2.v)) tk.unit = 2;   /* "in m", "in cm/s" */
     else {   /* cm/s, cm²/s, M⁻¹·s⁻¹, J/(mol·K) */
@@ -378,7 +487,9 @@ function texGrow(tex) {
     else if (c === ')' || c === ']') {
       var o = st.pop();
       if (!o || o.br !== br || (o.c === '(') !== (c === ')')) return tex;
-      if (/\\d?frac/.test(tex.slice(o.at, i)) && !/\\left$|\\right$/.test(tex.slice(0, o.at))) pairs.push([o.at, i]);
+      var inner = tex.slice(o.at, i);
+      /* a long bracket stays plain: \left…\right can't wrap onto the next line on a phone */
+      if (/\\d?frac/.test(inner) && !/\\left$|\\right$/.test(tex.slice(0, o.at)) && inner.replace(/\\[a-zA-Z]+|[{}^_\s]/g, '').length <= 24) pairs.push([o.at, i]);
     }
   }
   if (st.length) return tex;
