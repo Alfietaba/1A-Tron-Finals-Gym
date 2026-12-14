@@ -1,6 +1,6 @@
 /* ============================================================
-   LATENT INVITE: a one-time pop-up on the Summary page inviting people to study with Alfie and the
-   Tron group on Latent (an invite-only iPhone app). It can be opened again from Settings or the footer.
+   LATENT INVITE: an invite to study with Alfie and the Tron group on Latent (an invite-only iPhone app).
+   It opens only when asked for, from Settings or the footer; it no longer pops up on its own.
    ============================================================ */
 var LATENT = { link: 'https://trylatent.co/i/XTC7JU', group: 'BKEBT2' };
 function copyText(text, btn) {
@@ -40,14 +40,4 @@ function showLatent() {
   m.m.querySelector('#lt-x').addEventListener('click', m.close);
   try { m.m.querySelector('#lt-x').focus({ preventScroll: true }); } catch (e) { /* older browsers */ }
   m.m.scrollTop = 0;
-}
-/* shown once per browser, a few seconds after the Summary page first opens, and only if you are still there */
-var latentArmed = false;
-function latentMaybe() {
-  if (latentArmed || G.latent) return;
-  latentArmed = true;
-  setTimeout(function () {
-    if (G.latent || CUR || run || exam || document.querySelector('.overlay') || !app.querySelector('.hl-top')) return;
-    showLatent();
-  }, 6000);
 }
